@@ -11,7 +11,8 @@ const angles=[12,17,22,27,32];
 for(const [name,vx] of [['six',6],['ten',10]])trials[name]={...trials.line,vx};
 const base={speed:8,pitch:0,yaw:0,gap:0,spin:0,pressure:2.75};
 const samples={roll:{...base,speed:4,pitch:-6,spin:1},low:{...base},fast:{...base,speed:13},edge:{...base,speed:13,pitch:6,yaw:30}};
-const state={...samples.roll,angle:17,magnus:.5,drag:true,radius:OUTER_FT,view:'full',lock:'pin',host:'P',sep:1,plot:'replay',ring:false,showBall:true,storage:false,pips:true,grip:1,spinRatio:undefined,addOn:true,mode:'coupled',base:'hard',trial:'roll',side:'lip'};
+const initialAngle=Number(new URLSearchParams(location.search).get('angle'));
+const state={...samples.roll,angle:angles.includes(initialAngle)?initialAngle:17,magnus:.5,drag:true,radius:OUTER_FT,view:'full',lock:'pin',host:'P',ballId:undefined,sep:1,plot:'replay',ring:false,showBall:true,storage:false,pips:true,grip:1,spinRatio:undefined,addOn:true,mode:'coupled',base:'hard',trial:'roll',side:'lip'};
 let court,film,spinData,cam='auto';
 const maxTime=10000;
 const getTime=()=>film.time(Number($('time').value)/maxTime);
@@ -44,16 +45,46 @@ const titanViews={
  back:['TITAN · Underside','Two M5 bolts join the jaws. The smaller fasteners attach the dial frame. Cord clearance is tight at the nuts.']
 };
 const fallback={ball:'Premier',full:'Premier',profile:'Premier',mount:'Premier',explode:'Parts',dial:'Lock',clip:'Clip_P',inside:'Slot',back:'Feet_P'};
+function equipmentLinks(){
+ const {host,ballId,angle}=state;
+ const spec=balls[ballId||host];
+ const info=(ballId||host)==='P'?'Big Ball':'Atlas';
+ $('modelBallSize').textContent=$('impactBallSize').textContent=info+' · Ø '+(+spec.diameter.toFixed(2))+' mm';
+ toggle('ball',ballId||'');
+ const options='&angle='+angle+(ballId?'&ballId='+ballId:'');
+ const studio='studio.html?set='+host+options;
+ $('moveTab').href='motion.html?host='+host+options;
+ $('studioTab').href=$('flexBall').href=$('seeSoft').href=studio;
+ $('buildTab').href=studio+'#build';
+ $('swap').href=sim?'#model':studio;
+ if(host!=='T'||(ballId||host)!=='T'||!state.showBall)state.storage=false;
+}
+// Persist only deliberate overrides. With Match set selected, changing the set
+// also changes the ball in this view, the studio and the movement lab.
+function rememberEquipment(){
+ const url=new URL(location.href);
+ url.searchParams.set('set',state.host);
+ if(state.ballId)url.searchParams.set('ballId',state.ballId);
+ else url.searchParams.delete('ballId');
+ if(sim)url.hash='flight';
+ else if(state.view==='ball')url.hash='balls';
+ else if(state.view==='profile')url.hash=state.host==='T'?'rim-titan':'rim-premier';
+ else if(state.view==='explode')url.hash='exploded';
+ else if(state.view==='full'&&state.storage)url.hash='titan-rest';
+ else url.hash='model';
+ history.replaceState(history.state,'',url);
+}
 function inspect(animate=false,replay=false){
  const {view,host,lock,angle}=state;
- $('moveTab').href='motion.html?host='+host+'&angle='+angle;
- $('swap').href='studio.html?set='+host+'&angle='+angle;
+ const ballId=state.ballId||host;
+ equipmentLinks();
  const full=view==='full'&&!failed;
  $('lipControls').hidden=!full;
  $('showBall').checked=state.showBall;
- $('storageRow').hidden=host!=='T'||!state.showBall;
+ $('storageRow').hidden=host!=='T'||!state.showBall||ballId!=='T';
+ $('storageNote').hidden=host!=='T'||!state.showBall||ballId==='T';
  $('storage').checked=state.storage;
- const storage=full&&host==='T'&&state.showBall&&state.storage;
+ const storage=full&&state.storage;
  $('sectionView').hidden=host!=='T';
  $('fitInfo').textContent=host==='T'?
  'The T03 clamp seats against this estimated profile in CAD. The smallest sampled cord clearance is only 0.34 mm at a root nut. Measure the tensioned rail and its lacing before fitting. The earlier R02 guide does not cover this clamp.':
@@ -61,12 +92,11 @@ function inspect(animate=false,replay=false){
  $('diameterLine').hidden=true;
  $('fileStatus').textContent='';
  if(view==='ball'){
-   const size=balls[host];
+   const size=balls[ballId];
    $('stage').hidden=false;$('netModel').hidden=true;
    $('key').style.visibility='hidden';
    $('ballName').textContent=size.name;
-   $('ballDescription').textContent=host==='P'?'A white ball with a blue PS mark and twelve dashes around it. The raised pips continue across the print.':'TITAN comes with two ball sizes. The replay uses the yellow Atlas. Spikeball identifies its ball material as non-phthalate PVC.';
-   $('flexBall').href='studio.html?set='+host+'&angle='+state.angle;
+   $('ballDescription').textContent=ballId==='P'?'A white ball with a blue PS mark and twelve dashes around it. The raised pips continue across the print.':'The yellow Atlas is one of two ball sizes supplied with TITAN. Spikeball identifies its ball material as non-phthalate PVC.';
    $('ballLabel').textContent=size.name;
    $('ballSource').href=size.link;
    $('diameterLine').querySelector('span').textContent='Ø '+(+size.diameter.toFixed(2))+' mm';
@@ -74,7 +104,7 @@ function inspect(animate=false,replay=false){
    toggle('host',host);
    $('fallback').hidden=!failed;
    if(failed){
-     $('fallback').src='Ball-'+host+'.png';$('fallback').alt=size.name;
+     $('fallback').src='Ball-'+ballId+'.png';$('fallback').alt=size.name;
      $('orbitHint').textContent='Static preview';
    }else model?.show(state);
    return;
@@ -116,22 +146,29 @@ $('marks').innerHTML=angles.map(n=>'<button data-a="'+n+'">'+n+'°</button>').jo
 buttons('a',setAngle);
 $('trialAngle').onchange=e=>setAngle(+e.target.value);
 $('lift').onchange=e=>{state.magnus=+e.target.value;calculate()};
-for(const k of ['view','lock','host'])buttons(k,v=>{
- if(state.view==='ball'&&k==='host'){location.hash=v==='T'?'ball-atlas':'ball-premier';return}
+for(const k of ['view','lock'])buttons(k,v=>{
  state[k]=v;inspect()
 });
+function changeEquipment(changes){
+ if(sim)chooseContact(changes);
+ else{Object.assign(state,changes);inspect()}
+ rememberEquipment();
+}
+buttons('host',host=>changeEquipment({host}));
+buttons('set',host=>changeEquipment({host}));
+buttons('ball',v=>changeEquipment({ballId:v||undefined}));
 $('sep').oninput=e=>{state.sep=e.target.value/100;inspect()};
 $('resetcam').onclick=()=>state.view==='full'?court?.reset('full'):model?.reset();
-$('storage').onchange=e=>{state.storage=e.target.checked;inspect()};
-$('showBall').onchange=e=>{state.showBall=e.target.checked;inspect()};
+$('storage').onchange=e=>{state.storage=e.target.checked;inspect();rememberEquipment()};
+$('showBall').onchange=e=>{state.showBall=e.target.checked;inspect();if(location.hash==='#titan-rest')rememberEquipment()};
 $('ballFile').onclick=async()=>{
- const host=state.host;
+ const ballId=state.ballId||state.host;
  $('ballFile').disabled=true;$('fileStatus').textContent='Preparing 3D file…';
  try{
-   const buffer=await model.saveBall(host);
+   const buffer=await model.saveBall(ballId);
    const a=document.createElement('a');
    a.href=URL.createObjectURL(new Blob([buffer],{type:'model/gltf-binary'}));
-   a.download=(host==='P'?'Premier_Big_Ball':'TITAN_Atlas')+'.glb';
+   a.download=(ballId==='P'?'Premier_Big_Ball':'TITAN_Atlas')+'.glb';
    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
    $('fileStatus').textContent='';
  }catch(error){
@@ -155,8 +192,7 @@ function config(preset){
  Object.assign(state,samples[preset]);setAngle(preset==='edge'?32:preset==='fast'?22:17);
 }
 buttons('preset',config);
-for(const name of ['mode','trial','set','base'])buttons(name,v=>{
- if(name==='set')return chooseContact({host:v});
+for(const name of ['mode','trial','base'])buttons(name,v=>{
  state[name]=v;cam='auto';
  if(name==='mode'&&v==='sweep'&&!angles.includes(state.angle))setAngle(17);
  else calculate()
@@ -246,6 +282,7 @@ $('play').onclick=()=>{
 };
 new ResizeObserver(draw).observe($('field'));
 function calculate(){
+ equipmentLinks();
  stop();$('time').value=cam==='rim'?maxTime*.5:maxTime;
  for(const k in inputs)$('input-'+k).value=state[k];
  toggle('preset',Object.keys(samples).find(key=>Object.entries(samples[key]).every(([k,v])=>v===state[k])&&(key!=='edge'||state.angle===32)));
@@ -260,10 +297,9 @@ function calculate(){
  $('trialAngle').setAttribute('aria-valuetext',state.angle<=17?state.angle+' degrees':'Choose a test angle');
  $('lift').value=String(state.magnus);$('lift').disabled=!state.drag;
  const tested=virtual?[...angles,state.angle].sort((a,b)=>a-b):angles;
- const spec=balls[state.host];
+ const spec=balls[state.ballId||state.host];
  $('inspectBall').textContent=spec.name+' · Ø '+(+spec.diameter.toFixed(2))+' mm ↗';
- $('seeSoft').href='studio.html?set='+state.host+'&angle='+state.angle;
- $('inspectBall').href=state.host==='T'?'#ball-atlas':'#ball-premier';
+ $('inspectBall').href='#balls';
  document.querySelector('[data-cam=forces]').hidden=!coupled;
  document.querySelector('[data-jump=rim]').hidden=!coupled;
  if(!coupled&&cam==='forces')cam='auto';
@@ -303,6 +339,10 @@ function calculate(){
  syncView()
 }
 function route(){
+ const params=new URLSearchParams(location.search);
+ const host=params.get('set'),ballId=params.get('ballId');
+ if(['P','T'].includes(host))state.host=host;
+ state.ballId=['P','T'].includes(ballId)?ballId:undefined;
  const selected=/^#flight\/angle\/([PT])\/(6|10|14)\/(-0\.5|0|0\.5|1)\/([0-9]|1[0-7])\/(0|0\.5|1)$/.exec(location.hash);
  if(selected){
    const [,host,vx,ratio,deg,lift]=selected;
@@ -324,8 +364,11 @@ function route(){
  const ballView=['#balls','#ball-atlas','#ball-premier'].includes(location.hash);
  if(ballView){
    state.view='ball';
-   if(location.hash==='#ball-atlas')state.host='T';
-   if(location.hash==='#ball-premier')state.host='P';
+   if(location.hash==='#ball-atlas'||location.hash==='#ball-premier'){
+     state.ballId=location.hash==='#ball-atlas'?'T':'P';
+     if(!['P','T'].includes(host))state.host=state.ballId;
+     rememberEquipment();
+   }
    state.mode='coupled';state.plot='replay';cam='auto';
  }else if(state.view==='ball'||location.hash==='#full')state.view='full';
  if(location.hash==='#exploded')Object.assign(state,{view:'explode',sep:1});
@@ -347,8 +390,8 @@ function route(){
    if(k===current)tab.setAttribute('aria-current','page');else tab.removeAttribute('aria-current')
  }
  $('heading').textContent=sim?'One shot, two trajectories':ballView?'Roundnet balls':'Adjustable rim extension';
- $('subtitle').textContent=sim?'The gold path follows the ball with the lip. The blue ghost shows the same shot without it.':ballView?'Switch sets to compare the ball diameter, printed mark and grip at the same scale.':'Rotate the full set, then inspect the clip and its five dial settings.';
- $('swap').textContent=sim?'View the model':'Simulate a shot';$('swap').href=sim?'#model':'studio.html?set='+state.host+'&angle='+state.angle;
+ $('subtitle').textContent=sim?'The gold path follows the ball with the lip. The blue ghost shows the same shot without it.':ballView?'Compare diameter, printed marks and grip at the same scale. Try either ball on either set.':'Rotate the full set, then inspect the clip and its five dial settings.';
+ $('swap').textContent=sim?'View the model':'Simulate a shot';
  toggle('a',state.angle);$('angleNow').textContent=state.angle+'°';
  if(sim){calculate();if(location.hash==='#flight/grip')jump('lip')}else inspect()
 }

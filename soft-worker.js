@@ -1,3 +1,4 @@
+import {ballFor} from './ball-specs.js';
 import {simulate} from './soft-physics.js';
 import {comparison,locate,dropCheck} from './studio-inputs.js';
 import {decode} from './replay-codec.js';
@@ -18,7 +19,10 @@ self.onmessage=async event=>{
    }
    let result;
    if(cache&&typeof DecompressionStream!=='undefined'){
-     try{result=await stored(cache)}catch{/* Recompute if cached frames are unavailable. */}
+     try{
+       const saved=await stored(cache);
+       if(saved.q.host===options.host&&ballFor(saved.q)===ballFor(options))result=saved;
+     }catch{/* Recompute if cached frames are unavailable. */}
    }
    if(!result){
      const q=locate(options);

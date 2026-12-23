@@ -90,11 +90,11 @@ export function run(o={}){
  const ground=bases[base],shot=o.shot||trials[trial];
  const {pips=true,grip=1,spinRatio=shot.spin,phase=0}=o;
  if(!Number.isFinite(grip)||grip<0||!Number.isFinite(spinRatio))throw new Error('Invalid grip or spin');
- const grid=layout(host);
+ const ballId=o.ballId||host,grid=layout(ballId);
  const stages=Object.fromEntries(parts.map(k=>[k,{duration:0,near:0,maxPips:0,
    shear:0,normal:0,angular:0,slipWork:0,slide:0,peakMu:0,peakSlip:0,peakTime:0}]));
  let exit=null,worstLimit=0;
- const R=balls[host].diameter/2000,I=2*m*R*R/3;
+ const R=balls[ballId].diameter/2000,I=2*m*R*R/3;
  const lip=deck(angle),hard=stiffness(R,pressure,18000),floor=stiffness(R,pressure,ground.k);
  // T03 adds a full-density CAD estimate to the original module. Retain
  // the diagonal inertia approximation and shift each mass to the new CM.
@@ -267,6 +267,6 @@ export function run(o={}){
    const st=stages[name];st.deltaRpm=st.angular/I*rpm;
    st.nearFraction=st.duration?st.near/st.duration:0;
  }
- return {pips,host,spinRatio,grip,phase,stages,exit,incomingRpm,worstLimit,events,last,peak,peakAt,apex,apexAt,landing,bounce,frames,R,M,cm,feet,preload,impulse,under,
+ return {pips,host,ballId,spinRatio,grip,phase,stages,exit,incomingRpm,worstLimit,events,last,peak,peakAt,apex,apexAt,landing,bounce,frames,R,M,cm,feet,preload,impulse,under,
    rolling:lipTime?lipRolling/lipTime:0,lipTime,minFoot,peakGroundRatio,worstMomentum,worstAngular,nearEdge,firstLandingEnergy,initialEnergy}
 }

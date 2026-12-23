@@ -7,14 +7,16 @@
   <meta name="robots" content="noindex">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="model-ball.css">
 <script>
 const entry=new URLSearchParams(location.search);
-if(['shot','set','angle','ball','speed'].some(k=>entry.has(k))||['#build','#contact','#basis','#motion','#settings','#inspect','#results'].includes(location.hash))location.replace('studio.html'+location.search+location.hash);
+const modelRoute=/^#(?:model|full|exploded|rim-titan|rim-premier|titan(?:-rest|-clamp)?|balls|ball-atlas|ball-premier|flight(?:\/.*)?)$/.test(location.hash);
+if(!modelRoute&&(['shot','set','angle','ball','speed'].some(k=>entry.has(k))||['#build','#contact','#basis','#motion','#settings','#inspect','#results'].includes(location.hash)))location.replace('studio.html'+location.search+location.hash);
 </script></head>
 <body>
 <header><div class="shell mast">
   <a class="brand" href="./"><svg viewBox="0 0 48 42" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4" d="M4 28c0-5 9-9 20-9s20 4 20 9-9 9-20 9S4 33 4 28Z"/><path fill="none" stroke="#008177" stroke-linecap="round" stroke-width="3.5" d="M6 8c3 11 9 17 17 19l13-16"/><circle fill="#ea6127" cx="39" cy="7" r="5"/></svg>Roundnet <span>Rim Lab</span></a>
-  <nav aria-label="Explore"><a href="#model" id="modelTab">3D model</a><a href="studio.html">Shot studio</a><a id="moveTab" href="motion.html">Movement lab</a><a href="studio.html#build">Build a set</a><a href="#balls" id="ballTab">Ball detail</a><a href="#flight" id="flightTab" hidden>Bench test</a><a href="angles.html">Angles</a></nav>
+  <nav aria-label="Explore"><a href="#model" id="modelTab">3D model</a><a id="studioTab" href="studio.html">Shot studio</a><a id="moveTab" href="motion.html">Movement lab</a><a id="buildTab" href="studio.html#build">Build a set</a><a href="#balls" id="ballTab">Ball detail</a><a href="#flight" id="flightTab" hidden>Bench test</a><a href="angles.html">Angles</a><a href="downloads.html">CAD files</a></nav>
   <a class="manual" href="Rim-guide.pdf" title="Original R02 guide with earlier rim assumptions" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M3 5q5-2 9 0 4-2 9 0v15q-5-2-9 0-4-2-9 0zM12 5v15"/></svg>R02 guide <span>PDF</span></a>
 </div></header>
 <main class="shell">
@@ -59,7 +61,12 @@ if(['shot','set','angle','ball','speed'].some(k=>entry.has(k))||['#build','#cont
    <div id="hardware">
     <div class="line"><h2>Existing set</h2></div>
     <div class="seg" id="hosts"><button data-host="P">Premier Spike</button><button data-host="T">Spikeball TITAN</button></div>
-    <div id="lipControls"><div class="line showBall"><label class="check"><input type="checkbox" id="showBall" checked> Show ball for scale</label></div><div class="line" id="storageRow" hidden><label class="check"><input type="checkbox" id="storage"> Seat Atlas in storage rest</label></div><div class="line"><label class="check"><input type="checkbox" id="addOn" checked> Show attachment</label></div>
+    <div class="line"><h2>Ball</h2><small id="modelBallSize" aria-live="polite"></small></div>
+    <div class="seg" role="group" aria-label="Ball"><button data-ball="">Match set</button><button data-ball="P" aria-label="Premier Spike Big Ball">Big Ball</button><button data-ball="T" aria-label="Spikeball Atlas">Atlas</button></div>
+    <div id="lipControls"><div class="line showBall"><label class="check"><input type="checkbox" id="showBall" checked> Show ball for scale</label></div>
+    <div class="line" id="storageRow" hidden><label class="check"><input type="checkbox" id="storage"> Seat Atlas in storage rest</label></div>
+    <p id="storageNote" hidden>The TITAN storage rest is sized for the Atlas. The larger Big Ball stays on the net.</p>
+    <div class="line"><label class="check"><input type="checkbox" id="addOn" checked> Show attachment</label></div>
     <div class="line" id="repeatRow"><label class="check"><input type="checkbox" id="ring"> Show neighboring lips</label></div></div>
     <section id="ballPanel" hidden>
      <h2 id="ballName"></h2>
@@ -91,6 +98,8 @@ if(['shot','set','angle','ball','speed'].some(k=>entry.has(k))||['#build','#cont
      <div class="seg" id="hits"><button data-trial="roll">Roll-up</button><button data-trial="edge">Edge hit</button><button data-trial="high">High exit</button><button data-trial="line">Fast</button></div>
      <div class="seg" id="entries"><button data-trial="six">6 m/s</button><button data-trial="ten">10 m/s</button><button data-trial="line">14 m/s</button></div>
      <div class="seg" id="impactSets"><button data-set="P">Premier Spike</button><button data-set="T">Spikeball TITAN</button></div>
+     <div class="line"><h2>Ball</h2><small id="impactBallSize" aria-live="polite"></small></div>
+     <div class="seg" role="group" aria-label="Ball"><button data-ball="">Match set</button><button data-ball="P" aria-label="Premier Spike Big Ball">Big Ball</button><button data-ball="T" aria-label="Spikeball Atlas">Atlas</button></div>
      <div id="skin" class="seg"><button data-skin="pips">Raised pips</button><button data-skin="smooth">Smooth control</button></div>
      <div class="contactInputs">
       <label>Starting spin<select id="spinRatio"><option value="auto">Preset</option><option value="-0.5">Back −0.5</option><option value="0">No spin</option><option value="0.5">Forward +0.5</option><option value="1">Forward +1</option><option value="1.5">Forward +1.5</option></select></label>
@@ -102,7 +111,7 @@ if(['shot','set','angle','ball','speed'].some(k=>entry.has(k))||['#build','#cont
      <div id="forceStats"></div>
      <a id="inspectBall" href="#balls"></a><a id="seeSoft" href="./">Launch from the hand in Shot studio</a>
     </div>
-    <div id="sweepControls" hidden><div class="seg" id="presets"><button data-preset="roll">Roll</button><button data-preset="low">Level</button><button data-preset="fast">Fast</button><button data-preset="edge">Near line</button></div>
+    <div id="sweepControls" hidden><p class="fine">This earlier sweep uses a fixed 105.04 mm smooth ball. Choose Impact &amp; loads to test the Big Ball or Atlas.</p><div class="seg" id="presets"><button data-preset="roll">Roll</button><button data-preset="low">Level</button><button data-preset="fast">Fast</button><button data-preset="edge">Near line</button></div>
     <div id="selectors"></div></div>
     <div class="line"><h2>Outer radius</h2><output id="feet"></output></div>
     <div class="seg" id="boundaries"><button data-boundary="irf">IRF · 8.5 m</button><button data-boundary="custom">Custom</button></div>
@@ -179,7 +188,7 @@ if(['shot','set','angle','ball','speed'].some(k=>entry.has(k))||['#build','#cont
    <div id="legacyNotes"><p>Try <a href="#flight/line" id="lineLink">Near the line</a>, then turn air drag off. This shot lands 27.82 ft from center with estimated drag and 32.33 ft without it. Across the 4,860 inputs, 8 land beyond the IRF radius with estimated drag and 154 without it. In each run, 9 land on or inside the 1 m no-hit circle. The counts describe the test grid. Match odds depend on how players hit.</p>
    <p>The top view shows the horizontal path. The side view plots the bottom of the ball against distance from the center. The markers are enlarged for visibility.</p>
    <p>Each of 4,860 arrivals uses a simulated 85 g ball and the same rigidly mounted ramp, with compliance in the ball and support. The clips share this flight model. The no-lip control passes the rim without a collision. Neither path includes impacts with the original frame, adjacent lips or hooks, lock release, player touches, wind or spin-induced lift.</p>
-   <p>The descent and 45 mm net flex illustrate one way to reach the chosen speed, pitch and spin. The motion joins the calculated trajectory 57 mm upstream along the local radial direction. The solver starts there. No net stiffness or rebound was measured. The printed mark shows spin around the transverse axis. This earlier study uses its original 105.04 mm ball diameter throughout. The ball and deck are drawn at their unloaded shapes even during compression.</p>
+   <p>The descent and 45 mm net flex illustrate one way to reach the chosen speed, pitch and spin. The motion joins the calculated trajectory 57 mm upstream along the local radial direction. The solver starts there. No net stiffness or rebound was measured. The stripe shows spin around the transverse axis. This earlier study uses its original 105.04 mm ball diameter throughout. The ball and deck are drawn at their unloaded shapes even during compression.</p>
    <p>Slow-mo stretches the strike and lip contact. The timer shows elapsed time from the start of the illustrated approach. Select a fixed rate to watch at constant speed. Each ball stops at its first landing. A miss leaves one shared path.</p>
    <p>Air drag uses an illustrative sphere coefficient of 0.47 after separation. The coefficient is unmeasured. Compare both settings near the line. See <a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-of-a-sphere/" rel="noopener" target="_blank">NASA’s explanation of sphere drag</a>.</p></div>
   </div>

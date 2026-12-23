@@ -60,6 +60,7 @@ function render(reset=true){
   '<button aria-label="'+desc(r)+'" title="'+desc(r)+'" data-angle="'+r.angle+'" aria-pressed="'+(selected===r.angle)+'" class="'+r.status+(r===best?' best':'')+'"><span style="height:'+Math.max(1,100*r.apex_m/top)+'%"></span><small>'+r.angle+'°</small></button>').join('');
  set('chosen',desc(a));set('chosen2',a.range_m!=null?'Landing '+measure(a)+' · '+fmt(a.exit_deg,1)+'° exit':'No landing');
  $('openShot').hidden=false;
+ $('customBall').href='studio.html?set='+host;
  $('openShot').href=hand?'studio.html?set='+host+'&speed='+v+'&brush='+s+'&ball='+ball+'&angle='+a.angle:'./#flight/angle/'+[host,v,s,a.angle,lift].join('/');
  set('openShot',hand?'Watch strike ↗':'3D replay ↗');
  const side=hand?'Net entry '+fmt(a.entry_mps,2)+' m/s at '+fmt(a.entry_deg,1)+'° and '+fmt(a.entry_rpm,0)+' rpm.':'Starts at '+fmt(a.entry_rpm,0)+' rpm. The nominal downward speed at the net is 3 m/s.';

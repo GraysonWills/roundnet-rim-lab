@@ -7,6 +7,11 @@ export const balls = {
        link:'https://www.spikeball.com/products/atlas-ball-2-pack' }
 };
 
+// Older saved builds and preset replays pair each set with its own ball.
+// A choice belongs to the ball even when the net or support frame changes.
+export const ballFor=q=>q.ballId==='P'||q.ballId==='T'?q.ballId:q.host;
+export const diameterOf=q=>q.diameter??balls[ballFor(q)].diameter;
+
 // Physical rows run around the polar axis. Keep six neighbors over most
 // of the surface and alternate half-pitch offsets. The pole row is a point.
 export function rowsFor(host,diameter=balls[host].diameter){

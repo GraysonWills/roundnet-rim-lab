@@ -1,14 +1,20 @@
 import {defaults,solve,plan} from './movement.js';
 import {decode} from './replay-codec.js';
+import {ballFor} from './ball-specs.js';
 const send=text=>self.postMessage({progress:text});
 async function run(s){
- const ref={...defaults(s.style),host:s.host};
+ const ref={...defaults(s.style),host:s.host,ballId:s.ballId};
+ const ballId=ballFor(s);
+ // Preserve the original names for matched pairs only. A mixed setup can
+ // fall back to a live solve if its own replay is missing or mismatched.
  if(Object.keys(ref).every(key=>s[key]===ref[key])&&typeof DecompressionStream!=='undefined'){
    try{
-     const response=await fetch('replays/move-'+s.host+'-'+s.style+'.bin');
+     const suffix=ballId===s.host?'':'-'+ballId;
+     const response=await fetch('replays/move-'+s.host+'-'+s.style+suffix+'.bin');
      if(response.ok){
        const stream=response.body.pipeThrough(new DecompressionStream('gzip'));
-       return decode(new Uint8Array(await new Response(stream).arrayBuffer()));
+       const result=decode(new Uint8Array(await new Response(stream).arrayBuffer()));
+       if(result.q.host===s.host&&ballFor(result.q)===ballId)return result;
      }
    }catch{/* Missing cache or gzip support. Use the same solver below. */}
  }

@@ -50,6 +50,10 @@ h1{font-size:clamp(1.7rem,2.7vw,2.26rem);margin:0}
 .legend i+i{background:#008479;margin-left:10px}
 p.legend,.disclaimer{font-size:.775rem;margin-top:16px}
 .edit{padding:18px}
+.equipment{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.equipment label{min-width:0;font-size:.86rem;font-weight:600}
+.equipment select{display:block;margin-top:5px;min-width:0;width:100%;padding-inline:7px;font-size:.85rem;font-weight:450}
+@media(max-width:349px){.equipment{grid-template-columns:1fr}}
 #choices{background:#ecf2f2;color:var(--muted);font-size:.9rem}
 #choices button{flex:1;padding-block:9px}
 #choices button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #06272e22;color:var(--teal)}

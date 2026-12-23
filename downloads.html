@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>CAD files · Roundnet Rim Lab</title>
+ <meta name="description" content="Download STEP solids, STL and 3MF print models, ball references and fit gauges for Roundnet Rim Lab.">
+ <link rel="icon" href="icon.svg" type="image/svg+xml">
+ <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="downloads.css">
+</head><body>
+<header><div class="shell mast">
+  <a class="brand" href="./"><svg viewBox="0 0 48 42" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4" d="M4 28c0-5 9-9 20-9s20 4 20 9-9 9-20 9S4 33 4 28Z"/><path fill="none" stroke="#008177" stroke-linecap="round" stroke-width="3.5" d="M6 8c3 11 9 17 17 19l13-16"/><circle fill="#ea6127" cx="39" cy="7" r="5"/></svg>Roundnet <span>Rim Lab</span></a>
+  <nav aria-label="Explore"><a href="./#model" id="modelTab">3D model</a><a href="studio.html">Shot studio</a><a id="moveTab" href="motion.html">Movement lab</a><a href="studio.html#build" id="buildTab">Build a set</a><a href="./#balls" id="ballTab">Ball detail</a><a href="angles.html">Angles</a><a href="downloads.html" aria-current="page">CAD files</a></nav>
+  <a class="manual" href="Rim-guide.pdf">R02 guide ↗</a>
+</div></header>
+<main class="shell">
+ <section class="libraryHero">
+  <div>
+   <h1>CAD files</h1>
+   <p>Get the current designs together or download just the parts you need.</p>
+   <div class="downloadGroup"><a class="getZip" id="everything" href="https://github.com/GraysonWills/roundnet-rim-lab/releases/download/cad-v1/roundnet-current.zip"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download current files <span id="zipSize">ZIP</span></a>
+    <a class="guideLink" href="./#exploded">Explore in 3D ↗</a></div>
+  </div>
+  <img alt="Exploded view of the ramp, dial, pins and bracket" src="Parts.png" width="282">
+ </section>
+ <section class="equipmentFiles">
+  <h2>Download a net or ball</h2>
+  <p>Each net includes a STEP assembly and a GLB preview. Each ball includes a smooth STEP for clearance, a textured GLB and an STL with raised pips.</p>
+  <div class="singles">
+   <a href="cad/roundnet-premier-net.zip" download><img src="cad/premier-net.png" alt=""><span><b>Premier Spike</b>Full net</span><strong>ZIP ↓</strong></a>
+   <a href="cad/roundnet-titan-net.zip" download><img src="cad/titan-net.png" alt=""><span><b>Spikeball TITAN</b>Full net</span><strong>ZIP ↓</strong></a>
+   <a href="cad/roundnet-premier-ball.zip" download><img src="Ball-P.png" alt=""><span><b>Premier Spike</b>Big Ball</span><strong>ZIP ↓</strong></a>
+   <a href="cad/roundnet-atlas-ball.zip" download><img src="Ball-T.png" alt=""><span><b>Spikeball</b>Atlas ball</span><strong>ZIP ↓</strong></a>
+  </div>
+  <p class="reference">Both nets are project reconstructions. The STEP files simplify the weave. Confirm the rail, hooks and cord spacing on your set.</p>
+ </section>
+ <div class="versions" id="versions">
+   <div><button id="current" aria-pressed="true">Current designs</button><button id="archive" aria-pressed="false">Archive</button></div>
+   <a href="https://github.com/GraysonWills/roundnet-rim-lab/releases/download/cad-v1/roundnet-archive.zip" id="oldZip">Download archive ZIP ↓</a>
+ </div>
+ <div id="formatHelp">
+   <p><b>SolidWorks</b> Open STEP solids for editing. Feature history and assembly mates aren’t included.</p>
+   <p><b>Bambu Studio</b> Import 3MF or STL in millimeters. Check your printer, material and supports before slicing.</p>
+   <p><b>Check the fit first</b> These are prototypes. Compare the rim gauges with your set before printing a full assembly.</p>
+ </div>
+ <div id="loadError" role="alert" hidden>File list unavailable. Use the full ZIP above or refresh to retry.</div>
+ <noscript><p>JavaScript is needed to browse individual parts. You can download the complete ZIP above.</p></noscript>
+ <section id="library" hidden aria-label="CAD library">
+  <div class="folders"><h2>Collections</h2>
+   <div id="packs"></div>
+   <label class="mobileFolder">Collection<select id="folder"></select></label>
+  </div>
+  <div class="catalog">
+   <div class="catalogTitle"><h2 id="collection">All files</h2><a class="smallZip" id="packZip" download hidden></a></div>
+   <p id="description"></p>
+   <div class="tools">
+    <label class="find"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input type="search" aria-label="Search files" id="search" placeholder="Search for a part or file"></label>
+    <select id="format" aria-label="File format"><option value="">All formats</option></select>
+   </div>
+   <div class="count"><span id="count" role="status"></span><button id="clearFilters">Clear filters</button></div>
+   <div id="notice" role="status" hidden></div>
+   <div id="files"></div>
+  </div>
+ </section>
+ <p class="foot"><a href="https://github.com/GraysonWills/roundnet-rim-lab/blob/main/ADAPTING.md">Adapt the simulator ↗</a> · <a href="https://github.com/GraysonWills/roundnet-rim-lab/releases/tag/cad-v1">Release notes ↗</a> · <a href="cad/catalog.json" download>File list and checksums ↓</a></p>
+</main>
+<script type="module" src="downloads.js"></script></body></html>

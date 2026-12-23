@@ -1,5 +1,6 @@
 import {options,properties,simulate} from './soft-physics.js';
 import {flight} from './air.js';
+import {diameterOf} from './ball-specs.js';
 import {Z} from './soft-geometry.js';
 
 // Each recipe prescribes hand motion in SI, degrees and mm. No input RPM.
@@ -18,7 +19,7 @@ export function recipe(id,base=options()){
    curl:base.curl??0,flick:base.flick??0,body:base.body??0,
    netMaterial:base.netMaterial??(base.host==='P'?'nylon':'reference'),
    netCount:base.netCount??31,netRadius:base.netRadius??457.2,cordDiameter:base.cordDiameter??2.5,
-   diameter:base.diameter??(base.host==='P'?108:105.156),across:base.across??0};
+   diameter:diameterOf(base),across:base.across??0};
  if(base.placement)Object.assign(q,{height:base.height,aim:base.aim});
  return q;
 }
