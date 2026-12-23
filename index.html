@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Roundnet Rim Lab · Adjustable rim extensions</title>
+  <meta name="description" content="Explore clip-on ramp prototypes for two existing roundnet sets. Orbit the full net, inspect the locking dial and compare two shots from net contact to landing in 3D.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+<script>
+const entry=new URLSearchParams(location.search);
+if(['shot','set','angle','ball','speed'].some(k=>entry.has(k))||['#build','#contact','#basis','#motion','#settings','#inspect','#results'].includes(location.hash))location.replace('studio.html'+location.search+location.hash);
+</script></head>
+<body>
+<header><div class="shell mast">
+  <a class="brand" href="./"><svg viewBox="0 0 48 42" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4" d="M4 28c0-5 9-9 20-9s20 4 20 9-9 9-20 9S4 33 4 28Z"/><path fill="none" stroke="#008177" stroke-linecap="round" stroke-width="3.5" d="M6 8c3 11 9 17 17 19l13-16"/><circle fill="#ea6127" cx="39" cy="7" r="5"/></svg>Roundnet <span>Rim Lab</span></a>
+  <nav aria-label="Explore"><a href="#model" id="modelTab">3D model</a><a href="studio.html">Shot studio</a><a href="studio.html#build">Build a set</a><a href="#balls" id="ballTab">Ball detail</a><a href="#flight" id="flightTab" hidden>Bench test</a><a href="angles.html">Angles</a></nav>
+  <a class="manual" href="Rim-guide.pdf" title="Original R02 guide with earlier rim assumptions" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M3 5q5-2 9 0 4-2 9 0v15q-5-2-9 0-4-2-9 0zM12 5v15"/></svg>R02 guide <span>PDF</span></a>
+</div></header>
+<main class="shell">
+ <div class="intro"><div><div class="eyebrow">R02 + T03 &nbsp; / &nbsp; Bench prototype</div>
+ <h1 id="heading">Adjustable rim extension</h1>
+ <p id="subtitle">One curved ramp, five settings. The original net, hooks and legs stay in place.</p></div>
+ <a class="action" id="swap" href="studio.html">Simulate a shot</a></div>
+ <div class="workbench">
+  <div class="visual">
+   <section id="modelView" aria-label="Mechanical model">
+   <div id="stage"><img id="fallback" alt="Clip-on ramp with a locking dial attached outside a reference rim" src="Premier.png"></div>
+   <div id="netModel" hidden></div>
+   <div id="diameterLine" hidden><span></span></div>
+   <div class="toolrow"><div id="ballLabel" hidden></div><div class="seg" id="views"><button data-view="full">Full net</button><button data-view="profile">Rim</button><button data-view="mount">Overlay</button><button data-view="explode">Exploded</button><button data-view="dial">Dial</button><button data-view="inside">Slot</button><button data-view="clip">Clip</button><button data-view="back">Below</button></div>
+   <button class="icon" id="resetcam" aria-label="Reset camera" title="Reset camera"><svg viewBox="0 0 24 24"><path d="M3 5v6h6M4 10a8 8 0 1 1 1 7"/></svg></button></div>
+   <div class="bottomrow"><div id="key"><span><i></i>Ramp</span><span><i></i>Dial</span><span><i></i>Lock</span><span><i></i>Clip</span></div><small id="orbitHint">Drag to orbit · Pinch or scroll to zoom</small></div>
+   </section>
+   <section id="flightView" hidden aria-label="Simulated flight">
+    <div class="fieldhead">
+     <div class="seg" id="plots"><button data-plot="replay">3D replay</button><button data-plot="court">Court map</button><button data-plot="height">Side view</button></div>
+     <div class="lines"><span>With lip</span><span>No lip</span></div>
+    </div>
+    <div id="arena">
+     <div class="camera"><div class="seg"><button data-cam="auto">Follow</button><button data-cam="rim">Rim</button><button data-cam="wide">Wide</button><button data-cam="forces">Forces</button></div>
+       <button class="icon" id="homeShot" aria-label="Reset 3D camera" title="Reset 3D camera"><svg viewBox="0 0 24 24"><path d="M3 5v6h6M4 10a8 8 0 1 1 1 7"/></svg></button></div>
+     <div id="contactZoom" hidden><canvas id="pipInset" width="320" height="270" aria-hidden="true"></canvas><span id="insetCount"></span></div>
+     <div id="liveGrip" hidden></div>
+     <div id="vectors" hidden aria-hidden="true"></div>
+     <div id="tagRamp" class="tag" hidden></div><div id="tagFree" class="tag" hidden></div>
+     <span id="loading">Loading 3D replay…</span>
+    </div>
+    <canvas hidden id="field" aria-label="Projected trajectories from net impact to first ground contact"></canvas>
+    <div class="moments">
+     <span id="phase"></span>
+     <div id="jumps"><button data-jump="net">Net</button><button data-jump="rim">Rim</button><button data-jump="lip">Lip</button><button data-jump="end">Landing</button></div>
+    </div>
+    <div class="transport"><button id="play">Play shot</button><input type="range" id="time" min="0" max="10000" step="1" value="10000" aria-label="Playback time"><output id="timer">0.00 s</output><select aria-label="Playback speed" id="speed"><option value="slow">Slow-mo</option><option value="0.15">0.15×</option><option value="0.5">0.5×</option><option value="1">1×</option></select></div>
+   </section>
+   <div class="metrics" id="readouts"></div>
+  </div>
+  <aside>
+   <div id="hardware">
+    <div class="line"><h2>Existing set</h2></div>
+    <div class="seg" id="hosts"><button data-host="P">Premier Spike</button><button data-host="T">Spikeball TITAN</button></div>
+    <div id="lipControls"><div class="line showBall"><label class="check"><input type="checkbox" id="showBall" checked> Show ball for scale</label></div><div class="line" id="storageRow" hidden><label class="check"><input type="checkbox" id="storage"> Seat Atlas in storage rest</label></div><div class="line"><label class="check"><input type="checkbox" id="addOn" checked> Show attachment</label></div>
+    <div class="line" id="repeatRow"><label class="check"><input type="checkbox" id="ring"> Show neighboring lips</label></div></div>
+    <section id="ballPanel" hidden>
+     <h2 id="ballName"></h2>
+     <p id="ballDescription"></p>
+     <p>Drag the ball to inspect the grip and printed mark. Scroll or pinch to zoom.</p>
+     <p><a id="ballSource" target="_blank" rel="noopener">Manufacturer’s photos ↗</a></p>
+     <a class="primary" href="studio.html" id="flexBall">Watch this ball deform</a>
+     <a href="#flight" id="useBall">Compare grip and spin</a>
+     <a href="#full" id="scaleLink">See it on the full net</a>
+     <button id="ballFile" type="button" disabled>Download 3D ball · GLB</button>
+     <span id="fileStatus" role="status"></span>
+    </section>
+    <h2 id="lockTitle">Lock mechanism</h2>
+    <div class="seg" id="locks"><button data-lock="pin">Push-button pin</button><button data-lock="screw">M4 hand screw</button></div>
+   </div>
+   <div id="angles"><div class="line"><h2>Ramp angle</h2><output id="angleNow">17°</output></div><div class="seg" id="marks"></div></div>
+   <div id="mechanism">
+    <div id="explodeControls" hidden><div class="line"><h2>Part separation</h2><output id="sepVal">100%</output></div><input id="sep" aria-label="Part separation" type="range" min="0" max="100" value="100"></div>
+    <button id="replay" class="primary">Replay adjustment</button>
+    <div class="detail"><h3 id="caption">Mounted on the rim</h3><p id="explain"></p><p id="status" role="status"></p></div>
+   </div>
+   <div id="inputs" hidden>
+    <div class="seg" id="modes"><button data-mode="coupled">Impact &amp; loads</button><button data-mode="sweep">Rim sweep</button></div>
+    <div class="line"><h2>Incoming shot</h2><button id="reset" class="light">Reset</button></div>
+    <div id="physics">
+     <div class="line"><label for="trialAngle">Test angle · 0–17°</label><a class="light" href="angles.html">Compare all</a></div>
+     <input type="range" id="trialAngle" min="0" max="17" step="1" value="17">
+     <p class="virtual" id="virtual" hidden>Virtual angle. The current pin only locks at 12° and 17° in this range.</p>
+     <div class="seg" id="hits"><button data-trial="roll">Roll-up</button><button data-trial="edge">Edge hit</button><button data-trial="high">High exit</button><button data-trial="line">Fast</button></div>
+     <div class="seg" id="entries"><button data-trial="six">6 m/s</button><button data-trial="ten">10 m/s</button><button data-trial="line">14 m/s</button></div>
+     <div class="seg" id="impactSets"><button data-set="P">Premier Spike</button><button data-set="T">Spikeball TITAN</button></div>
+     <div id="skin" class="seg"><button data-skin="pips">Raised pips</button><button data-skin="smooth">Smooth control</button></div>
+     <div class="contactInputs">
+      <label>Starting spin<select id="spinRatio"><option value="auto">Preset</option><option value="-0.5">Back −0.5</option><option value="0">No spin</option><option value="0.5">Forward +0.5</option><option value="1">Forward +1</option><option value="1.5">Forward +1.5</option></select></label>
+      <label>Grip factor<select id="grip"><option value="0">Zero · 0×</option><option value="0.5">Low · 0.5×</option><option value="1" selected>Base · 1×</option><option value="1.5">High · 1.5×</option></select></label>
+     </div>
+     <div class="line"><label for="lift">Spin during flight</label><select id="lift"><option value="0">Drag only</option><option value="0.5" selected>Mid lift</option><option value="1">High lift</option></select></div>
+     <div class="line"><h2>Ground</h2></div>
+     <div class="seg" id="grounds"><button data-base="hard">Firm floor</button><button data-base="grass">Yielding turf</button></div>
+     <div id="forceStats"></div>
+     <a id="inspectBall" href="#balls"></a><a id="seeSoft" href="./">Launch from the hand in Shot studio</a>
+    </div>
+    <div id="sweepControls" hidden><div class="seg" id="presets"><button data-preset="roll">Roll</button><button data-preset="low">Level</button><button data-preset="fast">Fast</button><button data-preset="edge">Near line</button></div>
+    <div id="selectors"></div></div>
+    <div class="line"><h2>Outer radius</h2><output id="feet"></output></div>
+    <div class="seg" id="boundaries"><button data-boundary="irf">IRF · 8.5 m</button><button data-boundary="custom">Custom</button></div>
+    <input id="radius" aria-label="Custom radius from center in feet" hidden type="range" min="8" max="50" step=".5" value="32">
+    <div class="line"><label class="check"><input type="checkbox" id="drag" checked> Estimate air drag</label><span id="inout" role="status"></span></div>
+    <p id="warn"></p>
+    <p class="fine" id="simHint">Drag to orbit. Pinch or scroll to zoom. The net strike is illustrative. Both paths use the same arrival at the rim.</p>
+   </div>
+  </aside>
+ </div>
+  <section id="ballNotes" class="notes" hidden><h2>About the surface</h2>
+    <p>The two views use the same scale. The <a href="https://www.premierspike.com/products/ps-big-balls">Premier Big Ball</a> is about 2.8 mm wider than the <a href="https://www.spikeball.com/products/atlas-ball-2-pack">Atlas</a>. The 3D pips sit inside the advertised diameter. Spacing, height and the printed marks are estimates from product photos. The unverified reverse side is left unprinted.</p>
+    <p>¹ The impact calculation uses the selected ball’s outside diameter and assumes an 85 g mass. In Impact &amp; loads the calculated pressure on the rotating pip pattern affects the friction and torque. Select Smooth control to compare the same shot with no pip relief. The earlier Rim sweep uses a smooth ball.</p>
+  </section>
+ <section id="reference" class="notes">
+  <h2>Rim references</h2>
+  <p id="referenceInfo"></p>
+  <p id="fitInfo"></p>
+  <a id="sectionView" href="Clamp-section.png" target="_blank" rel="noopener" hidden><img loading="lazy" src="Clamp-section.png" alt="TITAN T03 cross sections at the clamping bolt and the dial frame seat"></a>
+ </section>
+ <div id="modelNotes" class="notes"><h2>Before fitting a clip</h2><p id="safety"></p><p>Both sets are schematic. The feet, cord paths and hooks illustrate the mounting area. Neither trial clip has been verified against a measured rim. Check a fit sample on a restrained fixture before testing. The dial hub or clip may take damage before the wear liner.</p></div>
+ <section id="flightNotes" hidden>
+  <div class="notes" id="courtRules">
+   <h2>Where the ball lands</h2>
+   <p>Measure <a href="https://www.roundnetfederation.org/s/FINAL-IRF-Rulesset_-July-2026-1.pdf#page=2" target="_blank" rel="noopener">8.5 m (27.89 ft) from the center of the set</a> in every direction. The full court is 17 m across. <a href="https://www.usaroundnet.org/nats" target="_blank" rel="noopener">USA Roundnet</a> uses the same radius.</p>
+   <p>For an untouched rally shot, the green outer line counts as in. The red 1 m no-hit circle and its line are out. The <a href="https://www.roundnetfederation.org/s/FINAL-IRF-Rulesset_-July-2026-1.pdf#page=14" target="_blank" rel="noopener">outer limit does not apply to serves</a>. We check the first ground contact as a point, with no allowance for paint width. This only checks the landing.</p>
+   <p>Try the <a href="#flight/boundary">fast shot on the court map</a> and switch between 12° and 17°. Select Custom to test a different outer radius, starting at 32 ft.</p>
+  </div>
+  <section id="loadDetail" hidden>
+   <section id="spinPanel">
+    <div class="notes"><h2>Grip and spin through contact</h2><p id="stageLabel"></p></div>
+    <div class="spinLayout">
+     <div class="footprint"><canvas id="patch" width="490" height="420" aria-label="Loaded pips on the ball. Grid rings are 10 millimeters apart."></canvas>
+     <strong id="patchNow"></strong><span id="patchLoad"></span><span id="patchSlip"></span></div>
+     <div class="spinBody">
+      <p>Choose a surface to see the loaded pips. Gold dots carry the most load in that frame. Rings are 10 mm apart.</p>
+      <div id="stageCards"></div>
+      <div class="releaseLine">At release <button id="release"></button></div>
+      <p>Each card shows the spin change from that surface’s torque. Contacts can overlap. Low slip means the relative surface speed is below 0.1 m/s.</p>
+     </div>
+    </div>
+    <div class="notes"><h2>Same shot, different surface</h2><p id="difference"></p></div>
+    <div class="surfaceTable"><table><thead><tr><th>Ball</th><th>Exit rpm</th><th>Exit m/s</th><th>Angle</th><th>Lip low slip</th><th>Landing</th></tr></thead><tbody id="surfaceRows"></tbody></table></div>
+    <details class="notes"><summary>How the pips affect the shot</summary>
+      <p>The model rotates the estimated pip positions with the ball. It checks cap compression against a local contact patch and weights contact with net cords. The rim has a narrower contact patch near the crown. The lip and ground use a local tangent plane. The original spring models set normal force. The share of the load carried by pip tips changes the friction limit.</p>
+      <p>Grip multiplies the assumed friction limit for all surfaces. Spin is the ratio of equatorial speed to outward speed at launch. Positive means forward rotation. Try zero grip to isolate the effect of removing friction. The smooth control keeps the same diameter, mass, pressure and spin.</p>
+      <p>These estimates use a simplified contact model. The grip values, pattern and pip dimensions have not been measured on either set. The net has no individual string rebound. The drag coefficient stays fixed. The lift choices add a transverse force from spin while air drag is enabled. Both coefficients are estimates. See the <a href="angles.html#method">flight assumptions</a>. <a href="https://doi.org/10.1088/1361-6404/aaf65b" target="_blank" rel="noopener">Background on oblique ball impacts</a>.</p>
+    </details>
+   </section>
+   <div class="notes"><h2>Where the force goes</h2><p id="shotSpec"></p>
+   <p>Choose <b>Forces</b> in 3D replay to see the load from the ball and the ground reactions. The orange arrow shows the combined force the ball applies to the set. Green arrows show the ground forces, including shear. Each label gives the foot number and vertical reading in newtons. Select a row to jump to its peak. Each foot reading includes the weight it carries at rest.</p></div>
+   <div class="forceGrid">
+    <div id="partsLoad"></div>
+    <div id="groundLoad"></div>
+   </div>
+   <div class="line exports"><div class="seg"><button data-side="lip">With lip</button><button data-side="bare">No lip</button></div><button class="light" id="exportLoads">Download force CSV</button></div>
+   <div class="notes">
+    <h2>What the model can tell you</h2>
+    <p id="impactRead"></p>
+    <p>The ball compresses the net and can strike the rim and lip together. The frame can move and tip. Each of the five supports can unload. Foot readings show the upward reaction from the ground. Peak loads occur at different times. Adding the peaks would overstate the load.</p>
+    <p>We tuned net damping to the <a href="https://www.roundnetfederation.org/s/FINAL-IRF-Rulesset_-July-2026-1.pdf#page=2" target="_blank" rel="noopener">July 2026 IRF drop test</a>. A 1.50 m drop measured from the floor should rebound 0.50 m above the net, measured to the bottom of the ball. This single vertical check cannot validate moving shots or local stresses.</p>
+    <details><summary>Model assumptions and limitations</summary>
+      <p>Each comparison starts with the same strike. Both shots include the existing rim. The lip run assumes a perfectly attached module weighing 170 g for Premier or 303 g for TITAN. The 133 g difference estimates the T03 hardware change from solid volumes. Actual printed mass and retention are unknown. In the comparison, the net and frame follow the lip run. Forces isolates the selected run. The rings mark first ground contact. Each ball moves through compression until first separation.</p>
+      <p>Both frames use an assumed 2.6 kg mass and a nominal 914.4 mm opening at 203.2 mm above ground. A nonlinear, massless net transmits force to a rigid frame with five spring and damper supports. The visible mesh illustrates sag. The calculation omits individual cord waves, latch release, bending of the rim and detailed soil deformation. The center response passes through 19.62 N at 60 mm sag, a reference from <a href="https://coopercole.ca/assets/Spikeball_Project_Report.pdf#page=7" target="_blank" rel="noopener">an independent test on other equipment</a>. Each leg uses 64 kN/m in series with the ground, assumed at 400 kN/m on the floor and 27 kN/m on turf. Foot friction is velocity dependent and capped. A zero reading means a support has unloaded.</p>
+      <p>Ball mass is 85 g and pressure is 2.75 kPa. The nominal diameters are 108 mm for <a href="https://www.premierspike.com/products/ps-big-balls">Premier’s Big Ball</a> and 105.16 mm for <a href="https://www.spikeball.com/pages/titan-by-spikeball-built-tough-for-every-game-ca">TITAN’s Atlas</a>. The shots travel radially across the center of one ramp. Drag uses an assumed coefficient of 0.47. Impact loads are estimates, with no hardware-specific force measurements.</p>
+    </details>
+    <p>Try the <a href="#flight/grip">17° roll with no starting spin</a> or the <a href="#flight/fast">Fast shot at 22°</a> and compare it with 12° at the IRF radius. Choose <b>Rim sweep</b> for the historical drag-only study of 4,860 input combinations, including yaw, ball pressure and shots near the boundary. That study prescribes the approach at the rim and omits support motion.</p>
+   </div>
+  </section>
+  <div class="notes"><h2>Compare dial settings</h2><p>Each setting uses the same incoming shot. Select an angle to replay it. Distance is measured from the center of the set to the ball’s first ground contact.</p></div>
+  <div class="comparison" id="comparison"></div>
+  <div class="notes" id="reading"><h2>How to read the results</h2>
+   <p id="scenario"></p>
+   <div id="legacyNotes"><p>Try <a href="#flight/line" id="lineLink">Near the line</a>, then turn air drag off. This shot lands 27.82 ft from center with estimated drag and 32.33 ft without it. Across the 4,860 inputs, 8 land beyond the IRF radius with estimated drag and 154 without it. In each run, 9 land on or inside the 1 m no-hit circle. The counts describe the test grid. Match odds depend on how players hit.</p>
+   <p>The top view shows the horizontal path. The side view plots the bottom of the ball against distance from the center. The markers are enlarged for visibility.</p>
+   <p>Each of 4,860 arrivals uses a simulated 85 g ball and the same rigidly mounted ramp, with compliance in the ball and support. The clips share this flight model. The no-lip control passes the rim without a collision. Neither path includes impacts with the original frame, adjacent lips or hooks, lock release, player touches, wind or spin-induced lift.</p>
+   <p>The descent and 45 mm net flex illustrate one way to reach the chosen speed, pitch and spin. The motion joins the calculated trajectory 57 mm upstream along the local radial direction. The solver starts there. No net stiffness or rebound was measured. The printed mark shows spin around the transverse axis. This earlier study uses its original 105.04 mm ball diameter throughout. The ball and deck are drawn at their unloaded shapes even during compression.</p>
+   <p>Slow-mo stretches the strike and lip contact. The timer shows elapsed time from the start of the illustrated approach. Select a fixed rate to watch at constant speed. Each ball stops at its first landing. A miss leaves one shared path.</p>
+   <p>Air drag uses an illustrative sphere coefficient of 0.47 after separation. The coefficient is unmeasured. Compare both settings near the line. See <a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-of-a-sphere/" rel="noopener" target="_blank">NASA’s explanation of sphere drag</a>.</p></div>
+  </div>
+ </section>
+</main>
+<footer class="shell">Roundnet Rim Lab &nbsp; / &nbsp; Independent prototype study &nbsp; · &nbsp; Simulated results</footer>
+<script src="model.js" defer></script><script type="module" src="app.js"></script>
+</body></html>
