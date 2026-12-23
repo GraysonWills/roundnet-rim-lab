@@ -1,0 +1,14 @@
+import {writeFileSync} from 'node:fs';
+import {gzipSync} from 'node:zlib';
+import {options,simulate} from './dist/soft-physics.js';
+import {encode} from './dist/replay-codec.js';
+import {recipe,locate,spin,comparison,lowHit} from './dist/studio-inputs.js';
+const [host,id,hand]=process.argv.slice(2);
+const source=recipe(id,options(host));
+const q=locate(hand?lowHit({...source,hand},id):source);
+const r=simulate(q);
+r.control=comparison(simulate({...q,withLip:false}));
+const buf=gzipSync(encode(r));
+writeFileSync('dist/replays/'+host+'-'+id+(hand?'-low-'+hand:'')+'.bin',buf);
+const fmt=n=>n?.toFixed(2);
+console.log(host,id,buf.length,Object.values(spin(r.handExit)).map(Math.round).join(','),r.stats.map(a=>Math.round(a.peak)).join(','),[r.range,r.control.range,r.flight?.y,r.flight?.apex].map(fmt).join(' '),r.angularError.toExponential(2));
