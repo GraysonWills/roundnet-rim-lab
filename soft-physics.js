@@ -78,7 +78,10 @@ export function simulate(input={},record=true){
  }
  // Centered drop test. Integrate drag analytically through the undisturbed
  // vertical approach, then switch to the resolved shell above the mesh.
- let dropV=0;
+ // The pre-strike flight brings a translating, initially unspun shell.
+ const incoming=q.drop?[0,0,0]:q.incoming??[0,0,0];
+ let dropV=incoming[2];
+ if(q.incoming&&!q.drop)for(let i=0;i<N;i++)v.set(incoming,3*i);
  if(q.drop){
    const k=.5*1.225*PI*R*R*q.cd/mass,fall=1.5+R-q.height*.001;
    dropV=-sqrt(k>0?g*(-Math.expm1(-2*k*fall))/k:2*g*fall);
@@ -105,7 +108,8 @@ export function simulate(input={},record=true){
  const rpm=30/PI,faceK=q.lip==='tpu'?0.000263:0;
  let peakFrame=null,gripGain=0,handExit=null,entry=null,wasHand=false,wasSet=false;
  const airK=.5*1.225*PI*R*R/mass,acc=[0,0,0];
- let fxTotal=0,fyTotal=0,fzTotal=0,jx=0,jy=0,jz=mass*dropV,jSpin=0,jRoll=0,jSide=0;
+ let handFx=0,handFy=0,handFz=0;
+ let fxTotal=0,fyTotal=0,fzTotal=0,jx=mass*incoming[0],jy=mass*incoming[1],jz=mass*dropV,jSpin=0,jRoll=0,jSide=0;
  let impulseError=0,angularError=0,maxSlipWork=0,afterRelease=0;
  const instant=()=>({time,x,y,z,vx,vy,vz,wx,wy,wz:wt,spin,dent:dent*1000,
    speed:Math.hypot(vx,vy,vz),angle:Math.atan2(vz,Math.hypot(vx,vy))*180/PI});
@@ -125,7 +129,10 @@ export function simulate(input={},record=true){
    f[j]+=fx;f[j+1]+=fy;f[j+2]+=fz;
    fxTotal+=fx;fyTotal+=fy;fzTotal+=fz;
    maxSlipWork=max(maxSlipWork,-ft*slip);
-   if(k===0)work+=dt*(fx*ux+fy*uy+fz*uz);
+   if(k===0){
+     work+=dt*(fx*ux+fy*uy+fz*uz);
+     handFx+=fx;handFy+=fy;handFz+=fz;
+   }
    if(k>=2){rimF-=fz;rimS-=fx;rimT-=(p[j+2]-.139-H)*fx-(p[j]-X-xcg)*fz}
    if(k===1){rimS-=fx;hitX+=fn*p[j];hitY+=fn*p[j+1]}
    if(k===3){lipX+=fn*clamp(sqrt((p[j]-X)**2+p[j+1]**2)-toe,0,.088);lipFz+=fz}
@@ -181,7 +188,7 @@ export function simulate(input={},record=true){
    hitX=hitY=0;
    const nearNet=abs(x)<L+R+.015&&z<Z+R+.03;
    const nearRail=x*x+y*y>.37**2&&x*x+y*y<.68**2&&z<Z+R+.065;
-   fxTotal=fyTotal=fzTotal=0;
+   handFx=handFy=handFz=fxTotal=fyTotal=fzTotal=0;
    loads.fill(0);tangent.fill(0);slow.fill(0);moment.fill(0);rollTorque.fill(0);sideTorque.fill(0);
    press.fill(0);stress.fill(0);normal.fill(0);lap.fill(0);f.fill(0);hf.fill(0);
    rimF=rimS=rimT=lipX=lipFz=0;
@@ -374,6 +381,11 @@ export function simulate(input={},record=true){
        const xyz=Float32Array.from(p,a=>a*1000);
        const saved={time,xyz,net:Float32Array.from(h,a=>1000*a),press:Float32Array.from(press,a=>a*.001),stress:Float32Array.from(stress,a=>a*1e-6),
          x,y,z,vx,vy,vz,spin,wx,wy,wz:wt,gas:gas*.001,dent:dent*1000,sag:sag*1000,stressMax:stressMax*1e-6,feet:foot,tilt,X,H,lipZ,loads:[...loads]};
+       // Equal and opposite contact wrench about the ball center. Keep
+       // the free couple when transferring this wrench to each joint.
+       if(q.intercept&&loads[0]>0){
+         saved.reaction=[-handFx,-handFy,-handFz,-rollTorque[0],-moment[0],-sideTorque[0]];
+       }
        if(snap||event)frames.push(saved);
        if(newPeak)peakFrame=saved;
        for(let k=0;k<stats.length;k++){
