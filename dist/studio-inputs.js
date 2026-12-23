@@ -50,7 +50,7 @@ export function comparison(r){
 function aimFrom(q){
  const {R,mass}=properties(q),rad=Math.PI/180,sign=q.hand==='L'?-1:1;
  const dx=(q.aim+q.distance)/1000,dy=(q.across-q.offset)/1000;
- const D=Math.hypot(dx,dy),height=q.height/1000-Z-R;
+ const D=Math.hypot(dx,dy),height=(q.intercept?.[2]??q.height)/1000-Z-R;
  if(dx<.075)throw Error('Pick a target at least 3 inches ahead of the ball, or move the contact back.');
  if(Math.hypot(q.across,q.aim)>q.netRadius-2)throw Error('Move the target inside the active net circle.');
  const target=Math.atan2(dy,dx)/rad;
@@ -63,7 +63,9 @@ function aimFrom(q){
    pitch=clamp(pitch,-18,72);yaw=clamp(yaw,-85,85);
    // The isolated copy is raised so that an early mesh contact cannot
    // contaminate the trial. Gravity and the hand trajectory are unchanged.
-   const probe=simulate({...q,start:0,lateral:0,height:730,pitch,yaw,probe:true,shortProbe:q.touch==='palm'},false);
+   const shift=q.intercept?{start:q.start-q.intercept[0],lateral:q.lateral-q.intercept[1],
+     height:q.height-q.intercept[2]+730,intercept:[0,0,730]}:{start:0,lateral:0,height:730};
+   const probe=simulate({...q,...shift,pitch,yaw,probe:true,shortProbe:q.touch==='palm'},false);
    const h=probe.handExit;
    if(!h)throw Error('No clean hand release. Try less finger curl or a smaller wrist turn.');
    const z=h.z-.73+height;
@@ -81,14 +83,17 @@ function aimFrom(q){
      if(projected>.35&&projected<2.8){
        // Include the measured drag and lift in the next angle correction.
        const a=(z+h.vz*p.time)/Math.max(1e-6,p.time*p.time);
-       down=Math.atan2(z-a*time*time,left)/rad+Math.atan2(h.vz,horiz)/rad;
+       // During a long approach, estimate time from mean horizontal
+       // velocity over the simulated flight to account for drag.
+       const travel=q.intercept?p.time*projected:time;
+       down=(q.intercept?Math.atan2((z-a*travel*travel)/travel,horiz):Math.atan2(z-a*time*time,left))/rad+Math.atan2(h.vz,horiz)/rad;
      }
    }
    if(!best||error<best.error)best={pitch,yaw,error};
    if(error<.008)break;
    pitch+=clamp(down,-24,24);yaw+=sign*clamp(turn,-35,35);
  }
- return {...q,start:-q.distance,lateral:q.offset,pitch:best.pitch,yaw:best.yaw};
+ return {...q,start:q.intercept?q.start:-q.distance,lateral:q.intercept?q.lateral:q.offset,pitch:best.pitch,yaw:best.yaw};
 }
 export function dropCheck(q){
  const r=simulate({...q,drop:true,placement:undefined,aim:undefined,withLip:false,start:0,lateral:0,height:340},false);

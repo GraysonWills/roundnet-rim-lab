@@ -46,6 +46,7 @@ const titanViews={
 const fallback={ball:'Premier',full:'Premier',profile:'Premier',mount:'Premier',explode:'Parts',dial:'Lock',clip:'Clip_P',inside:'Slot',back:'Feet_P'};
 function inspect(animate=false,replay=false){
  const {view,host,lock,angle}=state;
+ $('moveTab').href='motion.html?host='+host+'&angle='+angle;
  $('swap').href='studio.html?set='+host+'&angle='+angle;
  const full=view==='full'&&!failed;
  $('lipControls').hidden=!full;

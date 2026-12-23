@@ -79,7 +79,8 @@ export function strike(opts,R){
  const [u,v]=basis(roll);
  const ball=[opts.start/1000,(opts.lateral||0)/1000,opts.height/1000];
  const [sx,sy,gap]=bent?contactOffset(touch,rest,1000*R,opts.pad):[opts.pad,0,1000*R];
- const pos=ball.map((b,j)=>b-n[j]*(bent?gap/1000:R)-u[j]*sx/1000-v[j]*sy/1000);
+ const target=opts.intercept?.map(x=>x*.001)??ball;
+ const pos=target.map((b,j)=>b-n[j]*(bent?gap/1000:R)-u[j]*sx/1000-v[j]*sy/1000);
  const speed=n.map((a,k)=>opts.speed*a+opts.brush*up[k]+(opts.side||0)*across[k]);
  const first=.013;
  function geometry(distance,rate){
@@ -127,7 +128,7 @@ export function strike(opts,R){
       velocity[1]=sn*vx+c*vy+rate*X;
     }
     if(sign<0){
-      center[1]=2*ball[1]-center[1];
+      center[1]=2*target[1]-center[1];
       velocity[1]*=-1;
     }
     const hand=twist||body||flick?geometry(distance,1-s):initial;

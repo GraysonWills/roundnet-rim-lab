@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Roundnet Rim Lab · Movement lab</title>
+  <meta name="description" content="Experiment with the toss, posture, joint angles and timing behind a roundnet swing.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="motion.css">
+</head>
+<body>
+<header><div class="shell mast">
+  <a class="brand" href="./"><svg viewBox="0 0 48 42" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4" d="M4 28c0-5 9-9 20-9s20 4 20 9-9 9-20 9S4 33 4 28Z"/><path fill="none" stroke="#008177" stroke-linecap="round" stroke-width="3.5" d="M6 8c3 11 9 17 17 19l13-16"/><circle fill="#ea6127" cx="39" cy="7" r="5"/></svg>Roundnet <span>Rim Lab</span></a>
+  <nav aria-label="Explore"><a href="./#model" id="modelTab">3D model</a><a href="studio.html" id="studioTab">Shot studio</a><a aria-current="page" href="motion.html">Movement lab</a><a href="studio.html#build" id="buildTab">Build a set</a><a href="./#balls" id="ballTab">Ball detail</a><a href="angles.html">Angles</a></nav>
+  <a class="manual" href="#basis">How it works ↘</a>
+</div></header>
+<main class="shell">
+ <div class="move-head"><h1>Movement lab</h1><button id="copy">Copy swing link ↗</button></div>
+ <div class="move-layout">
+ <section class="monitor">
+  <div class="display">
+   <div id="court" aria-label="Orbit the 3D player, ball and net" role="img"></div>
+   <div class="modes" id="modes" aria-label="Body layers">
+    <button data-mode="player" aria-pressed="true">Player</button><button data-mode="skeleton">Skeleton</button><button data-mode="muscle">Muscles</button><button data-mode="neural">Nerves</button>
+   </div>
+   <div id="status"><span id="phaseName">Hand contact</span><span id="time"></span></div>
+   <div class="cameras"><div id="views3">
+    <button data-view="court" aria-pressed="true">Court</button><button data-view="body">Body</button><button data-view="hand">Ball</button><button data-view="above">Top</button>
+   </div><label><input type="checkbox" id="path" checked> Paths</label></div>
+   <div id="busy" role="status">Loading the court…</div>
+  </div>
+  <div class="controls">
+   <div class="scrub"><button id="play" disabled>▶ Play</button>
+   <input type="range" min="0" max="4000" id="seek" aria-label="Replay position" value="0">
+   <select id="rate" aria-label="Playback speed"><option value=".05">0.05×</option><option value=".1">0.1×</option><option value=".25" selected>0.25×</option><option value=".5">0.5×</option><option value="1">1×</option></select></div>
+   <div id="jumps"></div>
+  </div>
+  <div class="outputs" id="output"></div>
+  <p id="flags" role="status" hidden></p>
+  <div class="readout">
+   <h2 id="caption">Body at contact</h2>
+   <div class="angles" id="joints"></div>
+   <p id="context"></p>
+   <div class="activity" id="bars"></div>
+   <p class="legend"><i></i> Motor command <i></i> Modeled activation · Six groups · Striking arm highlighted</p>
+  </div>
+ </section>
+ <section class="edit">
+  <div id="choices"><button data-panel="swing" aria-pressed="true">Swing</button><button data-panel="body">Body</button><button data-panel="goal">Targets</button></div>
+  <div class="panel" id="swing">
+   <h2>Start with a movement</h2>
+   <div class="styles" id="styles"><button data-style="low">Low toss</button><button data-style="high">High toss</button><button data-style="roll">Dooley roll</button><button data-style="rally">Low rally</button></div>
+   <p id="tip"></p>
+   <div class="twin"><label>Spin<select id="shot"><option value="cut">Cut</option><option value="reverse">Reverse cut</option><option value="top">Topspin</option><option value="side">Sidespin</option><option value="drop">Drop</option><option value="flat">Flat</option></select></label>
+   <label>Striking hand<select id="hand"><option value="R">Right</option><option value="L">Left</option></select></label></div>
+   <div id="throw"><div id="throwSliders"></div>
+   <label>Ball at contact<select id="phase"><option value="down">Falling</option><option value="up">Rising</option></select></label></div>
+   <div id="geometrySliders"></div>
+   <details id="setDetails"><summary>Net aim, set &amp; rim</summary>
+    <label>Equipment<select id="host"><option value="P">Premier Spike</option><option value="T">Spikeball TITAN</option></select></label>
+    <label class="check"><input type="checkbox" id="lip"> Use the adjustable lip</label>
+    <div id="setSliders"></div>
+    <p>Zero is the center. Positive aim goes farther or to the hitter’s left. The orange ring marks the aim. Dial stops are 12°, 17°, 22°, 27° and 32°. Other angles are trials. Actual first contact can differ.</p>
+   </details>
+  </div>
+  <div class="panel" id="body" hidden>
+   <h2>Coordinate the swing</h2>
+   <p>Watch how changing one part of the motion affects the ball. Percentages set the strength of simulated commands.</p>
+   <div id="bodySliders"></div>
+   <label>Lead contact<select id="touch"><option value="palm">Palm</option><option value="cup">Cupped hand</option><option value="index">Index finger</option><option value="two">Two fingers</option><option value="fingers">Finger pads</option></select></label>
+   <p>Any finger can still make contact. Negative timing starts the wrist earlier. Delay sets the time between each command and the start of activation.</p>
+   <p id="sequence"></p>
+   <h2 class="sub">Jump to each command</h2>
+   <div id="chain"></div>
+   <p>Times are relative to planned contact. A short rally feed may begin after the first command.</p>
+  </div>
+  <div class="panel" id="goal" hidden>
+   <h2>Find a swing</h2>
+   <p>Choose a speed and spin as the ball leaves the hand. Keep your spin family, stance and toss. Try variations in effort, torso turn and wrist action.</p>
+   <div id="goalSliders"></div>
+   <label class="check"><input type="checkbox" id="prefer"> Also favor a lower rebound</label>
+   <p>This adds two full flights at different aim points. A lower peak may cost speed or spin.</p>
+   <button class="run" id="find" disabled>Find closest swing</button>
+   <div id="suggestion" aria-live="polite"></div>
+   <button id="undo" hidden>↶ Restore previous swing</button>
+  </div>
+  <div class="actions"><button id="reset">Reset movement</button><a id="toStudio" href="studio.html">Shot studio ↗</a></div>
+  <p class="disclaimer">Illustrative body model. Joint poses and muscle activity are estimates. <a href="#basis">See assumptions</a></p>
+ </section>
+ </div>
+ <div class="notes">
+  <section><h2>What happened?</h2><div id="report"></div></section>
+  <section><h2>One possible movement</h2>
+   <table><thead><tr><th>Joint or axis</th><th>−125 ms</th><th>Contact</th><th>+100 ms</th></tr></thead><tbody id="poses"></tbody></table>
+   <div id="wrench" hidden><p id="moment"></p><p>These values describe the ball’s contribution alone. Internal joint loads and muscle forces remain unknown.</p><button id="peakJump">Jump to peak load ↗</button></div>
+  </section>
+ </div>
+ <div class="notes help">
+  <section><h2>Try it in slow motion</h2><p>Choose <b>Body</b> on the court to isolate the player. Jump to the toss or contact, then switch between the skeleton, muscle and nerve views. Drag to rotate. Scroll or pinch to zoom.</p>
+  <p>Use <b>Ball</b> at 0.05× to see finger contact and shell deformation. Gold traces the toss. Mint follows the strike through landing. Court view follows the outbound flight.</p></section>
+ <section id="basis">
+  <h2>How this works</h2>
+  <p>Two-link arms and legs follow a prescribed swing. Six timed signals drive a simplified activation model, which sets hand speed, body turn and brush. The body poses illustrate one way to reach the hand path. Muscle colors show modeled activation. Nerve lines are schematic. The signals are illustrative. Individual technique and injury risk require separate assessment.</p>
+  <p>The moving ball enters the same contact solver as Shot studio. The toss begins at release with zero spin. Only the striking hand interacts with the ball. The low rally uses a descending feed. We don’t solve balance, joint forces, reflexes or full-body collisions. Height scales the skeleton while the detailed hand stays at reference size.</p>
+  <p>The <a href="https://www.youtube.com/watch?v=qBWyq2LIcwQ&amp;t=3s">Dooley roll example</a> informed the raised leg, side lean and counterbalance. The timing and spin settings are illustrative. Compare <a href="https://www.youtube.com/watch?v=2XsXSMXQBR4&amp;t=86s">vertical and lateral tosses</a>. The <a href="https://www.roundnetfederation.org/official-rules">IRF rules</a> distinguish 10 cm of travel from toss height. The display checks straight-line displacement at first touch. It does not referee the serve.</p>
+  <p><a href="https://github.com/GraysonWills/roundnet-rim-lab/blob/main/MOVEMENT.md">Equations, limits and evidence ↗</a> · <a href="https://github.com/GraysonWills/roundnet-rim-lab/blob/main/ADAPTING.md">Adapt this project ↗</a></p>
+ </section>
+ </div>
+</main>
+<script src="motion-lab.js" defer></script>
+</body></html>

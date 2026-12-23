@@ -490,3 +490,6 @@ export async function setupScene(view){
  }
  return {draw,reset};
 }
+
+// Shared geometry for the whole-body court and close-up contact viewer.
+export {movingBall,attachment,airFrame,ballShadow};

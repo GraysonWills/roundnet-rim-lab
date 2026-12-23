@@ -251,6 +251,7 @@ function worker(){
  return new Worker('soft-worker.js',{type:'module'});
 }
 function update(){
+ $('moveTab').href='motion.html?'+new URLSearchParams({host:q.host,shot:id,hand:q.hand||'R',touch:q.touch||'palm',style:q.height<400?'rally':'low',angle:q.angle,lip:+q.withLip});
  stop();
  if(id==='study'){
    q={...{netLoss:1,netMaterial:'reference',netRadius:457.2,netCount:31,cordDiameter:2.5,hand:'R',touch:'palm',diameter:balls[q.host].diameter},...q};

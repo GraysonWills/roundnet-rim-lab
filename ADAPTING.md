@@ -1,0 +1,161 @@
+# Adapting Roundnet Rim Lab
+
+Start with the smallest experiment that answers your question. A different weave or ball size needs only a scenario file. A different rim cross-section changes the contact surface, the visible assembly and the checks for fit.
+
+[Run an experiment](#run-an-experiment) · [Read the results](#read-the-results) · [Change a swing](#change-a-swing) · [Change the equipment](#change-the-equipment) · [Rebuild and verify](#rebuild-and-verify)
+
+## Run an experiment
+
+Use Node.js 23.9 or newer. Run the commands from the directory containing [package.json](package.json). Both examples call the live solver directly. They run without a browser, npm packages or saved replay files.
+
+~~~sh
+node examples/compare-lip.mjs P
+node examples/compare-lip.mjs T
+node examples/test-weave.mjs
+~~~
+
+### What does the lip change?
+
+[compare-lip.mjs](examples/compare-lip.mjs) places a cut once and runs it on the bare rim and the 17° extension. It checks that both runs have the same release state. This matters because re-aiming each trial could change the incoming shot.
+
+These are reference outputs from Node 23.9. Values are rounded. The apex measures the underside of the ball above ground after it leaves the set. Landing distance is the horizontal radius from court center.
+
+| Host | Release | Bare apex | Lip apex | Bare landing | Lip landing | Peak lip load |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `P` Premier Spike | 657 rpm | 1.724 m | 2.064 m | 3.823 m | 3.137 m | 41.6 N |
+| `T` Spikeball TITAN | 664 rpm | 1.496 m | 2.216 m | 3.761 m | 3.255 m | 38.2 N |
+
+For this cut, both modeled shots went higher and landed closer to center with the extension. Expect about 650–670 rpm off the hand and 38–42 N of peak lip load in these two runs. A different shot can clear the lip entirely. Check the load column before attributing a change to contact.
+
+The optional arguments are host, angle in degrees, preset and striking hand. Try a left-handed topspin shot at 12°.
+
+~~~sh
+node examples/compare-lip.mjs P 12 top L
+~~~
+
+The available swing keys are `cut`, `reverse`, `top`, `side`, `drop` and `flat`. The command above produced about 433 rpm at release and 18.5 N of peak lip load.
+
+### How does cord count change a rebound?
+
+[test-weave.mjs](examples/test-weave.mjs) creates a hypothetical 110 mm rubber ball and matches the wall to a target mass of 85 g. The rounded 2.19 mm wall produces 85.18 g. It then varies cord count while keeping the active radius, gauge, braid and tension per cord fixed.
+
+| Cords each way | Center rebound above mesh | Peak sag | Peak net load |
+| ---: | ---: | ---: | ---: |
+| 27 | 51.4 cm | 95.2 mm | 18.0 N |
+| 31 | 50.1 cm | 88.7 mm | 18.8 N |
+| 35 | 48.9 cm | 83.2 mm | 19.9 N |
+
+These three simulated rebounds span about 49–51 cm. The values check reproducibility for the included parameters. Validate a physical build separately. A useful first measurement is the bottom of the ball at the rebound apex after a centered drop from 1.5 m above the net. Repeat each trial and keep an off-center trial for an independent check.
+
+## Read the results
+
+A studio shot follows four steps.
+
+1. [options(host)](dist/soft-physics.js) supplies physical defaults.
+2. [recipe(id, base)](dist/studio-inputs.js) applies studio settings and a swing.
+3. `locate(q)` resolves the initial placement.
+4. `simulate(placed, false)` runs contacts and flight without saving the dense animation frames. Use `simulate(placed)` to keep those frames. The final inputs are available as `result.q`.
+
+In the browser, [soft-app.js](soft-app.js) reads controls and shared links, then calls [soft-worker.js](dist/soft-worker.js). The worker loads a matching replay or starts the same calculation as the examples. [soft-scene.js](soft-scene.js) plays the recorded frames. [air.js](dist/air.js) supplies the drag and spin forces and projects the remaining flight once the ball clears the set.
+
+The ground under the net center is the origin. The hitter faces +X. +Y points to the hitter's left and +Z points up. The active extension sits toward +X. Coordinates stay fixed when a player changes hands.
+
+| Quantity | Meaning and units |
+| --- | --- |
+| `q.start`, `q.lateral`, `q.height` | Initial ball center in mm. A negative X starts on the hitter's side. The bottom gap in mm is `height - 203.2 - diameter / 2`. |
+| `q.speed`, `q.side`, `q.brush` | Prescribed hand speed normal to the palm, across the palm and along its upward tangent, in m/s. |
+| `q.pitch`, `q.yaw`, `q.roll`, `q.curl` | Angles in degrees. Positive pitch tilts the strike down. `twist`, `flick` and `body` are rates in rad/s. |
+| `strikeStart`, `handExit`, `entry`, `latest` | First hand load, final hand release, first net contact and last release from the set. Positions use meters, speeds m/s and time seconds. |
+| `entry.patch` and `netSpot` | Force-weighted XY coordinates at first net load above 0.05 N and at peak net load, respectively. `entry.x` and `entry.y` track the ball center. |
+| `spin(state)` | RPM about fixed axes. `twist` uses X, `top` uses Y, `side` uses Z. For a +X shot, positive Y rotation is topspin and positive Z rotation bends flight left. `state.spin` alone gives just the Y component. |
+| `stats` and `parts` | Hand, net, rim and lip loads have peaks in N and impulses in N·s. `parts` breaks out hand impulse by contacting region. |
+| `frames[i]` | `xyz` and `net` are in mm. `press` is kPa and `stress` is estimated shell stress in MPa. The center coordinates `x, y, z` are in meters. |
+| `flight.range` and `range` | The first uses meters. The second uses feet and feeds [landingCall](dist/boundary.js). Pass the unrounded value. |
+
+Check for missing events before using them. A null `flight` means the solve did not establish a clear landing. A nonpositive reading of `handClear` flags possible interference. A landing call covers an untouched rally shot only. The flight projection stops at first ground contact. The model does not predict subsequent bounces, player legality, clamp retention or part failure.
+
+## Change a swing
+
+Copy the paired example under `examples/`. Override fields **after** calling `recipe`. To explore a smaller wrist turn, replace the line that builds `q` and compare the release speed and direction of spin.
+
+~~~js
+const q=locate({...swing,hand,angle,twist:swing.twist/2});
+~~~
+
+On the Premier cut, halving the wrist turn from 32 to 16 rad/s changed the simulated release from 657 to 482 rpm. The components changed differently. Topspin rose from 161 to 245 rpm while sidespin fell from 557 to 401 rpm. The solver mirrors the hand and its angular motion. Keep the same brush and wrist inputs when comparing hands.
+
+Choose the placement method to match what you know.
+
+- **Known swing.** Leave `placement` unset. A trial estimates where to start the hand and ball so the trajectory approaches `aim` and `across`, in mm from center.
+- **Known start and target.** Use `placement:'target'`, `distance` and `offset` in mm. The solver varies pitch and yaw before the full run. Compare the requested target to the resulting `entry.patch`. [lowHit](dist/studio-inputs.js) sets a 355.6 mm distance and 50.8 mm bottom gap.
+- **Known start and angles.** Use `placement:'manual'`. The adapter sets `start = -distance` and `lateral = offset` and keeps pitch and yaw.
+
+To add a reusable preset, give it a stable key in `presets` in [studio-inputs.js](dist/studio-inputs.js). Copy an existing entry and change one cue at a time. Add an icon path to `shapes` in [soft-app.js](soft-app.js). Review the low-hit roll mapping and preserve old keys used by shared URLs. Include both hosts in the cache rebuild and add a check in [verify-studio.mjs](verify-studio.mjs) for the intended spin direction or speed. The half-step check iterates every preset.
+
+For hand details, [hand-pads.js](dist/hand-pads.js) defines contact spheres and joints, [soft-geometry.js](dist/soft-geometry.js) maps the pose into court coordinates, and [hand-source.js](hand-source.js) bends the visible skin. The touch choices `palm`, `index`, `two`, `fingers` and `cup` select a starting pose. Every digit remains available to touch the ball. Inspect `result.parts` to see what actually happened. See [Movement](MOVEMENT.md) for whole-body motion.
+
+## Change the equipment
+
+### Ball
+
+1. For a trial size, set `diameter` in mm. Update `height` by half the change in diameter to keep the same bottom gap. For a new material, extend `compounds` in [soft-physics.js](dist/soft-physics.js). Record density in kg/m³, modulus at 20 °C in MPa, temperature coefficient per °C, loss and friction. Pressure uses gauge kPa.
+2. Apply the material key **and** its values as in the weave example. Spreading an old options object can carry over PVC coefficients. Use `matchingWall(q)` for matched mass, or set the measured `wall` in mm. Check `properties(q).mass` in kg. The model adds 2 g to the shell.
+3. For a new surface, trace [ball-specs.js](dist/ball-specs.js), [grip.js](dist/grip.js), [ball-source.js](ball-source.js) and `shell` in [soft-geometry.js](dist/soft-geometry.js). Diameter includes the pip tips. The solver estimates grip from cap coverage per shell node. It does not resolve the deformation of each pip.
+4. The built-in ball is keyed by host. To support independent ball choices, pass a ball ID through geometry, grip, rendering, saved settings and cache keys. Include that ID in the shell and texture caches. Check the diameter defaults in `recipe`, material keys in [angle-inputs.js](dist/angle-inputs.js) and the URL parser.
+
+### Net
+
+Use [net-specs.js](dist/net-specs.js) for both `netSpec(q)` and `netWeave(q)`. The supported ranges are 23–39 cords each way in odd counts, 425–457.2 mm active radius and 1.5–3.5 mm cord diameter. Center spacing in millimeters is `2 * netRadius / (netCount + 1)`. The active radius can change while the rail stays fixed.
+
+Add a new braid to `netMaterials` with the units documented there. Keep the assumed braid properties separate from the `netLoss` multiplier. Studio recipes use 4.3 for the fitted drop response. A direct solve with the older `options` defaults uses 1. Check the centered drop, then test several offset hits. [net-host.js](net-host.js) draws the wrap and hooks. The dynamic mesh has shared vertical movement at crossings and fixed endpoints. Changing the visual hem alone leaves those mechanics unchanged.
+
+### Rim, feet and extension
+
+For a new host, first measure the rail section, inner radius, installed height, sockets, hook spacing, cord path, hub geometry, feet and mass. Keep measured dimensions and estimates separate. The two included hosts have inferred sections and unresolved fit questions.
+
+1. Define the profile in [profiles.json](profiles.json). Coordinates are radial offsets from `R` and vertical offsets from the top, in mm. Use a closed clockwise outer loop. A two-number instruction ends a straight segment. Four numbers give a point on an arc and its endpoint. Avoid collinear arc points. [rail.js](rail.js) reverses the socket for the hollow section.
+2. Add the host to the explicit list in [bundle.mjs](bundle.mjs). Rebuild to generate `dist/sections.js` in meters. Check the section orientation, crown and normals. [verify-net.mjs](verify-net.mjs) assumes convex outer sections. A concave rail needs a different clearance test.
+3. Audit host selection in [net-host.js](net-host.js), [hardware.js](hardware.js), [model-source.js](model-source.js), [soft-scene.js](soft-scene.js) and the studio controls. Several branches treat any unfamiliar key as one of the original two sets. Add explicit routing and a new test fixture.
+4. Review `feetOf` and `deck` in [impact.js](dist/impact.js), plus mass, inertia, contact search bounds and deck compliance in [soft-physics.js](dist/soft-physics.js). Both models assume five feet. A different opening or height also needs updates to solver constants, net limits, rendering and the low-hit conversion. Changing the profile alone cannot relocate the pivot.
+5. Inspect wrap clearance and clamp seating through the full angle range. The included assembly meshes are compiled assets. Their original CAD generators are outside this checkout. Use your own measured geometry to evaluate fit and check an unloaded sample before testing impacts. The physical lock positions are 12°, 17°, 22°, 27° and 32°. Intermediate trial angles are simulated orientations.
+
+## Rebuild and verify
+
+The `dist` directory **contains source files**. Keep it intact. The build uses Three.js and esbuild from the lockfile. Playwright Core supports optional browser tooling and requires a browser executable for those tasks.
+
+~~~sh
+npm ci
+npm run build
+python3 -m http.server 8080 --directory dist
+~~~
+
+Open [Shot studio](http://localhost:8080/studio.html) over HTTP. The page uses WebGL 2 and module workers. Stop the server with Ctrl+C. [bundle.mjs](bundle.mjs) writes the assembly viewer `dist/model.js`, the sampled section `dist/sections.js` and the studio bundle `dist/soft-lab.js`. Edit their sources. The worker [soft-worker.js](dist/soft-worker.js) imports solver modules directly. Rebuild after shared edits to keep the page and worker in sync.
+
+After changes to physics, placement, geometry or recipes, regenerate affected replays. For a single changed cut on Premier Spike, run the following commands. The last two produce low hits for both hands.
+
+~~~sh
+node cache-studio.mjs P cut
+node cache-studio.mjs P cut R
+node cache-studio.mjs P cut L
+~~~
+
+For shared changes, use the [full cache loop](REPLAY.md#shot-studio) and include any new IDs. A standard replay includes the bare control. [replay-codec.js](dist/replay-codec.js) rounds the display fields for storage and preserves scalar results at full precision. Use live frames when integrating the pressure field.
+
+The worker gunzips the `.bin` body itself. Serve these files as raw bytes without an HTTP `Content-Encoding: gzip` header. A missing cache triggers a new solve. A stale but readable cache can silently replay old behavior. Reload the page after rebuilding to clear in-memory results.
+
+~~~sh
+npm test
+npm run test:extended
+~~~
+
+Run `node verify-hand-step.mjs --write` when an intentional change requires an updated release comparison. Review the CSV diff and time-step sensitivity before accepting it. The ordinary check reads the file without rewriting it.
+
+| Question | Focused check |
+| --- | --- |
+| Do the skin and solver agree on hand motion and contact? | `node verify-hand.mjs` plus a slow-motion visual inspection |
+| Does every weave connect to the intended rail? | `node verify-net.mjs` |
+| Does aiming reach the requested area on both sets? | `node verify-placement.mjs` |
+| Do the cached shots and bare controls retain valid force and flight data? | `node verify-studio.mjs` and `node verify-codec.mjs` |
+| Did a change affect the older studies? | `node check-study.mjs` and the [reproduction notes](REPLAY.md#one-degree-study) |
+
+The studio uses a deforming shell. The older controlled model in `dist/impact.js` and original sweep in `dist/replay.js` use different inputs and assumptions. Keep their results labeled separately. When sharing a new experiment, include the resolved options, source revision, units, observed contact sequence and which dimensions came from measurement.

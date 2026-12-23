@@ -12,3 +12,5 @@ new Function('module','require',converter.outputFiles[0].text)(output,require);
 fs.writeFileSync('dist/sections.js','// Generated from profiles.json and rail.js in meters.\nexport const surfaces='+JSON.stringify(output.exports.surfaces)+';\n');
 const lab=await esbuild.build({entryPoints:['soft-app.js'],nodePaths:[process.env.NODE_PATH].filter(Boolean),bundle:true,minify:true,write:false});
 fs.writeFileSync('dist/soft-lab.js',lab.outputFiles[0].text.replace(/[ \t]+$/gm,'')+'\n/*\n'+license+'\n*/\n');
+const motion=await esbuild.build({entryPoints:['motion-app.js'],nodePaths:[process.env.NODE_PATH].filter(Boolean),bundle:true,minify:true,write:false});
+fs.writeFileSync('dist/motion-lab.js',motion.outputFiles[0].text.replace(/[ \t]+$/gm,'')+'\n/*\n'+license+'\n*/\n');
