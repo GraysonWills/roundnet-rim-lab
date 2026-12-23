@@ -70,12 +70,19 @@ do
   for host in P T
   do
     node cache-studio.mjs "$host" "$id"
+    other=P
+    if [ "$host" = P ]; then other=T; fi
+    node cache-studio.mjs "$host" "$id" "$other"
   done
 done
 for host in P T
 do
   node cache-studio.mjs "$host" cut R
   node cache-studio.mjs "$host" cut L
+  other=P
+  if [ "$host" = P ]; then other=T; fi
+  node cache-studio.mjs "$host" cut R "$other"
+  node cache-studio.mjs "$host" cut L "$other"
 done
 node verify-hand-step.mjs --write
 node verify-studio.mjs

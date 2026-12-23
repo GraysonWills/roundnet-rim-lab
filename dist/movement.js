@@ -100,7 +100,9 @@ export function toss(s,q){
  return {at,path,center,apexTime,start:path[0].t,release:path[0].pos};
 }
 export function prepare(s){
- const base=recipe(s.shot,options(s.host)),a=drive(s,hit).activation;
+ // The set determines net and rail geometry. Carry the selected ball into
+ // both the toss calculation and the subsequent shell/contact model.
+ const base=recipe(s.shot,options(s.host,s.ballId??s.host)),a=drive(s,hit).activation;
  const seq=drive(s,hit-.072).activation;
  const size=s.height/180,rally=s.style==='rally',roll=s.style==='roll';
  const arm=(.18*seq.legs+.17*seq.hips+.37*a.shoulder+.28*a.elbow)*sqrt(size);

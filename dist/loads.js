@@ -17,9 +17,10 @@ function frames(r){
 }
 export function compare(state,angles){
  const {host,trial,base,drag,magnus=0,pips=true,grip=1,spinRatio=trials[trial].spin}=state;
- const key=[host,trial,base,drag,magnus,pips,grip,spinRatio,...angles].join('.');
+ const ballId=state.ballId||host;
+ const key=[host,ballId,trial,base,drag,magnus,pips,grip,spinRatio,...angles].join('.');
  if(!cache.has(key)){
-   const options={host,trial,base,drag,magnus,pips,grip,spinRatio};
+   const options={host,ballId,trial,base,drag,magnus,pips,grip,spinRatio};
    const bare=run({...options,withLip:false});
    const free=path(bare);
    if(cache.size>=2)cache.delete(cache.keys().next().value);
@@ -66,7 +67,7 @@ let panels=[];
 export function displayForces(state,film,seek){
  const {lip,bare}=film.paths, r=state.side==='lip'?lip:bare;
  const shot=trials[state.trial], label=state.host==='P'?'Premier Spike':'Spikeball TITAN';
- $('shotSpec').textContent=label+' · '+fmt(shot.vx)+' m/s outward and '+(-shot.vz)+' m/s downward at the nominal strike, '+Math.round(shot.x*100)+' cm from center. Spin ratio '+r.spinRatio+'. The two runs use the same ball and strike.';
+ $('shotSpec').textContent=label+' · '+(r.ballId==='P'?'Big Ball':'Atlas')+' · '+fmt(shot.vx)+' m/s outward and '+(-shot.vz)+' m/s downward at the nominal strike, '+Math.round(shot.x*100)+' cm from center. Spin ratio '+r.spinRatio+'. The two runs use the same ball and strike.';
  $('impactRead').textContent='Peak sag with the lip is '+fmt(lip.peak.deflect*1000)+' mm. '+(lip.peak.lip?'Slip is below 0.1 m/s for '+fmt(100*lip.rolling)+'% of the loaded lip contact. ':'The ball clears the lip on this shot. ')+
    'The highest combined vertical reaction is '+fmt(bare.peak.feet)+' N without the lip and '+fmt(lip.peak.feet)+' N with it. '+(r.minFoot===0?'At least one support unloads during the selected run. ':'')+
    'Foot numbers run counterclockwise as seen from above, starting with the first foot counterclockwise from the lip.';
@@ -90,7 +91,7 @@ export function displayForces(state,film,seek){
      r.feet.flatMap((_,j)=>['x','y','z'].map(axis=>'foot'+(j+1)+'_'+axis+'_N')).join(',')+',spin_rpm,rotation_rad,'+contactCols.join(',')];
    for(const f of r.frames)data.push([f.t,...f.b,f.sag*1000,...f.disp.map(s=>s*1000),...f.rot,...parts.flatMap(k=>f.directions[k]),...f.reactions.flatMap((N,j)=>[f.shears[2*j],f.shears[2*j+1],N]),f.rpm,f.spin,...parts.flatMap(k=>{const v=f.detail[k];return v?[v.count,v.share,v.mu,v.speed,v.friction,v.fn]:[0,0,0,0,0,0]})].map(n=>n.toFixed(8)).join(','));
    const url=URL.createObjectURL(new Blob([data.join('\n')],{type:'text/csv'}));
-   const a=document.createElement('a');a.href=url;a.download=['simulated',state.host,state.side,state.angle,state.trial,state.base,r.pips?'pips':'smooth','grip'+r.grip,'spin'+r.spinRatio,'lift'+state.magnus,state.drag?'drag':'vacuum'].join('-')+'.csv';
+   const a=document.createElement('a');a.href=url;a.download=['simulated',state.host,r.ballId,state.side,state.angle,state.trial,state.base,r.pips?'pips':'smooth','grip'+r.grip,'spin'+r.spinRatio,'lift'+state.magnus,state.drag?'drag':'vacuum'].join('-')+'.csv';
    a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
  };
 }

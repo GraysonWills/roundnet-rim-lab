@@ -6,10 +6,12 @@ This browser-based prototype models a clip-on, adjustable ramp for existing Prem
 
 [Try Movement lab](https://graysonwills.github.io/roundnet-rim-lab/motion.html) · [Adapting the lab](ADAPTING.md) · [Movement model and calibration](MOVEMENT.md)
 
+[Current CAD and print files](https://graysonwills.github.io/roundnet-rim-lab/downloads.html) · [Older designs](https://graysonwills.github.io/roundnet-rim-lab/downloads.html?view=archive) · [Rebuild the net assemblies](CAD.md)
+
 ## Try it
 
 1. Orbit the 3D model, inspect the rim and dial, or separate the parts in Exploded.
-2. In Shot studio, pick a spin and a hand. The low-hit shortcut places the ball center 14 inches from the middle, with a two-inch gap under the ball. Contact lets you tap the mesh, fix the hit location, or choose the palm angles directly.
+2. In Shot studio, pick a spin and a hand. Use Match set for the original pairing or select Big Ball or Atlas to keep it across net changes. The low-hit shortcut places the ball center 14 inches from the middle, with a two-inch gap under the ball. Contact lets you tap the mesh, fix the hit location, or choose the palm angles directly.
 3. Use Full net to see the one-meter no-hit zone and a stationary stance. Compare the target, first contact and peak load. The spin axis and per-finger load shares come from the deforming shell simulation.
 4. In Build a set, change the active net radius, cord density, gauge, material, tension and damping. Change the ball diameter, pressure, shell, mass and grip. Test the rebound or save a build in your browser. Copy shot link includes the settings without the build name.
 5. In Movement lab, try a low toss, high toss, Dooley roll or low rally. Compare skeleton, muscle and motor command views. Targets searches for a speed and spin combination and replays the closest tested swing.

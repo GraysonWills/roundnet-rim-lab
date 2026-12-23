@@ -15,7 +15,7 @@
 <body>
 <header><div class="shell mast">
   <a class="brand" href="./"><svg viewBox="0 0 48 42" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4" d="M4 28c0-5 9-9 20-9s20 4 20 9-9 9-20 9S4 33 4 28Z"/><path fill="none" stroke="#008177" stroke-linecap="round" stroke-width="3.5" d="M6 8c3 11 9 17 17 19l13-16"/><circle fill="#ea6127" cx="39" cy="7" r="5"/></svg>Roundnet <span>Rim Lab</span></a>
-  <nav aria-label="Explore"><a href="./#model" id="modelTab">3D model</a><a href="studio.html" aria-current="page">Shot studio</a><a id="moveTab" href="motion.html">Movement lab</a><a href="#build" id="buildTab">Build a set</a><a href="./#balls" id="ballTab">Ball detail</a><a href="angles.html">Angles</a></nav>
+  <nav aria-label="Explore"><a href="./#model" id="modelTab">3D model</a><a href="studio.html" aria-current="page">Shot studio</a><a id="moveTab" href="motion.html">Movement lab</a><a href="#build" id="buildTab">Build a set</a><a href="./#balls" id="ballTab">Ball detail</a><a href="angles.html">Angles</a><a href="downloads.html">CAD files</a></nav>
   <a class="manual" href="#basis">How it works ↘</a>
 </div></header>
 <main class="shell">
@@ -55,7 +55,10 @@
 </div>
 <section id="settings" class="sheet" aria-label="Shot settings">
 <div class="pick" id="tabs"><button data-panel="spin">Spin</button><button data-panel="contact">Contact</button><button data-panel="build">Build</button></div>
-<div class="pick sets"><button data-host="P">Premier Spike</button><button data-host="T">Spikeball TITAN</button></div>
+<div class="equipmentRow"><span>Set</span><div role="group" aria-label="Playing set" class="pick sets"><button data-host="P">Premier Spike</button><button data-host="T">Spikeball TITAN</button></div></div>
+<label class="equipmentRow" for="ballId"><span>Ball</span><select id="ballId">
+ <option value="">Match set</option><option value="P">Premier Spike Big Ball</option><option value="T">Spikeball Atlas</option>
+</select></label>
 <div id="spin">
 <div class="line"><h2>Choose a spin</h2><button class="link" id="resetSoft">Reset</button></div>
 <div id="picks"></div>
@@ -139,6 +142,7 @@
 <p>The <a href="https://www.youtube.com/watch?v=gofmdWvum3E&amp;t=812s">2026 men’s final</a> and <a href="https://the-pocket.beehiiv.com/p/bologna-bologna">coaching discussion of mixed spin</a> inform the examples. These hand motions and RPM are estimates. The replay omits the toss, hitter stance and legality checks. The 8.5 m outer limit applies to untouched rally landings, not serves.</p>
 <p>Halving the time step for each of the twelve starting swings changed the estimated release speed of rotation by at most 12 rpm. This checks the numerical calculation. Real-world accuracy depends on measured grip, ball properties and hand motion. <a href="hand-step.csv" download>Download the spin checks ↓</a></p>
 <h3>What we know about the balls</h3>
+<p>Match set follows your choice of net. Choose either ball by name to keep it when you switch sets. Changing the ball model restores its diameter and starting wall thickness. Custom shell materials stay selected and get a new wall estimate at the reference mass.</p>
 <p><b>Neither wall thickness has been verified.</b> The starting values are equivalent uniform walls. The calculation targets about 85 g using a density of 1,220 kg/m³ and a 2 g allowance for other mass. The assumed walls are 1.92 mm for Premier and 2.03 mm for Atlas. Changing the wall or density also changes the simulated mass.</p>
 <div class="sources">
 <div><h3>Premier Spike Big Ball</h3><p><a href="https://www.premierspike.com/products/ps-big-balls">Premier lists a 108 mm diameter</a>. Its <a href="https://www.sportlaedchen.de/media/5a/fd/f4/1760094316/Premier%20Spike%20Dec%20of%20Conformity_91e26c5222f54e2a68dff9b5ffb019ecc8d05387.pdf?ts=1760094316#page=1">conformity declaration</a> covers a PVC ball in an earlier kit. Flexible PVC is a hypothesis for the newer Big Ball.</p></div>

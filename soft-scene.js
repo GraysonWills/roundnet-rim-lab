@@ -8,7 +8,7 @@ import {makeHand} from './hand-source.js';
 import {frame,wovenNet} from './net-host.js';
 import {installed} from './hardware.js';
 import {strike} from './dist/soft-geometry.js';
-import {balls} from './dist/ball-specs.js';
+import {ballFor,diameterOf as diameter} from './dist/ball-specs.js';
 const V=(...a)=>new T.Vector3(...a),{PI,cos,sin,min,max,asin,atan2,sqrt}=Math;
 const mesh=(parent,g,m)=>{const obj=new T.Mesh(g,m);parent.add(obj);return obj};
 const standard=(color,props)=>new T.MeshStandardMaterial({color,roughness:.58,...props});
@@ -49,7 +49,7 @@ async function attachment(parent){
     dial.rotation.y=real?-a-Math.asin((-44.4+44*sin(a)+38*cos(a))/9.5):0;
  };
 }
-const diameter=q=>q.diameter??balls[q.host].diameter;
+
 // The court marks indicate a fixed stance, not a legal-play decision.
 function contactGuides(scene){
  const group=new T.Group();scene.add(group);
@@ -96,12 +96,12 @@ function movingBall(scene){
  const solid=new T.MeshBasicMaterial({color:0xffbd59,side:T.DoubleSide});
  const shade=standard(0x28667b,{side:T.BackSide,clippingPlanes:[clip],roughness:.76});
  function init(r){
-   if(host===r.q.host&&size===diameter(r.q))return;
+   if(host===ballFor(r.q)&&size===diameter(r.q))return;
    if(base){
      for(const m of [base,inner,outer,rim,insideLoad]){scene.remove(m);m.geometry.dispose()}
      tex.dispose();
    }
-   host=r.q.host;size=diameter(r.q);
+   host=ballFor(r.q);size=diameter(r.q);
    const {units,faces}=r;
    tex=makeBall(host,false,false,false,size).material;
 

@@ -12,7 +12,7 @@
 <body>
 <header><div class="shell mast">
   <a class="brand" href="./"><svg viewBox="0 0 48 42" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4" d="M4 28c0-5 9-9 20-9s20 4 20 9-9 9-20 9S4 33 4 28Z"/><path fill="none" stroke="#008177" stroke-linecap="round" stroke-width="3.5" d="M6 8c3 11 9 17 17 19l13-16"/><circle fill="#ea6127" cx="39" cy="7" r="5"/></svg>Roundnet <span>Rim Lab</span></a>
-  <nav aria-label="Explore"><a href="./#model" id="modelTab">3D model</a><a href="studio.html" id="studioTab">Shot studio</a><a aria-current="page" href="motion.html">Movement lab</a><a href="studio.html#build" id="buildTab">Build a set</a><a href="./#balls" id="ballTab">Ball detail</a><a href="angles.html">Angles</a></nav>
+  <nav aria-label="Explore"><a href="./#model" id="modelTab">3D model</a><a href="studio.html" id="studioTab">Shot studio</a><a aria-current="page" href="motion.html" id="moveTab">Movement lab</a><a href="studio.html#build" id="buildTab">Build a set</a><a href="./#balls" id="ballTab">Ball detail</a><a href="angles.html">Angles</a><a href="downloads.html">CAD files</a></nav>
   <a class="manual" href="#basis">How it works ↘</a>
 </div></header>
 <main class="shell">
@@ -47,6 +47,10 @@
   </div>
  </section>
  <section class="edit">
+  <div class="equipment">
+   <label>Net set<select id="host"><option value="P">Premier Spike</option><option value="T">Spikeball TITAN</option></select></label>
+   <label>Ball<select id="ballId"><option value="">Match set</option><option value="P">Premier Big Ball</option><option value="T">Spikeball Atlas</option></select></label>
+  </div>
   <div id="choices"><button data-panel="swing" aria-pressed="true">Swing</button><button data-panel="body">Body</button><button data-panel="goal">Targets</button></div>
   <div class="panel" id="swing">
    <h2>Start with a movement</h2>
@@ -57,8 +61,7 @@
    <div id="throw"><div id="throwSliders"></div>
    <label>Ball at contact<select id="phase"><option value="down">Falling</option><option value="up">Rising</option></select></label></div>
    <div id="geometrySliders"></div>
-   <details id="setDetails"><summary>Net aim, set &amp; rim</summary>
-    <label>Equipment<select id="host"><option value="P">Premier Spike</option><option value="T">Spikeball TITAN</option></select></label>
+   <details id="setDetails"><summary>Net aim &amp; rim</summary>
     <label class="check"><input type="checkbox" id="lip"> Use the adjustable lip</label>
     <div id="setSliders"></div>
     <p>Zero is the center. Positive aim goes farther or to the hitter’s left. The orange ring marks the aim. Dial stops are 12°, 17°, 22°, 27° and 32°. Other angles are trials. Actual first contact can differ.</p>

@@ -1,6 +1,7 @@
 import {makeCourt} from './motion-scene.js';
 import {styles,defaults,groups,kinematics,assess,reactionAt} from './dist/movement.js';
 import {spin,presets} from './dist/studio-inputs.js';
+import {balls,ballFor} from './dist/ball-specs.js';
 
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
@@ -28,7 +29,9 @@ const tips={
  rally:'A descending feed near the no-hit zone. The lead toe starts 3 cm outside the 1 m circle.'
 };
 function url(){
- const ref=defaults(s.style),p=new URLSearchParams({style:s.style});
+ const ref=defaults(s.style),p=new URLSearchParams({host:s.host});
+ if(s.ballId)p.set('ballId',s.ballId);
+ p.set('style',s.style);
  for(const key in ref)if(ref[key]!==s[key])p.set(key,key==='lip'?+s[key]:s[key]);
  return location.origin+location.pathname+'?'+p;
 }
@@ -39,19 +42,25 @@ function sync(){
  $('throw').hidden=rally;$('angle').disabled=!s.lip;
  say('tip',tips[s.style]);$('contact').min=rally?29:60;
  for(const key of selects)$(key).value=s[key];
+ $('ballId').value=s.ballId??'';
  $('lip').checked=s.lip;
  for(const [id,[,,,,unit]] of Object.entries(ranges)){
    const n=s[id]??targets[id];$(id).value=id==='angle'&&n>17?17+(n-17)/5:n;say('value-'+id,n+unit);
  }
- $('modelTab').href=s.host==='T'?'./#titan':'./#model';
- $('toStudio').href='studio.html?'+new URLSearchParams({shot:s.shot,set:s.host,hand:s.hand,touch:s.touch,
+ const pair={set:s.host,...(s.ballId?{ballId:s.ballId}:{})},query=new URLSearchParams(pair);
+ $('modelTab').href='./?'+query+(s.host==='T'?'#titan':'#model');
+ document.querySelector('.brand').href='./?'+query;
+ $('ballTab').href='./?'+query+'#balls';
+ $('buildTab').href='studio.html?'+query+'#build';
+ $('moveTab').href=url();
+ $('toStudio').href='studio.html?'+new URLSearchParams({...pair,shot:s.shot,hand:s.hand,touch:s.touch,
    angle:s.lip?s.angle:'bare',...(rally?{low:1}:{})});
  $('studioTab').href=$('toStudio').href;
  history.replaceState(null,'',url());
 }
 function setStyle(style){
- const {height,shot,host,hand,touch,angle,lip}=s;
- s={...defaults(style),height,shot,host,hand,touch,angle,lip};
+ const {height,shot,host,ballId,hand,touch,angle,lip}=s;
+ s={...defaults(style),height,shot,host,ballId,hand,touch,angle,lip};
  invalidate();run();
 }
 for(const [id,[parent,name,lo,hi,unit,step=1]] of Object.entries(ranges)){
@@ -78,6 +87,8 @@ for(const [id,[parent,name,lo,hi,unit,step=1]] of Object.entries(ranges)){
  }
 }
 if(s.style!=='rally')s.contact=Math.max(60,s.contact);
+if(Object.hasOwn(balls,params.get('ballId')))s.ballId=params.get('ballId');
+$('ballId').onchange=()=>{s.ballId=$('ballId').value||null;invalidate();run()};
 for(const key of [...selects,'lip']){
  const el=$(key);
  if(key==='lip')s.lip=params.get('lip')!=='0';
@@ -91,7 +102,7 @@ $('choices').onclick=e=>{
  press('panel',panel);
  for(const p of document.querySelectorAll('.panel'))p.hidden=p.id!==panel;
 };
-$('reset').onclick=()=>{s=defaults(s.style);invalidate();run()};
+$('reset').onclick=()=>{s={...defaults(s.style),host:s.host,ballId:s.ballId};invalidate();run()};
 $('copy').onclick=async()=>{
  try{await navigator.clipboard.writeText(url());say('copy','Copied ✓');setTimeout(()=>say('copy','Copy swing link ↗'),1600)}
  catch{window.prompt('Copy this swing link',url())}
@@ -192,9 +203,9 @@ function show(record){
     b.onclick=()=>{mode='neural';press('mode',mode);jump(.013+(ms+1)*.001)};
     return b;
  }));
- const set=s.host==='P'?'Premier Spike':'Spikeball TITAN';
+ const set=q.host==='P'?'Premier Spike':'Spikeball TITAN',ball=balls[ballFor(q)];
  const paragraphs=[
-  set+' · '+presets[s.shot].name+' · '+(s.hand==='R'?'Right':'Left')+' hand · '+(s.lip?s.angle+'° lip':'Original rim'),
+  set+' set · '+ball.name+' · '+presets[s.shot].name+' · '+(s.hand==='R'?'Right':'Left')+' hand · '+(s.lip?s.angle+'° lip':'Original rim'),
   rally?'The feed enters at '+fmt(a.vz,2)+' m/s vertically.':'Toss to contact took '+fmt(1000*(a.time-feed.start),0)+' ms. The ball moved '+fmt(report.distance/10)+' cm from release and was '+(a.vz<0?'falling':'rising')+' at '+fmt(Math.abs(a.vz),2)+' m/s vertically.',
   'Spin components at release were '+signed(w.top)+' rpm topspin, '+signed(w.side)+' rpm sidespin and '+signed(w.twist)+' rpm twist.',
   r.entry?'First net touch was '+signed(r.entry.patch[0]*100)+' cm deep and '+signed(r.entry.patch[1]*100)+' cm across. '+(r.stats[2].peak?'The rim was hit. ':'')+(s.lip?(r.stats[3].peak?'The ball engaged the lip.':'The ball missed the lip.'):''):'The ball missed the net.',

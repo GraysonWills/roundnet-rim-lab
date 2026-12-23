@@ -6,7 +6,7 @@
   "engines":{"node":">=23.9.0"},
   "scripts":{
     "build":"node bundle.mjs",
-    "test":"node verify.mjs && node verify-studio.mjs && node verify-net.mjs && node verify-hand.mjs && node verify-placement.mjs && node verify-motion.mjs",
+    "test":"node verify.mjs && node verify-studio.mjs && node verify-net.mjs && node verify-hand.mjs && node verify-placement.mjs && node verify-motion.mjs && node verify-pairing.mjs && node verify-cad.mjs",
     "test:extended":"node verify-hand-step.mjs && node verify-soft.mjs && node verify-air.mjs && node verify-codec.mjs && node check-study.mjs && node verify-motion.mjs --solve"
   },
   "devDependencies":{"esbuild":"0.25.10","playwright-core":"1.56.1","three":"0.180.0"}

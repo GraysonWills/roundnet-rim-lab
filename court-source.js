@@ -38,10 +38,17 @@ function ball(parent,ghost,map){
   const color=ghost?ice:gold;
   const body=new T.Group(),spinning=new T.Group();parent.add(body);body.add(spinning);
   const shapes={};
-  function setHost(host,smooth=false){
-    const key=host+(smooth?'smooth':'pips');
+  function setBall(ballId,smooth=false){
+    const key=ballId?ballId+(smooth?'smooth':'pips'):'sweep';
     if(!shapes[key]){
-      const shell=makeBall(host,ghost,false,smooth);
+      // The historical sweep used a generic sphere, independent of both sets.
+      let shell;
+      if(ballId)shell=makeBall(ballId,ghost,false,smooth);
+      else{
+        shell=new T.Mesh(new T.SphereGeometry(1,48,32),new T.MeshStandardMaterial({color,roughness:.54,transparent:ghost,opacity:ghost?.63:1,depthWrite:!ghost}));
+        const stripe=mesh(shell,new T.SphereGeometry(1.001,48,4,0,tau,Math.PI/2-.064,.128),basic(0x183d4a,ghost?.55:1));
+        stripe.rotation.x=Math.PI/2;
+      }
       spinning.add(shell);shapes[key]=shell;
     }
     for(const id in shapes)shapes[id].visible=key===id;
@@ -49,7 +56,7 @@ function ball(parent,ghost,map){
   const shadow=mesh(parent,new T.PlaneGeometry(205,205),basic(0x01141f,.65));
   shadow.material.map=map;
   const mark=ring(parent,80,7,color,2);
-  return {body,spinning,mark,shadow,setHost};
+  return {body,spinning,mark,shadow,setBall};
 }
 
 function pathLine(parent,points,color,dashed){
@@ -269,7 +276,7 @@ export function makeCourt(models,theta){
     paths=[pathLine(trail,ramp.path.map(center),gold,false)];
     if(hit)paths.push(pathLine(trail,free.path.filter(p=>p[0]>=(r.at?r.enter:0)).map(center),ice,true));
     for(const [b,p,tag] of [[live,ramp,labelRamp],[ghost,free,labelFree]]){
-      b.setHost(settings.host,!r.at||!r.paths.lip.pips);
+      b.setBall(r.at?(settings.ballId||settings.host):null,!r.at||!r.paths.lip.pips);
       b.body.scale.setScalar(r.radius);
       b.mark.position.set(p.x*mm,p.y*mm,3);
       b.mark.visible=b===live||hit;
@@ -331,11 +338,12 @@ export function makeCourt(models,theta){
     body.position.set(0,0,0);body.rotation.set(0,0,0);
     host.setHost(s.host);lip.set(s,sim);
     reference.body.visible=!sim&&s.showBall;
-    stand.visible=reference.body.visible&&s.host==='T'&&s.storage;
+    const ballId=s.ballId||s.host;
+    stand.visible=reference.body.visible&&s.host==='T'&&ballId==='T'&&s.storage;
     reference.shadow.visible=reference.body.visible;
     if(reference.body.visible){
-      const radius=balls[s.host].diameter/2;
-      reference.setHost(s.host);
+      const radius=balls[ballId].diameter/2;
+      reference.setBall(ballId);
       if(stand.visible)reference.body.position.set(457.903619,332.686453,58.356521);
       else reference.body.position.set(-75,30,203.2+radius-3);
       reference.shadow.position.copy(reference.body.position);

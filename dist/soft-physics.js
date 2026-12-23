@@ -1,7 +1,7 @@
 // A dynamic pressurized triangular membrane with lumped inertia. All
 // calculations are SI. Render coordinates are converted to mm on export.
 import {air,flight} from './air.js';
-import {balls} from './ball-specs.js';
+import {balls,ballFor,diameterOf} from './ball-specs.js';
 import {netWeave} from './net-specs.js';
 import {shell,strike,Z} from './soft-geometry.js';
 import {surfaces} from './sections.js';
@@ -21,15 +21,16 @@ export const decks={
 };
 // R02 pad-fixed plate FE compliance mm/N at 4 mm increments from the toe.
 const flex=[.02235,.017419,.013412,.010137,.007472,.005330,.003641,.002352,.001409,.000761,.000359,.000148,.000064,.000039,.000034,.000034,.000038,.000046,.000071,.000155,.000438];
-export function options(host='P'){
- return {host,cd:.47,magnus:.5,compound:'pvc',wall:host==='T'?2.03:1.92,pressure:2.75,temperature:20,angle:17,lip:'petg',grip:1,tension:2.3,speed:4.3,brush:1.5,pitch:13,pad:12,roll:125,start:80,height:329,withLip:true,pips:true,base:'hard',...compounds.pvc};
+export function options(host='P',ballId=host){
+ if(!Object.hasOwn(balls,ballId))throw Error('Unknown ball model');
+ return {host,...(ballId===host?{}:{ballId}),cd:.47,magnus:.5,compound:'pvc',wall:ballId==='T'?2.03:1.92,pressure:2.75,temperature:20,angle:17,lip:'petg',grip:1,tension:2.3,speed:4.3,brush:1.5,pitch:13,pad:12,roll:125,start:80,height:329,withLip:true,pips:true,base:'hard',...compounds.pvc};
 }
 export function matchingWall(q){
- const R=(q.diameter||balls[q.host].diameter)*.0005;
+ const R=diameterOf(q)*.0005;
  return round(1e5*(R-Math.cbrt(R**3-.083*3/(4*PI*q.rho))))/100;
 }
 export function properties(q){
- const R=(q.diameter||balls[q.host].diameter)*.0005,t=.001*q.wall,inner=R-t;
+ const R=diameterOf(q)*.0005,t=.001*q.wall,inner=R-t;
  const mass=q.rho*4*PI/3*(R**3-inner**3)+.002;
  const E=q.E*1e6*exp(-q.temp*(q.temperature-20)),p0=q.pressure*1000;
  const plate=decks[q.lip],Ep=plate.E*exp(-plate.temp*(q.temperature-20));
@@ -56,9 +57,9 @@ function closestPath(path){
 }
 
 export function simulate(input={},record=true){
- const q={...options(input.host),...compounds[input.compound||'pvc'],...input};
+ const q={...options(input.host,input.ballId),...compounds[input.compound||'pvc'],...input};
  const {R,inner,mass,E,p0,Ep,t:th}=properties(q);
- const geom=shellCache[q.host+R]??=shell(q.host,3,q.diameter);
+ const ball=ballFor(q),geom=shellCache[ball+R]??=shell(ball,3,q.diameter);
  const textile=q.netCount||q.netMaterial||q.netRadius||q.cordDiameter?netWeave(q):weave;
  const {spec:net,points,runs,edges}=textile;
  const {half,pitch,radius:L,contactWidth}=net;
@@ -88,7 +89,7 @@ export function simulate(input={},record=true){
    for(let i=0;i<N;i++)v[3*i+2]=dropV;
  }
  const h=new Float64Array(points.length),hv=h.slice(),hf=h.slice();
- const skin=balls[q.host],tip=skin.relief/skin.pipRadius;
+ const skin=balls[ball],tip=skin.relief/skin.pipRadius;
  const toe=deck(q.angle)[0][0];
  const rail=closestPath(surfaces[q.host].filter(a=>a[1]>-.043)),lip=closestPath(deck(q.angle));
  const feet=feetOf(q.host),frameM=2.6+(q.withLip?(q.host==='T'?.303:.17):0);

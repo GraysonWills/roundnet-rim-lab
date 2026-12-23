@@ -184,3 +184,9 @@ main>details{order:4;margin-bottom:0}
 #spin[hidden],#contact[hidden],#build[hidden]{display:none}
 #settings .sets button,#settings .handed button{font-size:.84rem}
 @media(max-width:390px){#settings .handed{grid-template-columns:.9fr 1.1fr;gap:6px}#settings .line output{font-size:.77rem}#settings .line label{font-size:.81rem}}
+#settings .equipmentRow{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:7px;margin:0 0 9px;font-size:.84rem;color:var(--muted);font-weight:570}
+#settings .equipmentRow .sets{margin:0;min-width:0}
+#settings .equipmentRow .sets button{font-size:clamp(.76rem,1vw,.85rem);padding-inline:2px}
+#settings label.equipmentRow{margin-bottom:17px}
+#ballId{width:100%;min-width:0;font-size:.875rem;font-weight:570}
+@media(max-width:380px){#settings .equipmentRow{grid-template-columns:27px minmax(0,1fr);gap:4px}#settings .equipmentRow .sets button{font-size:.725rem}}

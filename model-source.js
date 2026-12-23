@@ -24,7 +24,7 @@ window.mountModel=async function(){
  const draw=()=>{
    renderer.render(world,camera);
    if(state.view==='ball'&&stage.clientHeight){
-     const diameter=balls[state.host].diameter*stage.clientHeight*camera.zoom/(camera.top-camera.bottom);
+     const diameter=balls[state.ballId||state.host].diameter*stage.clientHeight*camera.zoom/(camera.top-camera.bottom);
      const line=$('diameterLine');
      line.style.width=diameter+'px';
      line.hidden=diameter>stage.clientWidth-30||diameter>stage.clientHeight-88;
@@ -124,21 +124,22 @@ window.mountModel=async function(){
    cancelAnimationFrame(frameId);
    const changed=state.view!==opts.view||state.host!==opts.host;state={...opts};
    const {view,host:k,lock,angle:dest}=state;
+   const ballId=state.ballId||k;
    const ballMode=view==='ball';
    renderer.setClearColor(ballMode?0x163846:0xedf3f5);
    if(ballMode){
      key.position.set(-285,-290,396);side.position.set(290,45,88);
      key.intensity=2.04;side.intensity=1.68;
-     if(!detailBalls[k]){
-       const ball=makeBall(k,false,true);
-       ball.scale.setScalar(balls[k].diameter/2);
-       detailBalls[k]=ball;world.add(ball);
+     if(!detailBalls[ballId]){
+       const ball=makeBall(ballId,false,true);
+       ball.scale.setScalar(balls[ballId].diameter/2);
+       detailBalls[ballId]=ball;world.add(ball);
      }
    }else{
      key.position.set(236,309,495);side.position.set(-90,-240,50);
      key.intensity=2.05;side.intensity=1.22;
    }
-   for(const id in detailBalls)detailBalls[id].visible=ballMode&&id===k;
+   for(const id in detailBalls)detailBalls[id].visible=ballMode&&id===ballId;
    host.visible=view==='mount'||view==='profile'||(view==='clip'&&k==='T');hostShapes.P.visible=k==='P';hostShapes.T.visible=k==='T';
    hostShapes.T.getObjectByName('fullRail').visible=view!=='clip';
    hostShapes.T.getObjectByName('shortRail').visible=view==='clip';

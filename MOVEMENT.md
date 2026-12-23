@@ -48,7 +48,7 @@ Use `solve(s)` with recording enabled to compute a rig or inspect frames. Use `p
 | Change geometry or cameras | [motion-scene.js](motion-scene.js), [soft-scene.js](soft-scene.js) | Orbit at release, strike, net touch and landing. Match the same frames used for plots |
 | Refresh generated files | [bundle.mjs](bundle.mjs), [cache-motion.mjs](cache-motion.mjs) | Rebuild the bundle, all affected replays and any numerical fixtures |
 
-For a new style, put the behavior in `toss` and `kinematics` first. Set its nominal stance, planted foot, off-hand motion, shoulder tilt, relative hand path, contact height and reachable range. Update the explicit keys in [verify-motion.mjs](verify-motion.mjs). A new spin recipe is independent of a body style. Keep the IDs stable for shared links. Use `host=P` or `host=T` on this page. Movement lab uses the standard equipment definitions. The cross-links carry selected spin, host, hand, contact group and rim settings, without transferring a custom Shot studio build.
+For a new style, put the behavior in `toss` and `kinematics` first. Set its nominal stance, planted foot, off-hand motion, shoulder tilt, relative hand path, contact height and reachable range. Update the explicit keys in [verify-motion.mjs](verify-motion.mjs). A new spin recipe is independent of a body style. Keep the IDs stable for shared links. Use `host=P` or `host=T` on this page. Set `ballId=P` for the Big Ball or `ballId=T` for the Atlas, or omit it to follow the host. Movement lab uses the standard equipment definitions. The cross-links carry selected spin, host, hand, contact group and rim settings, without transferring a custom Shot studio build.
 
 ## Coordinates, time and units
 
@@ -91,4 +91,4 @@ npm test
 npm run test:extended
 ```
 
-The eight compressed movement replays contain all recorded display frames, plus unrounded state and reaction data. Rebuild them after any change affecting motion inputs or the contact solver. The short test checks continuity, momentum, segment lengths, handedness, activation, contact error below 15 mm for the eight defaults, force transfer and landing. The optional fresh solve requires improvement over the initial target error. Passing these tests establishes software consistency only.
+The sixteen compressed movement replays contain all recorded display frames, plus unrounded state and reaction data. Rebuild them after any change affecting motion inputs or the contact solver. The short test checks continuity, momentum, segment lengths, handedness, activation, contact error below 15 mm for the eight original matched defaults, force transfer and landing. The optional fresh solve requires improvement over the initial target error. Passing these tests establishes software consistency only.

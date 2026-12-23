@@ -5,14 +5,18 @@ import {stroke,strokes,brushes,materials} from './dist/angle-inputs.js';
 import {recipe,presets,spin,lowHit} from './dist/studio-inputs.js';
 import {netMaterials,netSpec} from './dist/net-specs.js';
 import {landingCall} from './dist/boundary.js';
-import {balls} from './dist/ball-specs.js';
+import {balls,ballFor,diameterOf} from './dist/ball-specs.js';
 
 const $=id=>document.getElementById(id),all=s=>Array.from(document.querySelectorAll(s));
 const fmt=(n,d=1)=>Number.isFinite(n)?n.toFixed(d):'—';
 const sign=n=>Math.round(n)>0?'+'+Math.round(n):String(Math.round(n));
 const buttons=(key,fn)=>all('[data-'+key+']').forEach(b=>b.onclick=()=>fn(b.dataset[key]));
 const select=(key,v)=>all('[data-'+key+']').forEach(b=>b.setAttribute('aria-pressed',b.dataset[key]===String(v)));
-const defaults=(id,host)=>id==='study'?stroke(host,'pvc',4.3,.5,17):recipe(id,options(host));
+const defaults=(id,host,ballId)=>{
+ const base=id==='study'?stroke(host,'pvc',4.3,.5,17):recipe(id,options(host,ballId));
+ if(ballId)base.ballId=ballId;
+ return base;
+};
 const params=new URLSearchParams(location.search),host=params.get('set')==='T'?'T':'P';
 let id=Object.hasOwn(presets,params.get('shot'))?params.get('shot'):'cut';
 let q=defaults(id,host),scene,shot,keep,original,main,other,job=0,busy=true;
@@ -80,7 +84,7 @@ for(const [group,ranges] of Object.entries(fields))for(const [k,label,min,max,st
  const input=$(k);
  const show=v=>{
    if(['height','distance','offset','aim','across','stance'].includes(k)){
-     const d=k==='height'?v-203.2-(q.diameter||balls[q.host].diameter)/2:v;
+     const d=k==='height'?v-203.2-diameterOf(q)/2:v;
      const direction=k==='aim'?['near','far']:['right','left'];
      $('val-'+k).textContent=fmt(Math.abs(d)/25.4,1)+' in'+(['aim','across','offset'].includes(k)&&d?' '+direction[+(d>0)]:'');
      input.setAttribute('aria-valuetext',$('val-'+k).textContent);return;
@@ -142,6 +146,17 @@ if((!params.has('shot')||params.get('shot')==='study')&&strokes.includes(+params
 }
 if(params.get('shot')==='study')id='study';
 if(id==='study'&&q.aim)q=defaults(id,host);
+// Ball identity is separate from the older 'ball' parameter for shell material.
+function chooseBall(value){
+ const previous=ballFor(q),size=diameterOf(q);
+ if(value==='P'||value==='T')q.ballId=value;else delete q.ballId;
+ if(previous!==ballFor(q)){
+   q.diameter=balls[ballFor(q)].diameter;
+   if(q.placement)q.height+=(q.diameter-size)/2;
+   q.wall=q.compound==='pvc'&&id!=='study'?options(q.host,ballFor(q)).wall:matchingWall(q);
+ }
+}
+chooseBall(params.get('ballId'));
 if(params.get('low')==='1'&&id!=='study')q=lowHit(q,id);
 if(params.get('hand')==='L')q.hand='L';
 if(['manual','target'].includes(params.get('placement'))&&id!=='study')Object.assign(q,{placement:params.get('placement'),distance:355.6,offset:0,stance:1070});
@@ -160,7 +175,8 @@ if(location.hash==='#basis')$('basis').open=true;
 if(location.hash==='#inspect')$('inspect').open=true;
 function url(){
  const p=new URLSearchParams({shot:id,set:q.host});
- const ref=defaults(id,q.host);
+ if(q.ballId)p.set('ballId',q.ballId);
+ const ref=defaults(id,q.host,q.ballId);
  if(q.compound!==ref.compound||id==='study'){
    p.set('ball',q.compound);Object.assign(ref,compounds[q.compound]);ref.wall=matchingWall(ref);
  }
@@ -185,12 +201,18 @@ buttons('shot',k=>{
  update();
 });
 buttons('hand',k=>{q.hand=k;update()});
+$('ballId').onchange=()=>{chooseBall($('ballId').value);update()};
 buttons('host',k=>{if(k!==q.host){
- const standard=q.compound==='pvc'&&q.wall===options(q.host).wall;
- const nativeSize=q.diameter===balls[q.host].diameter;
- if(nativeSize){if(q.placement)q.height+=(balls[k].diameter-q.diameter)/2;q.diameter=balls[k].diameter}
  if(q.netMaterial===defaults('cut',q.host).netMaterial)q.netMaterial=defaults('cut',k).netMaterial;
- q.host=k;q.wall=standard?options(k).wall:matchingWall(q);update()
+ if(!q.ballId){
+   const standard=q.compound==='pvc'&&q.wall===options(q.host).wall;
+   if(q.diameter===balls[q.host].diameter){
+     if(q.placement)q.height+=(balls[k].diameter-q.diameter)/2;
+     q.diameter=balls[k].diameter;
+   }
+   q.wall=standard?options(k).wall:matchingWall({...q,host:k});
+ }
+ q.host=k;update()
 }});
 buttons('angle',v=>{q.angle=+v;update()});
 buttons('view',k=>{view=k;select('view',view);scene?.reset();draw()});
@@ -201,13 +223,13 @@ $('recenter').onclick=()=>{scene?.reset();draw()};
 $('match').onclick=()=>{q.wall=matchingWall(q);update()};
 $('resetSoft').onclick=()=>{
  if(id==='study')id='cut';
- q=defaults(id,q.host);view='follow';$('mode').value='skin';$('rate').value='smart';
+ q=defaults(id,q.host,q.ballId);view='follow';$('mode').value='skin';$('rate').value='smart';
  $('axis').checked=$('ghost').checked=true;scene?.reset();update();
 };
 function sync(){
  const recipe=presets[id];
  select('hand',q.hand||'R');select('shot',id);select('host',q.host);select('view',view);select('angle',q.angle);
- const changed=recipe&&['side','brush','twist','pitch','roll','speed','yaw','height','pad','aim'].some(k=>q[k]!==defaults(id,q.host)[k]);
+ const changed=recipe&&['side','brush','twist','pitch','roll','speed','yaw','height','pad','aim'].some(k=>q[k]!==defaults(id,q.host,q.ballId)[k]);
  const digit=['index','two','fingers'].includes(q.touch);
  if(digit)select('shot','');
  $('hint').textContent=digit?'Finger practice starts with a light, low strike. Change the brush or wrist turn and check which fingers touch the ball.':recipe?(changed?'Custom swing based on '+recipe.name+'. Tap the preset to restore its hand motion.':recipe.tip):'Angle study swing. Pick a spin above to switch to an aimed shot.';
@@ -229,7 +251,9 @@ function sync(){
  $('lockLabel').textContent=q.withLip?q.angle+'° · '+(locks.includes(q.angle)?'Dial stop':'Virtual'):'Original rim';
  $('trial').hidden=q.angle>17;
  const a=properties(q);
- $('ballInfo').textContent=balls[q.host].name+' · '+fmt(1000*a.mass)+' g · '+fmt(2000*a.R,2)+' mm diameter';
+ $('ballId').value=q.ballId||'';
+ $('ballId').options[0].textContent='Match set · '+(q.host==='T'?'Atlas':'Big Ball');
+ $('ballInfo').textContent=balls[ballFor(q)].name+' · '+fmt(1000*a.mass)+' g · '+fmt(2000*a.R,2)+' mm diameter';
  $('materialRead').textContent='At '+q.temperature+' °C the shell stiffness is '+fmt(a.E/1e6,2)+' MPa and the plate stiffness is '+fmt(a.Ep,0)+' MPa.';
 }
 function remember(map,key,r,limit=4){
@@ -251,10 +275,13 @@ function worker(){
  return new Worker('soft-worker.js',{type:'module'});
 }
 function update(){
- $('moveTab').href='motion.html?'+new URLSearchParams({host:q.host,shot:id,hand:q.hand||'R',touch:q.touch||'palm',style:q.height<400?'rally':'low',angle:q.angle,lip:+q.withLip});
+ const pairing=q.ballId?{ballId:q.ballId}:{};
+ const model='./?'+new URLSearchParams({set:q.host,...pairing});
+ $('modelTab').href=model+'#model';$('ballTab').href=model+'#balls';
+ $('moveTab').href='motion.html?'+new URLSearchParams({host:q.host,...pairing,shot:id,hand:q.hand||'R',touch:q.touch||'palm',style:q.height<400?'rally':'low',angle:q.angle,lip:+q.withLip});
  stop();
  if(id==='study'){
-   q={...{netLoss:1,netMaterial:'reference',netRadius:457.2,netCount:31,cordDiameter:2.5,hand:'R',touch:'palm',diameter:balls[q.host].diameter},...q};
+   q={...{netLoss:1,netMaterial:'reference',netRadius:457.2,netCount:31,cordDiameter:2.5,hand:'R',touch:'palm',diameter:balls[ballFor(q)].diameter},...q};
  }
  sync();
  const seq=++job;
@@ -263,7 +290,7 @@ function update(){
  if(job>1)history.replaceState(null,'',k+panelHash());
  original=shot=null;controlState='';
  block('Loading the shot…');
- const ref=defaults(id,q.host);
+ const ref=defaults(id,q.host,q.ballId);
  const standard=id!=='study'&&Object.keys(q).every(a=>q[a]===ref[a]);
  const near=id==='cut'?lowHit({...ref,hand:q.hand}):null;
  const cachedLow=near&&Object.keys({...q,...near}).every(a=>q[a]===near[a]);
@@ -311,7 +338,9 @@ function update(){
    }
    clearTimeout(progress);main.terminate();receive(result);
  };
- main.postMessage({options:q,cache:standard?q.host+'-'+id:cachedLow?q.host+'-cut-low-'+q.hand:null});
+ const suffix=ballFor(q)===q.host?'':'-'+ballFor(q);
+ const keyName=standard?q.host+'-'+id:cachedLow?q.host+'-cut-low-'+q.hand:null;
+ main.postMessage({options:q,cache:keyName?keyName+suffix:null});
  progress=setTimeout(()=>{if(job===seq&&!shot)block(standard?'Loading the simulated frames…':'Calculating spin from the hand…')},400);
 }
 function endTime(r){return r.endState.time+(r.flight?.time||0)}
@@ -452,10 +481,10 @@ function report(){
 }
 function compare(){
  $('clear').hidden=!keep;
- $('compareRows').innerHTML=table(['Shot','Material','Mass','Peak dent','Peak gauge','Peak lip','Landing'],
+ $('compareRows').innerHTML=table(['Shot','Ball','Material','Mass','Peak dent','Peak gauge','Peak lip','Landing'],
    [['Current',shot],['Saved',keep]].filter(([,r])=>r).map(([label,r])=>[
      label+' · '+(r.q.host==='T'?'TITAN':'Premier')+(r.q.withLip?' '+r.q.angle+'°':' original'),
-     compounds[r.q.compound].name,fmt(1000*r.mass)+' g',fmt(r.peakDent)+' mm',fmt(r.peakGas)+' kPa',fmt(r.stats[3].peak)+' N',r.flight?fmt(r.range,2)+' ft':'—'
+     balls[ballFor(r.q)].name,compounds[r.q.compound].name,fmt(1000*r.mass)+' g',fmt(r.peakDent)+' mm',fmt(r.peakGas)+' kPa',fmt(r.stats[3].peak)+' N',r.flight?fmt(r.range,2)+' ft':'—'
    ]));
 }
 $('save').onclick=()=>{keep=shot;compare()};
@@ -463,12 +492,13 @@ $('clear').onclick=()=>{keep=null;compare()};
 $('exportSoft').onclick=()=>{
  const r=shot,cols=['time','x','y','z','vx','vy','vz','wx','wy','wz','gas','dent','sag','stressMax','feet','lipZ'];
  const header='t_s,x_m,y_m,z_m,vx_m_s,vy_m_s,vz_m_s,wx_rad_s,wy_rad_s,wz_rad_s,gas_kPa_gauge,dent_mm,sag_mm,edge_MPa,feet_N,lip_motion_m,hand_N,net_N,rim_N,lip_N,total_rpm,top_rpm,side_rpm,twist_rpm';
- const inputs=Object.keys(r.q).map(k=>'input_'+k);
+ const config={...r.q,ballId:ballFor(r.q)};
+ const inputs=Object.keys(config).map(k=>'input_'+k);
  const data=[header+','+inputs.join(','),...r.frames.map(f=>{
-   const w=spin(f);return [...cols.map(k=>f[k]),...f.loads,w.total,w.top,w.side,w.twist,...Object.values(r.q)].join(',');
+   const w=spin(f);return [...cols.map(k=>f[k]),...f.loads,w.total,w.top,w.side,w.twist,...Object.values(config)].join(',');
  })];
  const href=URL.createObjectURL(new Blob([data.join('\n')],{type:'text/csv'}));
- const a=document.createElement('a');a.href=href;a.download=['shot',id,q.host,q.compound,q.withLip?q.angle:'original'].join('-')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(href),5000);
+ const a=document.createElement('a');a.href=href;a.download=['shot',id,q.host,ballFor(q),q.compound,q.withLip?q.angle:'original'].join('-')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(href),5000);
 };
 $('stiffness').innerHTML=table(['Set','Stiffness','Dent','Topspin out','Landing'],trials.map((r,i)=>[
  r.set==='P'?'Premier':'TITAN','<button data-reference="'+i+'">'+fmt(r.E,2)+' MPa</button>',fmt(r.dent)+' mm',fmt(r.spin,0)+' rpm',fmt(r.ft,2)+' ft'
@@ -479,7 +509,7 @@ buttons('reference',k=>{
  update();$('motion').scrollIntoView({block:'start'});
 });
 let panel='spin',bounceJob,bounceKey,lastSetup;
-const setupKeys=['host','netMaterial','netRadius','netCount','cordDiameter','netLoss','tension','diameter','wall','compound','E','loss','temp','rho','mu','pressure','temperature','pips','grip','base','lip','withLip','angle','magnus'];
+const setupKeys=['host','ballId','netMaterial','netRadius','netCount','cordDiameter','netLoss','tension','diameter','wall','compound','E','loss','temp','rho','mu','pressure','temperature','pips','grip','base','lip','withLip','angle','magnus'];
 const selectedBuild=()=>Object.fromEntries(setupKeys.map(k=>[k,q[k]]));
 const panelHash=()=>panel==='spin'?'':'#'+panel;
 const inches=mm=>fmt(mm/25.4)+' in';
@@ -644,13 +674,14 @@ function initSetup(){
    if(!item?.settings)return;
    // Use the same bounded parameter validation as a shared shot.
    const p=new URL(url());
+   p.searchParams.delete('ballId');
    for(const [k,v] of Object.entries(item.settings)){
      if(!setupKeys.includes(k)||k==='temp')continue;
      p.searchParams.set(({host:'set',compound:'ball',magnus:'lift'})[k]||k,typeof v==='boolean'?+v:v);
    }
    p.hash='build';location.assign(p.href);
  };
- $('resetBuild').onclick=()=>loadEquipment(defaults('cut',q.host));
+ $('resetBuild').onclick=()=>loadEquipment(defaults('cut',q.host,q.ballId));
 }
 
 initSetup();

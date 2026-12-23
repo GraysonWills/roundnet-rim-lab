@@ -51,7 +51,7 @@ These three simulated rebounds span about 49–51 cm. The values check reproduci
 
 A studio shot follows four steps.
 
-1. [options(host)](dist/soft-physics.js) supplies physical defaults.
+1. [options(host, ballId)](dist/soft-physics.js) supplies physical defaults.
 2. [recipe(id, base)](dist/studio-inputs.js) applies studio settings and a swing.
 3. `locate(q)` resolves the initial placement.
 4. `simulate(placed, false)` runs contacts and flight without saving the dense animation frames. Use `simulate(placed)` to keep those frames. The final inputs are available as `result.q`.
@@ -101,7 +101,11 @@ For hand details, [hand-pads.js](dist/hand-pads.js) defines contact spheres and 
 1. For a trial size, set `diameter` in mm. Update `height` by half the change in diameter to keep the same bottom gap. For a new material, extend `compounds` in [soft-physics.js](dist/soft-physics.js). Record density in kg/m³, modulus at 20 °C in MPa, temperature coefficient per °C, loss and friction. Pressure uses gauge kPa.
 2. Apply the material key **and** its values as in the weave example. Spreading an old options object can carry over PVC coefficients. Use `matchingWall(q)` for matched mass, or set the measured `wall` in mm. Check `properties(q).mass` in kg. The model adds 2 g to the shell.
 3. For a new surface, trace [ball-specs.js](dist/ball-specs.js), [grip.js](dist/grip.js), [ball-source.js](ball-source.js) and `shell` in [soft-geometry.js](dist/soft-geometry.js). Diameter includes the pip tips. The solver estimates grip from cap coverage per shell node. It does not resolve the deformation of each pip.
-4. The built-in ball is keyed by host. To support independent ball choices, pass a ball ID through geometry, grip, rendering, saved settings and cache keys. Include that ID in the shell and texture caches. Check the diameter defaults in `recipe`, material keys in [angle-inputs.js](dist/angle-inputs.js) and the URL parser.
+4. Net and ball are independent. In `options(host, ballId)`, the first letter picks the frame, mesh and feet. The optional second letter picks ball size, pip layout and starting wall. P selects Premier Spike and its Big Ball. T selects TITAN and the Atlas. Omitting the ball uses the set’s matching ball. Use `ballFor(q)` and `diameterOf(q)` when reading a saved shot. They also handle old records that only contain `host`.
+
+To try a mixed pair in your own simulation, use `recipe('cut', options('T', 'P'))` as the input to `locate` in the comparison example. To test the opposite pair, use `options('P', 'T')`. In browser links use `ballId` for the model and `ball` for the existing shell material. For example, [put a rubber Big Ball on a TITAN](https://graysonwills.github.io/roundnet-rim-lab/studio.html?set=T&ballId=P&ball=rubber). A named ball selection remains fixed when you swap the net. Match set removes the explicit choice. The static Angles studies retain the original matching pairs.
+
+Run `node verify-pairing.mjs` after changing any defaults and `node verify-cad.mjs` after updating a download. [CAD maintenance](CAD.md) describes the version boundary and archive layout.
 
 ### Net
 

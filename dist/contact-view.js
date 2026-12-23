@@ -18,7 +18,7 @@ function compareSurface(state,active){
  let other=alternatives.get(active);
  if(!other){
    const {host,base,angle,trial,grip,drag}=state;
-   other=run({host,base,trial,grip,angle,drag,magnus:state.magnus,spinRatio:active.spinRatio,withLip:state.side==='lip',pips:!active.pips,record:false});
+   other=run({host,ballId:active.ballId,base,trial,grip,angle,drag,magnus:state.magnus,spinRatio:active.spinRatio,withLip:state.side==='lip',pips:!active.pips,record:false});
    alternatives.set(active,other);
  }
  const [withPips,smooth]=active.pips?[active,other]:[other,active];
@@ -60,7 +60,7 @@ export function setupContactView(state,film,seek){
 function dots(canvas,f,k,entry){
  const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
  ctx.clearRect(0,0,w,h);
- const plot=entry&&current.pips?patch(layout(current.host),current.host,k,entry.n,f.spin,entry.indent,entry.cx,entry.cy,true):null;
+ const plot=entry&&current.pips?patch(layout(current.ballId),current.host,k,entry.n,f.spin,entry.indent,entry.cx,entry.cy,true):null;
  const scale=w/100;
  ctx.save();ctx.translate(w/2,h/2);
  ctx.strokeStyle='#43606a';ctx.lineWidth=1;
