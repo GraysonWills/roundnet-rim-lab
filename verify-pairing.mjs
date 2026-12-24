@@ -19,7 +19,7 @@ const specs={
   T:{diameter:105.156,wall:2.03,pip:.80,relief:.22,count:6392}
 };
 const sets={
-  P:{material:'nylon',footRadius:.445,mass:2.918},
+  P:{material:'nylon',footRadius:.445,mass:2.9213126},
   T:{material:'reference',footRadius:.478,mass:2.903}
 };
 const near=(v,expected,tol,label)=>assert(Math.abs(v-expected)<tol,

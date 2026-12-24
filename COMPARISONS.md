@@ -19,14 +19,14 @@ These are the best balanced trials for the 180 cm, 75 kg right-handed example on
 | Replay | Footwork and change | Side / twist rpm | Turn | Peak / landing radius |
 | --- | --- | ---: | ---: | ---: |
 | [Cut](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio?ballId=T&target=net&snap=4) | Opposite step, add 4 rad/s hand turn | +406 / −378 | +4.4° | 1.22 / 4.22 m |
-| [Reverse](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio?serve=reverse&ballId=T&target=net&sweep=0.5) | Opposite step, add 0.5 m/s side sweep | −410 / +353 | −3.8° | 1.02 / 4.01 m |
+| [Reverse](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio?serve=reverse&ballId=T&target=net&stance=power&across=6&snap=-3) | Power, aim 6 cm left, subtract 3 rad/s hand turn | −398 / +436 | −6.5° | 1.35 / 4.21 m |
 | [Drop](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio?serve=drop&target=net&stance=square&ballId=T&across=9) | Square, aim 9 cm left | −37 / +5 | −0.2° | 0.58 / 2.27 m |
 | [Push](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio?serve=push&stance=square&ballId=T) | Square, standard push | −5 / −24 | +0.7° | 0.95 / 3.74 m |
 | [Dooley roll](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio?serve=dooley&ballId=T&across=-6&snap=3) | Same side, aim 6 cm right, add 3 rad/s hand turn | +536 / −361 | +4.8° | 0.99 / 4.14 m |
 
 For a pure angle comparison, [aiming the cut 9 cm right](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio?ballId=T&target=net&across=-9) produced 5.4°. The reference player's largest net moment exceeded its illustrative comparison scale on every passing cut, reverse and Dooley trial with this pairing. **Stay within both body references** therefore returns no matches for those three serves. None of the preset loads are measured capacity, safety limits or training instructions. A different build or a measured swing can change the ranking.
 
-The four equipment combinations each have 16 cut, 16 reverse, 12 push, 12 drop and 10 Dooley cases. Across all 264 right-handed trials, 205 met the default screens. The frame profiles and supports differ. The two net presets share assumed stretch, damping, mass and friction until measured independently, which explains the very similar results on clean contacts. Ball models use the best available dimensions and estimated material properties. Tests of both hands are described in [TECHNIQUES.md](TECHNIQUES.md).
+The four equipment combinations each have 16 cut, 16 reverse, 12 push, 12 drop and 10 Dooley cases. Across all 264 right-handed trials, 211 met the default screens. The frame profiles and supports differ. The two net presets share assumed stretch, damping, mass and friction until measured independently, which explains the very similar results on clean contacts. Ball models use the best available dimensions and estimated material properties. Tests of both hands are described in [TECHNIQUES.md](TECHNIQUES.md).
 
 ## How the model works
 

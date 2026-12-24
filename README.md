@@ -10,7 +10,7 @@ This browser-based prototype models a clip-on, adjustable ramp for existing Prem
 
 [Current CAD and print files](https://graysonwills.github.io/roundnet-rim-lab/downloads.html) · [Older designs](https://graysonwills.github.io/roundnet-rim-lab/downloads.html?view=archive) · [Rebuild the net assemblies](CAD.md)
 
-[Inspect Premier P03](https://graysonwills.github.io/roundnet-rim-lab/#premier) · [Clamp seat](https://graysonwills.github.io/roundnet-rim-lab/#premier-clamp) · [Fit checks and parts](PREMIER.md)
+[Compare the Premier profiles](dist/Premier-profile.svg) · [Inspect Premier P04](https://graysonwills.github.io/roundnet-rim-lab/#premier) · [Clamp seat](https://graysonwills.github.io/roundnet-rim-lab/#premier-clamp) · [Fit checks and parts](PREMIER.md)
 
 [Compare 264 swings](COMPARISONS.md) · [Stances](STANCES.md) · [Push and Dooley](TECHNIQUES.md) · [Forces and anatomy](LOADS.md)
 

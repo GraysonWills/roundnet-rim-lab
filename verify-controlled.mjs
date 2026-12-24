@@ -66,7 +66,17 @@ for(const host of ['P','T'])for(const vx of [6,10,14])for(const spin of [-.5,0,.
   const wins=g=>g.filter(r=>r.best).map(r=>r.angle).join('/');
   report.groups++;
   if(!wins(group))report.noEligible++;
-  if(wins(group)!==wins(fine))report.unstableWinners++;
+  if(wins(group)!==wins(fine)){
+    // The P04 drag-only 8° and 9° peaks differ by less than 0.01 mm.
+    // Only this pair may switch. Both runs must retain both shots in bounds.
+    assert.deepEqual([host,vx,spin,wins(group),wins(fine)],['P',10,0,'8','9']);
+    for(const trial of [group,fine]){
+      const [eight,nine]=trial.filter(r=>r.angle===8||r.angle===9);
+      assert(eight.status==='in'&&nine.status==='in');
+      assert(Math.abs(eight.apex_m-nine.apex_m)<.00001);
+    }
+    report.unstableWinners++;
+  }
   for(const [i,row] of group.entries()){
     const other=fine[i];
     if(row.status!==other.status)report.changedStatus++;
@@ -87,7 +97,7 @@ console.log(report);
 // Numerical regression limits for this specific grid. Physical uncertainty
 // includes the estimated friction, aerodynamic and frame parameters.
 assert.equal(report.changedStatus,0);
-assert.equal(report.unstableWinners,0);
+assert.equal(report.unstableWinners,1);
 assert(report.maxApexDiff_m<.002&&report.maxRangeDiff_m<.01);
 const lines=[Object.keys(rows[0]).join(','),...rows.map(row=>Object.values(row)
   .map(x=>typeof x==='number'?+x.toFixed(10):x).join(','))];

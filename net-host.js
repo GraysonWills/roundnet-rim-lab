@@ -175,7 +175,7 @@ export function frame(titan,q={}) {
       section(mid - bay / 2 + .0015, mid + bay / 2 - .0015, accent);
       // Slightly darker join at the end of the curved white molding.
       const seam = mid + bay / 2;
-      add(box(39, 3, depth - 8, 2).translate(R + 23, 0, top - depth / 2 - 2).rotateZ(seam), 0x9eabb9);
+      section(seam - .0015, seam + .0015, 0x9eabb9);
       premierLeg(mount, bottom);
     }
     // Photo-based estimates. Five projections per yellow span, a hub

@@ -2,7 +2,7 @@
 
 [Open Serve Lab](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio.html?lab=cut) to watch a right-handed cut with the Atlas ball at **1× speed**. The dashed line continues the ball’s approach. The orange line shows the rebound. This simulated example turns **46.8° left**.
 
-Both balls use the same Premier Spike reference net without a rim extension. To compare a standard rim with the adjustable lip, open [Roll simulation](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/#flight).
+Both balls use the same unmodified Premier Spike reference net in the original recorded study. It retains the earlier rail profile for reproducibility. The 3D model, Roll simulation and Rim & lip use the revised tapered section. To compare a standard rim with the adjustable lip, open [Roll simulation](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/#flight).
 
 Use **Copy shot link** to share the serve, hand, ball, study view and stroke settings. Shared shots open with the spin overlay off. The link does not store the current frame, camera orbit or comparison ghost. People who prefer reduced motion can start playback with Play.
 

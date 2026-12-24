@@ -84,7 +84,7 @@ function stiffness(R,p,k){
  if(!cached.has(key))cached.set(key,spring(R,p,k));
  return cached.get(key)
 }
-// The steeper P03 entries have a narrow peak as the contact moves
+// The steeper Premier entries have a narrow peak as the contact moves
 // from the rounded toe onto the deck during a 14 m/s line drive.
 export function timeStep(trial,host,angle){
  if(trial==='line'&&host==='P'&&angle>=27)return .000025/8;
@@ -102,7 +102,7 @@ export function run(o={}){
  let exit=null,worstLimit=0;
  const R=balls[ballId].diameter/2000,I=2*m*R*R/3;
  const lip=deck(angle,host),hard=stiffness(R,pressure,18000),floor=stiffness(R,pressure,ground.k);
- // The asymmetric P03 pad stations also shift the transverse center.
+ // The asymmetric P04 pad stations also shift the transverse center.
  const {addonX,clampX,clampY,clampZ,clampMass:nominal}=mounts[host];
  const extra=withLip?addon:0,clampMass=withLip?(o.clampMass??nominal):0,M=frameMass+extra+clampMass;
  const cm=v((extra*addonX+clampMass*clampX)/M,clampMass*clampY/M,.139+clampMass*(clampZ-.139)/M);

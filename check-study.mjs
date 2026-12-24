@@ -9,6 +9,13 @@ const read=name=>{
 };
 const controlled=read('controlled'),soft=read('hand'),summary=read('best'),fine=read('refinement');
 assert.equal(controlled.length,456);assert.equal(soft.length,1026);
+assert(controlled.every(r=>r.status===r.half_status));
+assert.deepEqual(controlled.filter(r=>r.best!==r.half_best).map(r=>[r.host,r.vx,r.spin,r.angle,r.best,r.half_best]),
+ [['P',10,0,8,1,0],['P',10,0,9,0,1]]);
+const [eight,nine]=controlled.filter(r=>r.best!==r.half_best);
+assert(eight.status==='in'&&nine.status==='in');
+assert(eight.apex_m>nine.apex_m&&eight.apex_m-nine.apex_m<.00001);
+assert(nine.half_apex_m>eight.half_apex_m&&nine.half_apex_m-eight.half_apex_m<.00001);
 const angleTable=[];
 for(const host of ['P','T'])for(const vx of [6,10,14])for(const spin of [-.5,0,.5,1]){
  const subset=controlled.filter(r=>r.host===host&&r.vx===vx&&r.spin===spin);
@@ -39,27 +46,43 @@ if(process.argv.includes('--write'))fs.writeFileSync('dist/choices.csv',csv);
 else assert.equal(fs.readFileSync('dist/choices.csv','utf8'),csv);
 const limit=controlled.filter(r=>r.angle===12).flatMap(r=>[r.range_m,r.mid_range_m,r.full_range_m]);
 assert(Math.min(...limit)>1&&Math.max(...limit)<=8.5);
-assert.equal(summary.length,54);assert.equal(summary.filter(r=>r.best_deg===17).length,44);
+assert.equal(summary.length,54);assert.equal(summary.filter(r=>r.best_deg===17).length,43);
 assert.deepEqual(summary.filter(r=>r.detent===null).map(r=>[r.host,r.compound,r.speed,r.brush]),[['P','tpe',4.3,-.5]]);
-assert.equal(summary.filter(r=>r.detent===17).length,53);
+assert.equal(summary.filter(r=>r.detent===17).length,51);
+assert.deepEqual(summary.filter(r=>r.detent===12).map(r=>[r.host,r.compound,r.speed,r.brush,r.best_deg]),
+ [['P','rubber',4.3,-.5,15],['P','rubber',4.3,.5,6]]);
 for(const w of summary){
  const rows=soft.filter(r=>r.host===w.host&&r.compound===w.compound&&r.speed===w.speed&&r.brush===w.brush);
  assert.equal(rows.length,19);assert.equal(rows[0].status,'bare');
  const sorted=rows.filter(r=>r.status==='in').sort((a,b)=>b.apex_m-a.apex_m);
- // P03's outward offset lets one complete stroke group clear the lip.
+ // P04's outward offset lets one complete stroke group clear the lip.
  if(w.detent===null){
    assert.equal(w.best_deg,null);assert.equal(sorted.length,0);
    assert(rows.slice(1).every(r=>r.status==='miss'&&r.lip_Ns===0));
    continue;
  }
  assert.equal(sorted.length,18);assert.equal(sorted[0].angle,w.best_deg);
- assert(w.apex_m-rows.at(-1).apex_m<.012);
+ assert.equal(sorted[0].apex_m,w.apex_m);
+ assert.equal(sorted.find(r=>r.angle===12||r.angle===17).angle,w.detent);
+ const gap=w.apex_m-rows.at(-1).apex_m;
+ if(rows[0].group===19){
+   // The rubber stroke peaks near 6°. A separate half-step run retained
+   // that peak and the physical 12° stop also beat 17° at both steps.
+   assert.deepEqual([w.host,w.compound,w.speed,w.brush,w.best_deg,w.detent],['P','rubber',4.3,.5,6,12]);
+   assert(gap>.0169&&gap<.0170);
+ }else assert(gap<.012);
 }
 const switches=[];
+assert.equal(fine.length,24);
+assert(fine.every(r=>r.status==='in'&&r.half_status==='in'));
 for(const g of new Set(fine.map(r=>r.group))){
  const sub=fine.filter(r=>r.group===g).map(r=>({...r,mm:1000*soft.find(x=>x.group===g&&x.angle===r.angle).apex_m}));
  const coarse=sub.sort((a,b)=>b.mm-a.mm)[0],small=sub.sort((a,b)=>b.mm+b.peak_mm_delta-a.mm-a.peak_mm_delta)[0];
- if(coarse.angle!==small.angle)switches.push([g,coarse.angle,small.angle]);
+ if(coarse.angle!==small.angle){
+   const lead=coarse.mm-small.mm,halfLead=small.mm+small.peak_mm_delta-coarse.mm-coarse.peak_mm_delta;
+   assert(lead>0&&lead<.75&&halfLead>0&&halfLead<.5);
+   switches.push([g,coarse.angle,small.angle]);
+ }
 }
 assert.deepEqual(switches,[[0,15,17],[3,16,15]]);
 console.log('Controlled and hand tables validated. 12 deg maximum',Math.max(...limit),'m. Half-step order changes',switches);
