@@ -78,7 +78,7 @@ try {
  await click('[data-view=detail]')
  await page.waitForTimeout(250)
  await click('#moveTab')
- await page.waitForURL('**/motion.html*')
+ await page.waitForURL(url=>/\/motion(?:\.html)?\/?$/.test(url.pathname))
  await ready()
  await click('[data-style=roll]')
  await ready()
