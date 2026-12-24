@@ -1,0 +1,44 @@
+#serving #kinds{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
+#kinds button{grid-column:span 2;min-width:0;padding-inline:0}
+#kinds button:nth-child(n+4){grid-column:span 3}
+#serving #cue{min-height:0}
+#serving .stanceControls{margin:12px 0 14px}
+#serving .bioRange,#serving #bodyInputs{display:block;margin:12px 0}
+.bioRange span{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.bioRange output{color:var(--teal);text-align:right;font-variant-numeric:tabular-nums}
+#serving .go,#trialResults .trial{display:block;width:100%;margin-top:8px;border-radius:10px;background:var(--teal);color:white;padding:12px;line-height:1.35}
+#searchStatus{font-size:.87rem;color:var(--ink);margin-top:8px}
+#trialResults .trial{text-align:left;background:#eff6f5;color:var(--ink);border:1px solid transparent}
+#trialResults .trial:disabled{opacity:.66;background:#f0f3f3}
+#trialResults .trial:not(:disabled):hover,#trialResults .trial[aria-pressed=true]{border-color:var(--teal);background:#def4f1}
+#trialResults span,#trialResults b{display:block;font-size:.82rem}
+#trialResults a,#bodyReport a{font-size:.85rem;color:var(--teal);text-decoration:underline}
+#trialResults a{display:block;margin-top:12px}
+#mechanics,#bodyReport{min-width:0;font-size:.9rem;line-height:1.48}
+#bodyReport .bioTitle{color:var(--teal);font-weight:650}
+#bodyReport p{font-size:.87rem;color:var(--muted);margin:11px 0}
+#bodyReport .bioWarning{color:#8d500a;background:#fff7e7;border-radius:8px;padding:9px 12px}
+#bodyReport details{display:block;padding:12px 0;margin:0;border-top:1px solid var(--line);min-width:0}
+#bodyReport summary{font-size:.87rem;cursor:pointer}
+#bodyReport label{display:block;font-size:.88rem}
+#bodyReport input{width:100%;accent-color:var(--teal)}
+#bodyReport .bioTable{overflow-x:auto;width:100%;max-width:100%}
+#bodyReport table{width:100%;font-size:.83rem;font-variant-numeric:tabular-nums;border-collapse:collapse}
+#bodyReport td,#bodyReport th{text-align:right;padding:5px;border-bottom:1px solid var(--line)}
+#bodyReport th:first-child{text-align:left}
+.bioStages{display:grid;grid-template-columns:repeat(4,1fr);border-radius:10px;background:#edf4f4;padding:4px;margin-top:12px}
+.bioStages button{padding:9px 3px;font-weight:570;color:var(--ink);font-size:.87rem}
+.bioStages button[aria-pressed=true]{background:var(--ink);border-radius:7px;color:white}
+.pathReport .pathLink{display:block;width:100%;text-align:left;line-height:1.55;font-size:.85rem;border-bottom:1px solid var(--line);padding:9px 0;font-variant-numeric:tabular-nums}
+#bodyReport .pathReport strong{color:var(--ink)}
+#serving #stance,#serving #target{font-size:.81rem}
+.stanceControls>label{min-width:0}
+@media(max-width:400px){#serving #kinds button{font-size:.77rem}#bodyReport table{font-size:.75rem}}
+#rankBy{display:block;width:100%;margin-top:5px}
+
+.pathReport .pathLink:hover{background:#edf8f6}
+.pathBadge{position:absolute;top:55px;left:50%;transform:translateX(-50%);max-width:94%;width:max-content;border-radius:8px;z-index:3;font-size:.82rem;line-height:1.35;font-weight:600;color:#aaffed;background:#0a2b3dec;padding:7px 10px;white-space:normal}
+#bodyReport .pathLink strong{color:#006e64}
+@media(max-width:500px){.pathBadge{top:48px;font-size:.72rem}}
+#serving #trialResults .costFlag{background:#fff7e7;color:#834711;padding:8px;border-radius:8px;font-size:.83rem}
+#searchPanel label.line{margin:10px 0;font-weight:430}
