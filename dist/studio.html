@@ -57,7 +57,7 @@
 </div>
 </div>
 <section id="settings" class="sheet" aria-label="Shot settings">
-<div class="switcher"><a id="serveHome" href="studio.html">Serves</a><strong>Hand contact</strong><a href="motion.html" id="moveTab">Full body →</a></div>
+<div class="switcher" role="navigation" aria-label="Rim and lip settings"><a id="serveHome" href="studio.html">Rim setup</a><strong aria-current="page">Hand settings</strong><a href="motion.html" id="moveTab">Full body</a></div>
 <div class="pick" id="tabs"><button data-panel="spin">Spin</button><button data-panel="contact">Contact</button></div>
 <div class="equipmentRow"><span>Set</span><div role="group" aria-label="Playing set" class="pick sets"><button data-host="P">Premier Spike</button><button data-host="T">Spikeball TITAN</button></div></div>
 <label class="equipmentRow" for="ballId"><span>Ball</span><select id="ballId">
@@ -203,7 +203,7 @@
       </div>
     </div>
     <aside class="sheet" id="servePanel">
-      <div class="switcher"><strong>Serves</strong><a id="editServe" href="studio.html?shot=cut">Hand contact</a><a id="bodyServe" href="motion.html">Full body →</a></div>
+      <div class="switcher" role="navigation" aria-label="Rim and lip settings"><strong aria-current="page">Rim setup</strong><a id="editServe" href="studio.html?shot=cut">Hand settings</a><a id="bodyServe" href="motion.html">Full body</a></div>
       <h2>Choose a serve</h2>
       <div class="servePick" id="kinds" role="group" aria-label="Serve type">
         <button data-kind="cut">Cut</button><button data-kind="reverse">Reverse cut</button><button data-kind="drop">Drop</button>
@@ -255,7 +255,7 @@
 {
  const params=new URLSearchParams(location.search);
  // Existing parameterized rim and editor links retain their original solver.
- const lab=!location.hash&&(params.has('lab')||[...params.keys()].every(k=>k.startsWith('utm_')));
+ const lab=!location.hash&&params.has('lab');
  const edit=!!location.hash||[...params.keys()].some(k=>!['serve','set','ballId','angle','hand','push','sweep','rise','snap','flex','lipOn','height','spanDelta','mass','mobility','capacity','across','stance','target','study'].includes(k)&&!k.startsWith('utm_'));
  const entry=document.createElement('script');
  if(lab){

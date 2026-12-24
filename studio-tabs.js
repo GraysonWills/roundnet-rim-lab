@@ -1,5 +1,4 @@
-// Shared navigation for the four independent experiments in Shot Studio.
-// Keep existing editor links so their parameter builders still own all settings.
+// Rim setup, Hand settings and Full body share one top-level tab.
 export function studioTabs(active){
  const holder=document.createElement('div')
  holder.className='studioTools shell'
@@ -8,25 +7,21 @@ export function studioTabs(active){
  group.setAttribute('role','navigation')
  group.setAttribute('aria-label','Shot studio tools')
  const routes=[
-   ['lab','Serve Lab','studio.html'],
-   ['rim','Rim & lip','studio.html?serve=cut'],
-   ['edit','Hand settings','studio.html?shot=cut'],
-   ['body','Full body','motion.html']
+   ['rim','Rim & lip','studio.html'],
+   ['lab','Serve Lab','studio.html?lab=cut']
  ]
- const ids={rim:{edit:'editServe',body:'bodyServe'},edit:{rim:'serveHome',body:'moveTab'},body:{edit:'toStudio'}}
+ const current=active==='lab'?'lab':'rim'
  const links={}
  for(const [key,label,path] of routes){
-   const id=ids[active]?.[key]
-   const a=id?document.getElementById(id):document.createElement('a')
-   if(!id)a.href=path
+   const a=document.createElement('a')
+   a.href=key===active?'':path
    a.textContent=label
-   if(key===active)a.setAttribute('aria-current','page')
+   if(key===current)a.setAttribute('aria-current','page')
    a.dataset.tool=key
    group.append(a)
    links[key]=a
  }
  holder.append(group)
- document.querySelector('main .switcher')?.remove()
  document.querySelector('body>header').after(holder)
  return {links,holder}
 }

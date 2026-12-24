@@ -47,8 +47,6 @@ export function connect({hand,take,ball,mode,count,stroke,grip,var:variant}){
  document.getElementById('modelTab').href=gear+'#model'
  document.getElementById('flightTab').href=gear+'#flight'
  links.rim.href='studio.html?'+new URLSearchParams({...pair,serve,hand})
- links.edit.href='studio.html?'+new URLSearchParams({...pair,hand,shot:serve==='dooley'?'cut':serve})
- links.body.href='motion.html?'+new URLSearchParams({host:set,ballId:ball,angle,serve,hand})
  const link=new URL(location.href)
  link.search=new URLSearchParams({lab:serve,...pair,hand,mode,count,stroke,grip,var:variant})
  history.replaceState(null,'',link)

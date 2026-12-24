@@ -551,9 +551,7 @@ function events(){
  orbit.addEventListener('start',()=>{manual=true;updateLive();render();$('#instruction').style.opacity=0;each('[data-view]',b=>b.setAttribute('aria-pressed',false))})
  new ResizeObserver(size).observe(stage)
 }
-function rate(t){
- const s=+$('#speed').value
- if(s)return s
+function guidedRate(t){
  if(mode==='touch')return t<c.first-.002||t>c.last+.005?.038:.006
  if(t<-.075)return .54
  if(t<-.008)return .084
@@ -564,9 +562,16 @@ function rate(t){
 }
 function tick(now){
  if(playing){
-   let dt=Math.min(.095,Math.max(0,(now-stamp)/1000)),t=time
-   while(dt>0){const d=Math.min(.003,dt);t+=d*rate(t);dt-=d}
-   stamp=now;seek(t);if(time===end)toggle(false)
+   // Fixed playback rates follow the clock even when rendering drops frames.
+   const elapsed=Math.max(0,(now-stamp)/1000),speed=+$('#speed').value
+   stamp=Math.max(stamp,now)
+   if(speed)seek(time+elapsed*speed)
+   else{
+     let dt=Math.min(.095,elapsed),t=time
+     while(dt>0){const d=Math.min(.003,dt);t+=d*guidedRate(t);dt-=d}
+     seek(t)
+   }
+   if(time===end)toggle(false)
  }
  if(dirty){renderer.render(scene,camera);markSpin()
    zoomBall(spinVisible&&(mode==='fly'||mode==='move'&&time>c.time+.11)&&time>=c.time,ball,incoming(),c.R)

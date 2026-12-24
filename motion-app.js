@@ -77,7 +77,7 @@ function sync(){
  const pair={set:s.host,...(s.ballId?{ballId:s.ballId}:{})},query=new URLSearchParams(pair);
  $('modelTab').href='./?'+query+'&angle='+s.angle+'#model';
  $('flightTab').href='./?'+query+'&angle='+s.angle+'#flight';
- document.querySelector('.brand').href=$('flightTab').href;
+ document.querySelector('.brand').href=$('modelTab').href;
  $('toStudio').href='studio.html?'+new URLSearchParams({...pair,shot:s.shot,hand:s.hand,touch:s.touch,
    angle:s.lip?s.angle:'bare',...(rally?{low:1}:{})});
  const back=new URLSearchParams({...pair,serve:s.serveKind||(serves.includes(s.shot)?s.shot:'cut'),hand:s.hand,angle:s.angle,lipOn:+s.lip});
@@ -87,7 +87,7 @@ function sync(){
    back.set('across',s.across);
    for(const id in build)if(s[id]!=null)back.set(id,s[id]);
  }
- tools.rim.href='studio.html?'+back;
+ $('serveHome').href=tools.rim.href='studio.html?'+back;
  tools.lab.href=labLink({...pair,hand:s.hand,angle:s.angle,serve:s.serveKind||s.shot});
  history.replaceState(null,'',url());
 }

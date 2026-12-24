@@ -1,6 +1,6 @@
 # Serve Lab in Shot Studio
 
-[Open Shot Studio](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio.html) and watch the first cut from the sideways toss through the rebound. The dashed line continues the ball’s approach. The orange line shows where the ball goes. The opening example turns **46.8° left**.
+[Open Serve Lab](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio.html?lab=cut) to watch a right-handed cut with the Atlas ball at **1× speed**. The dashed line continues the ball’s approach. The orange line shows the rebound. This simulated example turns **46.8° left**.
 
 Both balls use the same Premier Spike reference net without a rim extension. To compare a standard rim with the adjustable lip, open [Roll simulation](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/#flight).
 
@@ -8,18 +8,20 @@ Use **Copy shot link** to share the serve, hand, ball, study view and stroke set
 
 ## Choose a tool
 
+[Shot Studio](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio.html) opens on **Rim & lip**, with **Hand settings** and **Full body** underneath. **Serve Lab** is the second tab.
+
 | Tool | Use it for |
 | --- | --- |
-| [Serve Lab](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio.html) | Follow the ball from the hand to the ground on the reference net. |
-| [Rim & lip](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio.html?serve=cut) | Try the lip on Premier Spike or TITAN, adjust stance or experiment with a push. |
+| [Rim & lip](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio.html) | Try the lip on Premier Spike or TITAN, adjust stance or experiment with a push. |
 | [Hand settings](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio.html?shot=cut) | Set incoming spin, strike location, inflation or temperature. |
 | [Full body](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/motion.html) | Explore body layers, joint motion, toss height and timing. |
+| [Serve Lab](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio.html?lab=cut) | Follow the ball from the hand to the ground on the reference net. |
 
 When you arrive from a TITAN setup, Serve Lab keeps the selected ball and uses the Premier Spike reference net. Choose Rim & lip to return to the selected equipment. Each tool has its own solver. Matching a ball, hand and serve name does not guarantee identical launch conditions.
 
 ## Try three comparisons
 
-1. **Change the serve.** Choose **Reverse cut** and watch which way the ball leaves the net. Switch hands to mirror the swing. **Full swing** follows the whole shot. Guided playback slows at hand and net contact. Drag the timeline or use the left and right arrow keys to step through it.
+1. **Change the serve.** Choose **Reverse cut** and watch which way the ball leaves the net. Switch hands to mirror the swing. **Full swing** follows the whole shot. Choose **Guided** to slow down at hand and net contact, or pick a slower speed for the whole replay. Drag the timeline or use the left and right arrow keys to step through it.
 2. **Change the fingers.** In **Hand contact**, choose **See through** and step from **Palm** to **Fingers**. **Index**, **Two** and **Three** select the fingers that actively curl. The other fingers can still touch the ball. In the opening cut, the palm contributes about 1% of the normal impulse and the middle finger releases last. Switching to **Index** alone makes this particular shot miss.
 3. **Change the grip.** Select **Cut** and **Reset swing**. Under **Mesh grip**, switch from **Higher** to **Original**. The same strike now turns 23.9° left. Expand **How much comes from the swing and the mesh?** to compare both swings on both grip settings. These settings apply to cut and reverse cut. Dooley roll and drop have their own motion examples.
 
@@ -60,4 +62,4 @@ The sharp strokes and higher grip were chosen to explore reported turns of 45° 
 
 To help calibrate the model, record the same marked ball from above and from the side. Include a scale, frame rate, hand contact and rebound. Record ball diameter, mass, material, wall thickness, inflation and net tension or bounce height.
 
-[Change a stroke, recover the player files and rebuild the data](serve-lab/README.md) · [GitHub Pages version](https://graysonwills.github.io/roundnet-rim-lab/studio.html)
+[Change a stroke, recover the player files and rebuild the data](serve-lab/README.md) · [GitHub Pages version](https://graysonwills.github.io/roundnet-rim-lab/studio.html?lab=cut)

@@ -118,7 +118,7 @@ For a fixed-swing comparison, choose **Contact → Fix my position & swing freel
 
 ### Serve Lab
 
-Open [Serve Lab](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio.html). The [user guide](SERVE-LAB.md) describes the controls, input assumptions and CSV columns. Use [the developer guide](serve-lab/README.md) to restore the six player rigs, edit the swing and grip profiles or rebuild the shot data. The shot viewer and the other tools exchange equipment and supported serve choices. Each tool calculates its own results.
+Open [Serve Lab](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio.html?lab=cut). The [user guide](SERVE-LAB.md) describes the controls, input assumptions and CSV columns. Use [the developer guide](serve-lab/README.md) to restore the six player rigs, edit the swing and grip profiles or rebuild the shot data. The shot viewer and the other tools exchange equipment and supported serve choices. Each tool calculates its own results.
 
 ### Service-line replays
 
@@ -167,7 +167,7 @@ npm run build
 python3 -m http.server 8080 --directory dist
 ~~~
 
-Open [Roll simulation](http://localhost:8080/) to try the hand-free comparison. Run `node examples/check-views.mjs /path/to/chrome http://localhost:8080/` to exercise the three views, mixed equipment, pre-contact spin links, anatomy taps, downloads navigation and the old angle bookmark. Include the trailing slash.
+Open [Roll simulation](http://localhost:8080/#flight) to try the hand-free comparison. Run `node examples/check-views.mjs /path/to/chrome http://localhost:8080/` to exercise the three views, mixed equipment, pre-contact spin links, anatomy taps, downloads navigation and the old angle bookmark. Include the trailing slash.
 
 Open [Shot studio](http://localhost:8080/studio.html) over HTTP. The page uses WebGL 2 and module workers. Stop the server with Ctrl+C. [bundle.mjs](bundle.mjs) writes the assembly viewer, sampled section, movement and studio bundles, and the studio worker in `dist`. Edit the worker source in [soft-worker.js](soft-worker.js). Rebuild after shared edits and after regenerating replays. The build fingerprints each studio replay and worker for browser caching.
 

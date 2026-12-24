@@ -1,13 +1,13 @@
 # Editing Serve Lab
 
-[Use the viewer](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio.html) · [Read the shot guide](../SERVE-LAB.md) · [Change the other tools](../ADAPTING.md)
+[Use the viewer](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio.html?lab=cut) · [Read the shot guide](../SERVE-LAB.md) · [Change the other tools](../ADAPTING.md)
 
 ## Make a viewer change
 
 Use Node 23.9.0 and npm at the repository root to reproduce the saved results. Run `npm ci`, then `npm run build` and `npm test`. Serve `dist` over HTTP. A fresh checkout already contains the browser data.
 
-- [studio.html](../dist/studio.html) chooses a single player. An unparameterized visit or an explicit `lab` choice opens Serve Lab. The rim demo still accepts `?serve=cut` and old pose parameters. Hand settings accepts `?shot=cut` or a hand editor hash. Full body uses `motion.html`.
-- [studio-tabs.js](../studio-tabs.js) links the four tools. [studio.js](source/viewer/studio.js) creates the Serve Lab view inside an open shadow root to isolate its controls and styling. The [template](source/viewer/page.html) and [player](source/viewer/player.js) are bundled into `dist/swing-lab.js`. Edit the source and rebuild. The separate `dist/serve-lab.js` bundle powers Rim & lip.
+- [studio.html](../dist/studio.html) chooses a single player. A plain visit opens Rim & lip. Use `?lab=cut` to open Serve Lab at 1× speed. Reduced motion starts the player paused. The rim demo still accepts `?serve=cut` and old pose parameters. Hand settings accepts `?shot=cut` or a hand editor hash. Full body uses `motion.html`.
+- [studio-tabs.js](../studio-tabs.js) shows two tabs, Rim & lip and Serve Lab. Hand settings and Full body sit under Rim & lip. [studio.js](source/viewer/studio.js) creates the Serve Lab view inside an open shadow root to isolate its controls and styling. The [template](source/viewer/page.html) and [player](source/viewer/player.js) are bundled into `dist/swing-lab.js`. Edit the source and rebuild. The separate `dist/serve-lab.js` bundle powers Rim & lip.
 - [data.js](source/viewer/data.js) uses the small [index](../dist/serve-data/index.json) embedded during the build. Each file is a gzip stream served as binary data. Keep the gzip framing intact. Avoid forcing a gzip Content-Encoding header on the binary files. Only the selected rig, track, trial and any distinct comparison baseline are needed. The loader shares in-flight requests, drops stale selections and caches ten recent trials. The initial Atlas cut uses about 6.8 MB of binary data. Selecting a new mesh grip needs no download.
 - A [left reverse at the net](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio.html?lab=reverse&ballId=P&hand=L&mode=fly) uses a Premier Spike ball. The defaults are `lab=cut`, `hand=R`, `ballId=T`, `mode=move`, `count=2`, `var=0`, `stroke=1` and `grip=1`. Modes are move, touch and fly. Stroke and grip use 0 for original or 1 for sharp and higher respectively. Spin direction is a view preference and is never saved to the URL. The carried set and angle apply only in tools that have those controls.
 
