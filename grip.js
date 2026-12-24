@@ -3,7 +3,7 @@
 import {balls,rowsFor,meshPitchMM,cordRadiusMM} from './ball-specs.js';
 const {PI,cos,sin,max,min,acos,atan2,ceil,floor,round,sqrt,abs}=Math;
 import {surfaces} from './sections.js';
-// Symmetric circular Premier crown, in mm. Use a point halfway down
+// Offset circular Premier crown in mm. Use the actual apex and a point on
 // the cap so rounding the contact polyline does not dominate the radius.
 const apex=surfaces.P.reduce((a,p)=>p[1]>a[1]?p:a);
 const flank=surfaces.P.find(([x,z])=>x>apex[0]&&z<=apex[1]-.005);
