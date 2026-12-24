@@ -1,3 +1,4 @@
+import {pathFocus} from './path-focus.js';
 import {frameBalance} from './dist/mounts.js';
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -79,6 +80,8 @@ export async function makeCourt(element,studio=false){
    const rally=q.distance<1000;
    service.material.opacity=rally?.12:.56;nhz.material.opacity=rally?.62:.23;
  }
+ const route=pathFocus(scene,element,()=>reset(studio?'serve':'body'));
+ function focusPath(v){route.select(v,pose);reset('path')}
  function fit(){
    if(fitting||!current)return;
    fitting=true;
@@ -86,7 +89,9 @@ export async function makeCourt(element,studio=false){
    const rally=current.q.distance<1000;
    const aim=V(rally?-585:-1300,100,735);
    let h=Math.max(2220,(rally?3000:4420)/aspect);
-   if(view==='fingers'){
+   if(view==='path'&&route.focus){
+     aim.copy(route.focus.center);h=route.focus.h*Math.max(1,1/aspect);
+   }else if(view==='fingers'){
      aim.copy(center);
      const s=current.q.serveKind==='reverse'?-1:1;
      aim.x-=29;aim.z+=s*17;
@@ -122,6 +127,7 @@ export async function makeCourt(element,studio=false){
    camera.updateProjectionMatrix();orbit.update();renderer.render(scene,camera);fitting=false;
  }
  function reset(id){
+   if(id!=='path')route.select(null);
    view=id;
    const sign=current?.q.serveKind==='reverse'?-1:1;
    const dir=id==='rim'?V(.28,-mirror,.225):id==='net'?V(.56,-mirror,.62):
@@ -133,10 +139,11 @@ export async function makeCourt(element,studio=false){
  function draw(r,k,t,mode,lines,contactMap=false){
    if(r!==current){
      const flip=(r.q.hand==='L'?-1:1)!==mirror;
+     if(view==='path')reset(studio?'serve':'body');
      load(r,k.feed);
      if(flip)camera.position.y=2*orbit.target.y-camera.position.y;
    }
-   time=t;pose=k.at(t);
+   time=t;pose=k.at(t);route.update(pose);
    const f=sample(r,k.feed,t),q=r.q;center=mm(f);
    pose.showHand=false;
    person.applyPose(pose,mode);
@@ -190,5 +197,5 @@ export async function makeCourt(element,studio=false){
    const parts={head:'Cranial',neck:'Neck',trunk:'Trunk',pelvis:'Hip',scapula:'Shoulder',upper:'Upper arm',fore:'Forearm',thigh:'Thigh',shin:'Lower leg',foot:'Foot',hand:'Hand'};
    return label(type==='surface'?bones[key]:parts[key]+(type==='nerve'?' nerve paths':' muscles'),side);
  }
- return {draw,reset,identify};
+ return {draw,reset,identify,focusPath};
 }

@@ -1,3 +1,5 @@
+import {names,stances,readBuild,addBuild,build,aimChanges,lead,natural} from './dist/approach.js';
+import {playerInputs,bodyReport} from './body-report.js';
 import {serveState,sliders} from './dist/serve.js';
 import {makeCourt} from './motion-scene.js';
 import {styles,defaults,groups,kinematics,assess,reactionAt} from './dist/movement.js';
@@ -18,9 +20,10 @@ const ranges={
 const selects=['shot','host','phase','touch','hand'];
 const targets={speed:12,spin:760};
 let s=defaults(Object.hasOwn(styles,params.get('style'))?params.get('style'):'low');
-const serves=['cut','reverse','drop'];
+const serves=Object.keys(names);
 if(serves.includes(params.get('serve'))){
- s=serveState(params.get('serve'));
+ s=serveState(params.get('serve'),'P','P','R',17,{clean:params.has('clean')?params.get('clean')==='1':undefined});
+ s.stance=s.serveKind!=='dooley'&&Object.hasOwn(stances,params.get('stance'))?params.get('stance'):natural(s.serveKind);
  delete s.ballId;
  s.variation={};
  for(const [key,,,lo,hi] of sliders){
@@ -28,6 +31,8 @@ if(serves.includes(params.get('serve'))){
    if(value!==null&&+value>=lo&&+value<=hi)s.variation[key]=+value;
  }
 }
+addBuild(s,readBuild(params));
+const syncPlayer=playerInputs((key,value)=>{s[key]=value;invalidate();run()},false);
 let court,r,k,worker,previous,playing=false,mode='player',t,begin,end,events,tick,animation,opening=true;
 const fmt=(x,n=1)=>Number.isFinite(x)?x.toFixed(n):'—';
 const signed=x=>Math.abs(x)<.5?'0':(x>0?'+':'')+fmt(x,0);
@@ -43,20 +48,25 @@ function url(){
  const ref=s.serveKind?serveState(s.serveKind):defaults(s.style),p=new URLSearchParams({host:s.host});
  if(s.ballId)p.set('ballId',s.ballId);
  p.set('style',s.style);
+ for(const [id,[,,,value]] of Object.entries(build))if(s[id]!=null&&s[id]!==value)p.set(id,s[id]);
  if(s.serveKind){
    p.set('serve',s.serveKind);
+   p.set('clean',+s.clean);p.set('stance',s.stance||natural(s.serveKind));
    for(const [key,v] of Object.entries(s.variation??{}))p.set('motion_'+key,v);
  }
- for(const key in ref)if(!['ballId','host'].includes(key)&&ref[key]!==s[key])p.set(key,key==='lip'?+s[key]:s[key]);
+ for(const key in ref)if(!['ballId','host'].includes(key)&&ref[key]!==s[key])p.set(key,key==='lip'||key==='clean'?+s[key]:s[key]);
  return location.origin+location.pathname+'?'+p;
 }
 function invalidate(){previous=null;$('undo').hidden=true;say('suggestion','')}
 function sync(){
+ s.armSpan=s.height+(s.spanDelta||0);
+ if(s.serveKind)s.retarget=aimChanges(s);
+ syncPlayer(s);$('playerStance').hidden=!s.serveKind;
  press('style',s.style);
  const rally=s.style==='rally';
  $('throw').hidden=rally;$('angle').disabled=!s.lip;
- say('tip',s.serveKind?'Service-line '+(s.serveKind==='reverse'?'reverse cut':s.serveKind)+'. The hand direction stays fixed until you edit the aim. Choose a movement to start a new swing.':tips[s.style]);$('contact').min=rally?29:60;
- for(const key of selects)$(key).value=s[key];
+ say('tip',s.serveKind?'Service-line '+(names[s.serveKind].toLowerCase())+'. '+(s.clean?'Palm direction adjusts for a net target.':'Palm direction stays fixed until you change the aim.')+' Choose a movement to start a new swing.':tips[s.style]);$('contact').min=rally?29:60;
+ for(const key of selects)$(key).value=key==='shot'&&s.serveKind?s.serveKind:s[key];
  $('ballId').value=s.ballId??'';
  $('lip').checked=s.lip;
  for(const [id,[,,,,unit]] of Object.entries(ranges)){
@@ -68,14 +78,22 @@ function sync(){
  document.querySelector('.brand').href=$('flightTab').href;
  $('toStudio').href='studio.html?'+new URLSearchParams({...pair,shot:s.shot,hand:s.hand,touch:s.touch,
    angle:s.lip?s.angle:'bare',...(rally?{low:1}:{})});
- const back=new URLSearchParams({...pair,serve:serves.includes(s.shot)?s.shot:'cut',hand:s.hand,angle:s.angle,lipOn:+s.lip});
- if(s.serveKind)for(const [key,v] of Object.entries(s.variation??{}))back.set(key,v);
+ const back=new URLSearchParams({...pair,serve:s.serveKind||(serves.includes(s.shot)?s.shot:'cut'),hand:s.hand,angle:s.angle,lipOn:+s.lip});
+ if(s.serveKind){
+   for(const [key,v] of Object.entries(s.variation??{}))back.set(key,v);
+   back.set('stance',s.stance||natural(s.serveKind));back.set('target',s.clean?'net':'edge');
+   back.set('across',s.across);
+   for(const id in build)if(s[id]!=null)back.set(id,s[id]);
+ }
  $('studioTab').href='studio.html?'+back;
  history.replaceState(null,'',url());
 }
 function setStyle(style){
  const {height,shot,host,ballId,hand,touch,angle,lip}=s;
- s={...defaults(style),height,shot,host,ballId,hand,touch,angle,lip};
+ const before=s;
+ s=style==='roll'?{...serveState('dooley',host,ballId,hand,angle,{withLip:lip}),ballId}:
+    {...defaults(style),height,shot,host,ballId,hand,touch,angle,lip};
+ addBuild(s,before);
  invalidate();run();
 }
 for(const [id,[parent,name,lo,hi,unit,step=1]] of Object.entries(ranges)){
@@ -110,14 +128,17 @@ for(const key of [...selects,'lip']){
  else if(Array.from(el.options).some(o=>o.value===params.get(key)))s[key]=params.get(key);
  el.onchange=()=>{
    s[key]=key==='lip'?el.checked:el.value;
-   if(s.serveKind&&key==='shot'&&serves.includes(s.shot)){
+   if(key==='shot'&&(s.serveKind||['push','dooley'].includes(s.shot))&&serves.includes(s.shot)){
      const {host,ballId,hand,angle,lip}=s;
-     s={...serveState(s.shot,host,ballId,hand,angle,{withLip:lip}),ballId};
-   }else if(key==='touch'||key==='shot'){delete s.serveKind;delete s.variation}
+     const before=s;
+     s={...serveState(s.shot,host,ballId,hand,angle,{withLip:lip,clean:s.clean}),ballId};
+     s.stance=natural(s.serveKind);addBuild(s,before);
+   }else if(key==='touch'||key==='shot'){delete s.serveKind;delete s.variation;delete s.stance;delete s.clean}
    invalidate();run();
  };
 }
-if(s.serveKind&&(s.touch!=='palm'||s.shot!==s.serveKind))delete s.serveKind;
+if(s.serveKind&&(s.touch!=='palm'||s.shot!==serveState(s.serveKind).shot))delete s.serveKind;
+if(['push','dooley'].includes(s.shot))s.shot=s.shot==='push'?'flat':'cut';
 $('styles').onclick=e=>{if(e.target.dataset.style)setStyle(e.target.dataset.style)};
 $('choices').onclick=e=>{
  const panel=e.target.dataset.panel;
@@ -189,7 +210,7 @@ function draw(){
  $('seek').value=4000*(t-begin)/(end-begin);
  Array.from($('jumps').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===active)));
  say('caption','Body at '+label.toLowerCase());
- const arm=p[p.striking],front=p[p.striking==='left'?'right':'left'];
+ const arm=p[p.striking],front=lead(p);
  const values=[front.kneeAngle,p.lean,arm.elbowAngle,p.wristBend];
  for(const [i,v] of values.entries())say('joint'+i,fmt(v,0)+'°');
  const notes={player:'Angles follow the front knee and striking arm. Torso lean is measured from upright.',
@@ -207,7 +228,7 @@ function draw(){
 }
 function show(record){
  r=record;
- const q=r.q,{feed}=k=kinematics(s,q),report=assess(s,r),h=r.handExit,a=r.strikeStart;
+ const q=r.q,{feed}=k=kinematics(s,q,r.entry?.time),report=assess(s,r),h=r.handExit,a=r.strikeStart;
  const rally=s.style==='rally',w=spin(h);
  begin=rally?feed.start:Math.min(-.31,feed.start-.115);end=r.endState.time+(r.flight?.time||0);
  events=[['Windup',begin],[rally?'Feed':'Toss',feed.start],['Contact',a.time],['Release',h.time],['Net',r.entry?.time],
@@ -231,7 +252,7 @@ function show(record){
  }
  const early=k.at(.013-.125),late=k.at(.013+.100);
  const sequence=[
-   ['Lead knee',x=>x[x.striking==='right'?'left':'right'].kneeAngle],
+   ['Lead knee',x=>lead(x).kneeAngle],
    ['Forward lean',x=>x.lean],['Side tilt',x=>Math.abs(x.bank)],['Torso turn',x=>x.rotation*(s.hand==='R'?1:-1)],
    ['Elbow bend',x=>x[x.striking].elbowAngle],['Hand angle',x=>x.wristBend]
  ];
@@ -244,13 +265,14 @@ function show(record){
  }));
  const set=q.host==='P'?'Premier Spike':'Spikeball TITAN',ball=balls[ballFor(q)];
  const paragraphs=[
-  set+' set · '+ball.name+' · '+presets[s.shot].name+' · '+(s.hand==='R'?'Right':'Left')+' hand · '+(s.lip?s.angle+'° lip':'Original rim'),
+  set+' set · '+ball.name+' · '+(names[s.serveKind]||presets[s.shot].name)+' · '+(s.hand==='R'?'Right':'Left')+' hand · '+(s.lip?s.angle+'° lip':'Original rim'),
   rally?'The feed enters at '+fmt(a.vz,2)+' m/s vertically.':'Toss to contact took '+fmt(1000*(a.time-feed.start),0)+' ms. The ball moved '+fmt(report.distance/10)+' cm from release and was '+(a.vz<0?'falling':'rising')+' at '+fmt(Math.abs(a.vz),2)+' m/s vertically.',
   'Spin components at release were '+signed(w.top)+' rpm topspin, '+signed(w.side)+' rpm sidespin and '+signed(w.twist)+' rpm twist.',
   r.entry?'First net touch was '+signed(r.entry.patch[0]*100)+' cm deep and '+signed(r.entry.patch[1]*100)+' cm across. '+(r.stats[2].peak?'The rim was hit. ':'')+(s.lip?(r.stats[3].peak?'The ball engaged the lip.':'The ball missed the lip.'):''):'The ball missed the net.',
   r.flight?'Peak measures the ball’s underside above ground after rebound. Landing measures from center. '+(rally?(r.flight.range>8.5?'Beyond the 8.5 m boundary.':r.flight.range<=1?'Inside the no-hit zone.':'Between the 1 m and 8.5 m circles.'):'The rally boundary does not judge a serve.'):'No landing estimate.'
  ];
  $('report').replaceChildren(...paragraphs.map(text=>{const el=document.createElement('p');el.textContent=text;return el}));
+ bodyReport(s,r,k,time=>{jump(time);$('court').scrollIntoView({block:'center',behavior:'instant'})},v=>court.focusPath(v));
  opening=true;t=a.time;draw();
 }
 function enable(ok){

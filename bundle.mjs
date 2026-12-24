@@ -31,7 +31,8 @@ fs.writeFileSync('dist/motion-lab.js',motion.outputFiles[0].text.replace(/[ \t]+
 const demoWorker=await esbuild.build({entryPoints:['serve-worker.js'],format:'esm',bundle:true,minify:true,write:false});
 fs.writeFileSync('dist/serve-worker.js',demoWorker.outputFiles[0].contents);
 const clips=Object.fromEntries(fs.readdirSync('dist/serves').filter(f=>/^[PT]{2}\.bin$/.test(f)).map(f=>[f.slice(0,2),revision(fs.readFileSync('dist/serves/'+f))]));
+const {solverVersion}=await import('./examples/cache-comparisons.mjs');
 const demo=await esbuild.build({entryPoints:['serve-app.js'],nodePaths:[process.env.NODE_PATH].filter(Boolean),
- define:{SERVE_FILES:JSON.stringify(clips),SERVE_WORKER:JSON.stringify(revision(demoWorker.outputFiles[0].contents))},
+ define:{COMPARISON_VERSION:JSON.stringify(solverVersion()),SERVE_FILES:JSON.stringify(clips),SERVE_WORKER:JSON.stringify(revision(demoWorker.outputFiles[0].contents))},
  bundle:true,minify:true,write:false});
 fs.writeFileSync('dist/serve-lab.js',demo.outputFiles[0].text.replace(/[ \t]+$/gm,'')+'\n/*\n'+license+'\n*/\n');

@@ -62,7 +62,7 @@ try {
  await ready();
  assert.equal(await el('#toggleFilm').getAttribute('aria-label'),'Play sequence');
  await el('#refineServe summary').click();
- await el('#flex').press('Home');
+ await el('#flex').evaluate(el=>{el.value='-5';el.dispatchEvent(new Event('input'));el.dispatchEvent(new Event('change'))});
  await ready();
  assert.equal(await el('#read-flex').textContent(),'0 rad/s');
  assert.match(await el('#bodyServe').getAttribute('href'),/motion_flex=-5/);

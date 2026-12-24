@@ -13,6 +13,7 @@
   </script>
 <link rel="stylesheet" href="lab.css">
 <link rel="stylesheet" href="serve.css">
+<link rel="stylesheet" href="biomechanics.css">
 </head>
 <body class="page-studio">
 <header><div class="shell mast">
@@ -194,6 +195,7 @@
       </section>
       <div class="sheet serveStats" id="serveStats">
         <div class="numbers" id="releaseReadings"></div>
+        <details id="mechanics"><summary>How the body makes this shot</summary><div id="bodyReport"></div></details>
         <details><summary>Spin and finger contact</summary>
           <div id="contactReadings"></div>
           <p>Spin is measured at hand release. Positive sidespin is counterclockwise from above. Positive twist is about the axis pointing toward the set. Finger percentages measure the share of the normal impulse on the ball.</p>
@@ -205,26 +207,43 @@
       <h2>Choose a serve</h2>
       <div class="servePick" id="kinds" role="group" aria-label="Serve type">
         <button data-kind="cut">Cut</button><button data-kind="reverse">Reverse cut</button><button data-kind="drop">Drop</button>
+        <button data-kind="push">Push</button><button data-kind="dooley">Dooley roll</button>
       </div>
       <p id="cue"></p>
       <div class="servePick" id="sides" role="group" aria-label="Striking hand">
         <button data-side="R">Right hand</button><button data-side="L">Left hand</button>
       </div>
+      <div class="serveGear stanceControls">
+       <label>Footwork<select id="stance"></select></label>
+       <label>Aim<select id="target"><option value="edge">Rim test</option><option value="net">Net return</option></select></label>
+      </div>
+      <details id="profilePanel"><summary>Player build &amp; movement</summary>
+        <div id="bodyInputs"></div><p>Changing the height, arm span or stance can change the hand path and ball. Mass changes the estimated forces. Range and capacity set comparison preferences. The percentages use a hypothetical player as a reference.</p>
+      </details>
       <div class="serveGear"><label>Set<select id="equip"><option value="P">Premier Spike</option><option value="T">Spikeball TITAN</option></select></label>
        <label>Ball<select id="sphere"><option value="">Match set</option><option value="P">PS Big Ball</option><option value="T">Spikeball Atlas</option></select></label></div>
       <div class="line"><label><input type="checkbox" id="hasRamp" checked> Adjustable lip</label></div>
       <div class="servePick" id="stops" role="group" aria-label="Lip angle"></div>
+      <details id="searchPanel"><summary>Find a better return</summary>
+        <p id="goalCopy"></p>
+        <label>Prioritize<select id="rankBy"><option value="balance">Balance for this serve</option><option value="turn">Largest turn off the net</option><option value="effort">Lower joint demand</option><option value="pace">Fast return</option><option value="short">Short landing</option></select></label>
+        <label class="line"><input type="checkbox" id="respectRefs"> Stay within both body references</label>
+        <button class="go" id="compare">Compare swings</button>
+        <div role="status" id="searchStatus"></div>
+        <div id="trialResults"></div>
+        <p>Select a result to play it. Trials use a net target and preset motions for your player and equipment. Percentages compare the largest joint moment and movement to reference values. Use Lower joint demand to see which swing asks the least of this rig. The search excludes rim hits and returns above a 1.4 m reference. It does not officiate serves or measure injury risk.</p>
+      </details>
       <details id="refineServe"><summary>Change the swing</summary>
-        <p>Change one motion at a time. The toss and aim stay fixed, so the ball can miss the set. Set finger curl speed to zero to hold the finger angles steady. Watch the Fingers replay and compare the spin.</p>
-        <div id="serveSliders"></div>
+        <p>Change one motion at a time. The net target adjusts palm direction to keep the aim. The rim test keeps it fixed, so a changed swing can miss. Set finger curl speed to zero to hold the finger angles steady. Watch the Fingers replay and compare the spin.</p>
+        <div id="aimAcross"></div><div id="serveSliders"></div>
         <div class="line"><button class="link" id="quietWrist">Remove wrist turn</button><button class="link" id="defaultServe">Reset swing</button></div>
       </details>
       <details><summary>How to read the replay</summary>
        <p>The first pass is real time. The close-ups replay the same simulated strike in slow motion. Tap any chapter to start it again. Drag the time slider to freeze a moment. Pressure colors mark the contact patch on the shell. Warmer colors indicate higher modeled pressure.</p>
        <p>The service line sits 2.6 m from the center, about 7 feet from the rim. The feet start behind the line. Contact is closer as the player reaches forward.</p>
-       <p>The cut is aimed toward the far edge to show what happens near the lip. The closer views show only the surfaces reached. A rim hit on a serve is a fault under standard rules. This is a prototype experiment.</p>
+       <p>The opening cut is aimed toward the far edge to show what happens near the lip. The closer views show only the surfaces reached. A rim hit on a serve is a fault under standard rules. This is a prototype experiment.</p>
        <p>Open Full body to change this serve’s toss and stance. Hand contact starts a separate spin experiment. Use the Body menu here to inspect this exact serve.</p>
-       <p>The athlete is an illustrative rig. The strokes use estimated hand motion, elastic shell properties and net tension. They are not measured performances or a prediction of tissue forces.</p>
+       <p>The reference profiles for the two nets use the same cord response until measured separately. The athlete is an illustrative rig. The strokes use estimated hand motion, elastic shell properties and net tension. They are not measured performances or a prediction of tissue forces.</p>
        <p>Motion references include <a href="https://www.youtube.com/watch?v=PKMgrEzkDDQ&amp;t=191s">Toucans Leipzig</a> and <a href="https://www.youtube.com/watch?v=d8y9ZFpKx3c&amp;t=48s">The Roundnet Resource</a>.</p>
       </details>
     <a class="link" href="downloads.html#rig">Download the Blender rig ↓</a>
@@ -235,7 +254,7 @@
 <script>
 {
  const params=new URLSearchParams(location.search);
- const edit=!!location.hash||[...params.keys()].some(k=>!['serve','set','ballId','angle','hand','push','sweep','rise','snap','flex','lipOn'].includes(k)&&!k.startsWith('utm_'));
+ const edit=!!location.hash||[...params.keys()].some(k=>!['serve','set','ballId','angle','hand','push','sweep','rise','snap','flex','lipOn','height','spanDelta','mass','mobility','capacity','across','stance','target','study'].includes(k)&&!k.startsWith('utm_'));
  const entry=document.createElement('script');
  if(!edit){
    document.querySelector('main').replaceWith(document.getElementById('serveTemplate').content);

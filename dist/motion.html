@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="motion.css">
 <link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="biomechanics.css">
 </head>
 <body class="page-motion">
 <header><div class="shell mast">
@@ -40,6 +41,7 @@
   </div>
   <div class="outputs" id="output"></div>
   <p id="flags" role="status" hidden></p>
+  <details class="readout" id="mechanics"><summary>Body mechanics &amp; forces</summary><div id="bodyReport"></div></details>
   <details class="readout"><summary>Joint angles &amp; muscle activity</summary>
    <h2 id="caption">Body at contact</h2>
    <div class="angles" id="joints"></div>
@@ -59,7 +61,7 @@
    <h2>Start with a movement</h2>
    <div class="styles" id="styles"><button data-style="low">Low toss</button><button data-style="high">High toss</button><button data-style="roll">Dooley study</button><button data-style="rally">Low rally</button></div>
    <p id="tip"></p>
-   <div class="twin"><label>Spin<select id="shot"><option value="cut">Cut</option><option value="reverse">Reverse cut</option><option value="top">Topspin</option><option value="side">Sidespin</option><option value="drop">Drop</option><option value="flat">Flat</option></select></label>
+   <div class="twin"><label>Spin<select id="shot"><option value="cut">Cut</option><option value="reverse">Reverse cut</option><option value="top">Topspin</option><option value="side">Sidespin</option><option value="drop">Drop</option><option value="flat">Flat</option><option value="push">Push serve</option><option value="dooley">Dooley roll</option></select></label>
    <label>Striking hand<select id="hand"><option value="R">Right</option><option value="L">Left</option></select></label></div>
    <div id="throw"><div id="throwSliders"></div>
    <label>Ball at contact<select id="phase"><option value="down">Falling</option><option value="up">Rising</option></select></label></div>
@@ -73,7 +75,9 @@
   <div class="panel" id="body" hidden>
    <h2>Coordinate the swing</h2>
    <p>Watch how changing one part of the motion affects the ball. Percentages set the strength of simulated commands.</p>
-   <div id="bodySliders"></div>
+   <label id="playerStance">Footwork<select id="stance"></select></label><div id="bodySliders"></div>
+   <details><summary>Player build &amp; movement</summary><div id="bodyInputs"></div>
+   <p>Span changes upper arm and forearm lengths. Range and capacity scale illustrative movement and moment budgets. Use these for comparisons only.</p></details>
    <label>Lead contact<select id="touch"><option value="palm">Palm</option><option value="cup">Cupped hand</option><option value="index">Index finger</option><option value="two">Two fingers</option><option value="fingers">Finger pads</option></select></label>
    <p>Any finger can still make contact. Negative timing starts the wrist earlier. Delay sets the time between each command and the start of activation.</p>
    <p id="sequence"></p>

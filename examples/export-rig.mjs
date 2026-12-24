@@ -1,5 +1,5 @@
 // Sample the same joint frames, blended finger weights and shell as the court.
-// Usage from repo root: node examples/export-rig.mjs output-directory [all|cut|reverse|drop] [R|L] [P|T] [P|T] [17]
+// Usage from repo root: node examples/export-rig.mjs output-directory [all|cut|reverse|drop|push|dooley] [R|L] [P|T] [P|T] [17]
 import {createRequire,registerHooks} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
@@ -22,8 +22,8 @@ const {makeHand,bindSkin}=await import('../hand-source.js');
 const {attachment,airFrame}=await import('../soft-scene.js');
 const {frame}=await import('../net-host.js');
 const [out,selection='all',hand='R',host='P',ball='T',degree='17']=process.argv.slice(2);
-if(!out||!['all','cut','reverse','drop'].includes(selection)||!['R','L'].includes(hand)||![host,ball].every(s=>/^[PT]$/.test(s))||![12,17,22,27,32].includes(+degree))
- throw Error('Expected output directory, all/cut/reverse/drop, R/L, P/T set, P/T ball, dial stop');
+if(!out||!['all','cut','reverse','drop','push','dooley'].includes(selection)||!['R','L'].includes(hand)||![host,ball].every(s=>/^[PT]$/.test(s))||![12,17,22,27,32].includes(+degree))
+ throw Error('Expected output directory, all/cut/reverse/drop/push/dooley, R/L, P/T set, P/T ball, dial stop');
 mkdirSync(out,{recursive:true});
 const V=(...xyz)=>new T.Vector3(...xyz),mat=()=>new T.Matrix4();
 const point=(m,p)=>V(...p).applyMatrix4(m).multiplyScalar(.001).toArray();
@@ -64,7 +64,7 @@ function skinWeights(suffix){
 }
 
 const {serveState,serveInput}=await import('../dist/serve.js');
-const kinds=selection==='all'?['cut','reverse','drop']:[selection];
+const kinds=selection==='all'?['cut','reverse','drop','push','dooley']:[selection];
 // Keep the armature rigid. The jersey and neck can stretch slightly in
 // Three.js, but transferring their scale would shear every child joint.
 const at=name=>{
@@ -75,7 +75,7 @@ for(const kind of kinds){
  const targets={},samples=[];
  const args=[kind,host,ball,hand,+degree];
  const s=serveState(...args),q=serveInput(...args),run=simulate(q);
- const rig=kinematics(s,run.q),hit=run.strikeStart.time;
+ const rig=kinematics(s,run.q,run.entry?.time),hit=run.strikeStart.time;
  const start=hit-Math.ceil((hit-Math.min(rig.feed.start-.13,-.36))*fps)/fps;
  const end=run.endState.time+Math.min(.22,run.flight?.time||0);
  function pose(t,rest=false){

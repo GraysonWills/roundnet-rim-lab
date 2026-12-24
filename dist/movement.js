@@ -35,16 +35,38 @@ function driveFactors(s){
    hand:.8*now.wrist+.2*now.elbow,wrist:now.wrist,body:now.core};
 }
 function serviceStroke(s){
- const args=[s.serveKind,s.host,s.ballId||s.host,s.hand,s.angle,{withLip:s.lip}];
+ const args=[s.serveKind,s.host,s.ballId||s.host,s.hand,s.angle,{withLip:s.lip,clean:s.clean}];
  const q=modifyStroke(serveInput(...args),s.variation);
- const ref=driveFactors(serveState(...args)),edit=driveFactors(s);
+ const reference=serveState(...args),ref=driveFactors(reference),edit=driveFactors(s);
  const {center,at}=toss(s,q),{pos,vel}=at(0);
  const relative=id=>edit[id]/ref[id];
- return {...q,speed:q.speed*relative('arm'),body:q.body*relative('body'),
+ const shot={...q,speed:q.speed*relative('arm'),body:q.body*relative('body'),
    brush:q.brush*relative('hand'),side:q.side*relative('hand'),
    twist:q.twist*relative('wrist'),flick:q.flick*relative('wrist'),
    height:pos[2],start:pos[0],lateral:pos[1],intercept:center,incoming:vel,
    distance:-center[0],aim:s.aim*10,across:s.across*10};
+ // Hold the arm swing relative to the moving shoulder. Only add the change
+ // in translation from the original stance, whose speed is already in q.
+ // Use a centered derivative, mm / ms = m/s. Keep the same nominal hand
+ // intercept. For non-standard limb lengths assume equal angular speeds.
+ const natural=reference.stance||(s.serveKind==='dooley'?'same':'classic');
+ if((s.stance&&s.stance!==natural)||s.height!==180||s.armSpan&&s.armSpan!==s.height){
+   function velocity(state){
+     const rig=kinematics(state,shot);
+     const point=t=>{const p=rig.at(t);return p[p.striking].shoulder};
+     return mul(minus(point(hit+.005),point(hit-.005)),.1);
+   }
+   const own=velocity(s),standard=velocity({...s,stance:natural,height:180,armSpan:180});
+   const ratio=clamp((s.armSpan||s.height)/s.height,.95,1.05);
+   const arm=minus(strike(shot,properties(shot).R).pose(hit).velocity,standard);
+   shot.carrier=minus(own,standard).map((v,i)=>v+arm[i]*(ratio-1)*1800/(2*606));
+ }
+ return shot;
+}
+export function needsAim(s){
+ if(!s.serveKind)return true;
+ const ref=serveState(s.serveKind,s.host,s.ballId||s.host,s.hand,s.angle,{clean:s.clean});
+ return s.aim!==ref.aim||s.across!==0||!!s.retarget;
 }
 export function prepare(s){
  if(s.serveKind)return serviceStroke(s);
@@ -66,19 +88,18 @@ export function prepare(s){
 }
 export function solve(s,record=true){
  const q=prepare(s);
- const fixed=s.serveKind&&s.aim===serveState(s.serveKind).aim&&s.across===0;
- return simulate(fixed?q:locate(q),record);
+ return simulate(needsAim(s)?locate(q):q,record);
 }
 
 export {chain} from './body-pose.js';
 import {bodyPose} from './body-pose.js';
-export function kinematics(s,q){
+export function kinematics(s,q,netTime){
  const R=properties(q).R;
- return bodyPose(s,q,{feed:toss(s,q),hand:strike(q,R),hit,drive,R});
+ return bodyPose(netTime?{...s,netTime}:s,q,{feed:toss(s,q),hand:strike(q,R),hit,drive,R});
 }
 
 export function assess(s,r){
- const k=kinematics(s,r.q),a=r.strikeStart,b=r.handExit;
+ const k=kinematics(s,r.q,r.entry?.time),a=r.strikeStart,b=r.handExit;
  const release=k.at(k.feed.start),contact=k.at(a?.time??hit);
  let error=s.style==='rally'?0:release.tossError,bend=0;
  for(let j=0;j<=10;j++){

@@ -131,6 +131,12 @@ export function strike(opts,R){
       center[1]=2*target[1]-center[1];
       velocity[1]*=-1;
     }
+    // Additional shoulder translation in world space. The zero offset at
+    // nominal contact preserves the requested intercept and palm direction.
+    if(opts.carrier)for(let i=0;i<3;i++){
+      center[i]+=distance*opts.carrier[i];
+      velocity[i]+=(1-s)*opts.carrier[i];
+    }
     const hand=twist||body||flick?geometry(distance,1-s):initial;
     return {center,velocity,...hand};
  }

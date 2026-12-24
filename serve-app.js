@@ -1,13 +1,16 @@
 // Shared solver and body rig. All camera passes sample one immutable shot.
 import {makeCourt} from './motion-scene.js';
 import {kinematics} from './dist/movement.js';
-import {serveInput,serveState,modifyStroke,sliders as adjustments} from './dist/serve.js';
+import {serveSetup,names,stances,readBuild,usualTarget,natural,vars,build} from './dist/approach.js';
+import {bodyReport,playerInputs,slider} from './body-report.js';
+import {comparePanel} from './comparison-panel.js';
+import {sliders as adjustments} from './dist/serve.js';
 import {spin} from './dist/studio-inputs.js';
 import {shotKey,Recent} from './dist/shot-cache.js';
 
 const $=id=>document.getElementById(id),all=sel=>Array.from(document.querySelectorAll(sel));
 const params=new URLSearchParams(location.search),reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const kinds={cut:'Cut serve',reverse:'Reverse cut',drop:'Drop serve'};
+const kinds={...names,cut:'Cut serve',drop:'Drop serve',push:'Push serve'};
 const locks=[12,17,22,27,32];
 const knob=Number(params.get('angle')??17);
 let config={
@@ -16,7 +19,21 @@ let config={
  hand:params.get('hand')==='L'?'L':'R',angle:locks.includes(knob)||(Number.isInteger(knob)&&knob>=0&&knob<=17)?knob:17,
  lipOn:params.get('lipOn')!=='0'
 };
-const defaults={push:1,sweep:0,rise:0,snap:0,flex:0};
+const defaults=vars;
+const position=params.get('stance'),aimAt=params.get('target');
+Object.assign(config,readBuild(params),{
+ stance:config.serve!=='dooley'&&Object.hasOwn(stances,position)?position:natural(config.serve),
+ target:['edge','net'].includes(aimAt)?aimAt:usualTarget(config.serve),
+ across:Math.min(14,Math.max(-14,Math.round(Number(params.get('across'))||0)))
+});
+if(params.get('study')==='1')$('mechanics').open=true;
+if(Object.keys(build).some(key=>config[key]!==build[key][3]))$('profilePanel').open=true;
+const syncPlayer=playerInputs((key,value)=>start({[key]:value}));
+slider('aimAcross','across','Aim across',-14,14,' cm',(id,value)=>start({across:value}));
+if(config.across)$('refineServe').open=true;
+const compare=comparePanel(start);
+$('compare').onclick=()=>compare.start({...config});
+$('target').onchange=()=>start({target:$('target').value,across:0});
 const pressed=(key,choice)=>all('[data-'+key+']').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[key]===String(choice))));
 const signed=x=>(Math.round(x)>0?'+':'')+Math.round(x);
 const memo=new Recent(4);
@@ -24,42 +41,45 @@ const scene=$('serveScene');
 let court,r,k,chapter,clips=[],cursor=0,anim=0,before,stamp=0,active,down;
 let init;
 const limits=(x,a,b)=>Math.max(a,Math.min(b,x));
-function inputs(){
- const {serve,set,ballId,hand,angle,lipOn}=config;
- const args=[serve,set,ballId||set,hand,angle,{withLip:lipOn}];
- const q=modifyStroke(serveInput(...args),config);
- return {s:serveState(...args),q};
-}
+function inputs(){return serveSetup(config)}
 function shareURL(){
  const url=new URL(location.href);
  url.search='';
  for(const [key,v] of Object.entries(config)){
-   if(v===''||defaults[key]===v||v===true)continue;
+   if(v===''||defaults[key]===v||v===true||build[key]?.[3]===v||key==='across'&&!v||
+      key==='stance'&&v===natural(config.serve)||key==='target'&&v===usualTarget(config.serve))continue;
    url.searchParams.set(key,v===false?0:v);
  }
+ if($('mechanics').open)url.searchParams.set('study','1');
  return url;
 }
 function links(){
  const {set,ballId,hand,serve,angle,lipOn}=config;
  const pair={set,...(ballId?{ballId}:{})},gear='./?'+new URLSearchParams({...pair,angle});
  $('modelTab').href=gear+'#model';$('flightTab').href=gear+'#flight';
- const pose=new URLSearchParams({host:set,...(ballId?{ballId}:{}),hand,serve,angle,lip:+lipOn});
+ const pose=new URLSearchParams({stance:config.stance,clean:+(config.target==='net'),across:config.across,host:set,...(ballId?{ballId}:{}),hand,serve,angle,lip:+lipOn});
  for(const [key] of adjustments)if(config[key]!==defaults[key])pose.set('motion_'+key,config[key]);
+ for(const id in build)if(config[id]!==build[id][3])pose.set(id,config[id]);
  $('bodyServe').href='motion.html?'+pose;
- $('editServe').href='studio.html?'+new URLSearchParams({...pair,hand,shot:serve,angle:lipOn?angle:'bare'});
+ $('editServe').href='studio.html?'+new URLSearchParams({...pair,hand,shot:serve==='push'?'flat':serve==='dooley'?'cut':serve,angle:lipOn?angle:'bare'});
  history.replaceState(null,'',shareURL());
 }
 function sync(){
  const {set,ballId,hand,serve,angle,lipOn}=config;
+ syncPlayer(config);$('across').value=config.across;$('across').oninput();
+ $('target').options[0].textContent=serve==='drop'?'Short drop':'Rim test';
+ $('target').value=config.target;
  $('equip').value=set;$('sphere').value=ballId;$('hasRamp').checked=lipOn;
  $('sphere').options[0].textContent='Match · '+(set==='P'?'Big Ball':'Atlas');
  $('stops').hidden=!lipOn;
- $('quietWrist').disabled=config.snap===0&&serve==='drop';
+ $('quietWrist').disabled=inputs().q.twist===0;
  $('stops').innerHTML=(locks.includes(angle)?locks:[angle,...locks]).map(a=>'<button data-stop="'+a+'">'+a+'°</button>').join('');
  pressed('kind',serve);pressed('stop',angle);pressed('side',hand);
  const direction=hand==='R'?'right':'left',opposite=hand==='R'?'left':'right';
  $('cue').textContent=serve==='cut'?'Lead with the elbow. Brush up and toward your '+direction+' as the ball rolls from the upper palm to the fingers.':
  serve==='reverse'?'Turn the hand over. Brush toward your '+opposite+' and let the ball roll off the ring and little fingers.':
+ serve==='push'?'Carry the palm through the center of the ball. Keep the turn small and compare the exit speed with a drop.':
+ serve==='dooley'?'Set the '+direction+' foot forward and swing with the '+direction+' hand. Lean over that hip and brush up and around the ball.':
  'Use the same toss. Soften the forward push, keep the wrist quiet and aim toward the near half of the net.';
  for(const [id] of adjustments){$(id).value=config[id];showSlider(id)}
  links();
@@ -164,8 +184,8 @@ async function retrieve(q,signal){
    if(res.ok)return await res.arrayBuffer();
  }catch{/* A live solve can replace a missing cache. */}
 }
-async function run(q,signal){
- const key=shotKey(q);
+async function run(q,signal,aim){
+ const key=(aim?'aim:':'fixed:')+shotKey(q);
  if(memo.has(key))return memo.get(key);
  const worker=new Worker('serve-worker.js?v='+SERVE_WORKER,{type:'module'});
  try{
@@ -173,29 +193,36 @@ async function run(q,signal){
      signal.addEventListener('abort',()=>reject(new Error('Superseded')),{once:true});
      worker.onmessage=({data})=>data.error?reject(new Error(data.error)):resolve(data.r);
      worker.onerror=()=>reject(new Error('The serve could not load. Please refresh.'));
-     retrieve(q,signal).then(bytes=>{if(!signal.aborted)worker.postMessage({q,bytes},bytes?[bytes]:[])});
+     (aim||config.target==='net'||q.carrier?Promise.resolve():retrieve(q,signal)).then(bytes=>{if(!signal.aborted)worker.postMessage({q,bytes,aim},bytes?[bytes]:[])});
    });
    memo.set(key,value);
    return value;
  }finally{worker.terminate()}
 }
-async function start(change={}){
+async function start(change={},replay=false){
  const id=++stamp;
  active?.abort();active=new AbortController();pause();
- Object.assign(config,change);sync();
+ Object.assign(config,change);sync();compare.sync(config,replay);
  $('serveBusy').hidden=false;$('serveBusy').textContent=r?'Calculating contact…':'Getting the serve ready…';
  r=null;$('serveStats').hidden=true;
  for(const b of all('.filmControls button,.filmControls input,.filmControls select'))b.disabled=true;
- const {s,q}=inputs();
  try{
+   const {s,q,aim}=inputs();
    init??=makeCourt(scene,true);
-   const [draw,record]=await Promise.all([init,run(q,active.signal)]);
+   const [draw,record]=await Promise.all([init,run(q,active.signal,aim)]);
    if(id!==stamp)return;
-   court=draw;r=record;k=kinematics(s,r.q);
+   court=draw;r=record;k=kinematics(s,r.q,r.entry?.time);
    for(const b of all('.filmControls button,.filmControls input,.filmControls select'))b.disabled=false;
    clips=sequence();readouts();
    $('serveStats').hidden=false;
    select(clips[0],reduced.matches?(r.stats[0].time-clips[0].from)/(clips[0].to-clips[0].from):0);
+   bodyReport(s,r,k,time=>{
+      pause();
+      const c=clips[0];
+      select(c,limits((time-c.from)/(c.to-c.from),0,1));
+      render(time);
+      scene.scrollIntoView({block:'center',behavior:'instant'});
+   },v=>court.focusPath(v));
    $('serveBusy').hidden=true;
    if(!reduced.matches)play();
  }catch(e){
@@ -226,14 +253,17 @@ scene.addEventListener('pointerup',e=>{
  $('sceneInfo').textContent=court.identify(x,y)||'Tap a structure to identify it';
 });
 scene.addEventListener('wheel',pause,{passive:true});
-for(const b of all('[data-kind]'))b.onclick=()=>start({...defaults,serve:b.dataset.kind});
+for(const b of all('[data-kind]'))b.onclick=()=>{
+ const serve=b.dataset.kind;
+ start({...defaults,serve,target:usualTarget(serve),across:0,stance:serve==='dooley'||config.serve==='dooley'?natural(serve):config.stance});
+};
 for(const b of all('[data-side]'))b.onclick=()=>start({hand:b.dataset.side});
 $('stops').onclick=e=>{if(e.target.dataset.stop)start({angle:+e.target.dataset.stop})};
 $('equip').onchange=e=>start({set:e.target.value});
 $('sphere').onchange=e=>start({ballId:e.target.value});
 $('hasRamp').onchange=e=>start({lipOn:e.target.checked});
 $('quietWrist').onclick=()=>start({snap:-(inputs().q.twist-config.snap)});
-$('defaultServe').onclick=()=>start(defaults);
+$('defaultServe').onclick=()=>start({...defaults,across:0});
 $('shareServe').onclick=async()=>{
  try{await navigator.clipboard.writeText(shareURL().href);$('shareServe').textContent='Copied ✓';
  setTimeout(()=>$('shareServe').textContent='Copy serve link ↗',1600)}

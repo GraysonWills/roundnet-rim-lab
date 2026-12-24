@@ -51,7 +51,8 @@ for(const style of ['low','high','roll','rally']){
      assert(u.radialAxis.every(Number.isFinite));
    }
    assert(r.left.grounded||r.right.grounded);
-   close(r.left.toe[2],0,'Support');
+   close(r[style==='roll'?'right':'left'].toe[2],0,'Right-handed support');
+   close(l[style==='roll'?'left':'right'].toe[2],0,'Left-handed support');
    for(const [hand,wrist] of [[r.palm,r.right.wrist],[r.freePalm,r.left.wrist]]){
      for(const key of ['u','v','w'])close(dot(hand[key],hand[key]),1,'Unit axis');
      close(dot(hand.u,hand.v),0,'Orthogonal axes');
