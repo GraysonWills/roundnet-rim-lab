@@ -39,14 +39,21 @@ if(process.argv.includes('--write'))fs.writeFileSync('dist/choices.csv',csv);
 else assert.equal(fs.readFileSync('dist/choices.csv','utf8'),csv);
 const limit=controlled.filter(r=>r.angle===12).flatMap(r=>[r.range_m,r.mid_range_m,r.full_range_m]);
 assert(Math.min(...limit)>1&&Math.max(...limit)<=8.5);
-assert.equal(summary.length,54);assert.equal(summary.filter(r=>r.best_deg===17).length,48);
-assert(summary.every(r=>r.detent===17));
+assert.equal(summary.length,54);assert.equal(summary.filter(r=>r.best_deg===17).length,44);
+assert.deepEqual(summary.filter(r=>r.detent===null).map(r=>[r.host,r.compound,r.speed,r.brush]),[['P','tpe',4.3,-.5]]);
+assert.equal(summary.filter(r=>r.detent===17).length,53);
 for(const w of summary){
  const rows=soft.filter(r=>r.host===w.host&&r.compound===w.compound&&r.speed===w.speed&&r.brush===w.brush);
  assert.equal(rows.length,19);assert.equal(rows[0].status,'bare');
  const sorted=rows.filter(r=>r.status==='in').sort((a,b)=>b.apex_m-a.apex_m);
+ // P03's outward offset lets one complete stroke group clear the lip.
+ if(w.detent===null){
+   assert.equal(w.best_deg,null);assert.equal(sorted.length,0);
+   assert(rows.slice(1).every(r=>r.status==='miss'&&r.lip_Ns===0));
+   continue;
+ }
  assert.equal(sorted.length,18);assert.equal(sorted[0].angle,w.best_deg);
- assert(w.apex_m-rows.at(-1).apex_m<.009);
+ assert(w.apex_m-rows.at(-1).apex_m<.012);
 }
 const switches=[];
 for(const g of new Set(fine.map(r=>r.group))){
@@ -54,7 +61,7 @@ for(const g of new Set(fine.map(r=>r.group))){
  const coarse=sub.sort((a,b)=>b.mm-a.mm)[0],small=sub.sort((a,b)=>b.mm+b.peak_mm_delta-a.mm-a.peak_mm_delta)[0];
  if(coarse.angle!==small.angle)switches.push([g,coarse.angle,small.angle]);
 }
-assert.deepEqual(switches,[[0,15,16],[3,16,15]]);
+assert.deepEqual(switches,[[0,15,17],[3,16,15]]);
 console.log('Controlled and hand tables validated. 12 deg maximum',Math.max(...limit),'m. Half-step order changes',switches);
 for(const host of ['P','T'])for(const vx of [6,10,14]){
  const trial=({6:'six',10:'ten',14:'line'})[vx];

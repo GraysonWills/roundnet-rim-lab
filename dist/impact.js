@@ -3,6 +3,7 @@
 import {layout,patch,parts,rpm} from './grip.js';
 import {balls} from './ball-specs.js';
 import {surfaces} from './sections.js';
+import {mounts} from './mounts.js';
 import {air} from './air.js';
 const g=9.81, H=.2032, L=.4572, m=.085, pi=Math.PI, d2r=pi/180;
 const v=(x=0,y=0,z=0)=>[x,y,z], add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
@@ -32,11 +33,11 @@ export function feetOf(host){
    return v(r*Math.cos(a),r*Math.sin(a),0)
  });
 }
-export function deck(angle){
+export function deck(angle,host='T'){
  // R02 meridian with 2 mm entry and exit rounds, tilted about the actual pivot.
  const a=(angle-12)*d2r,c=Math.cos(a),s=Math.sin(a),b=Math.tan(12*d2r)/.088;
- const pts=[];
- function point(x,z){pts.push([.5012+(x-.009)*c-(z+.015)*s,-.013+(x-.009)*s+(z+.015)*c])}
+ const pivot=(mounts[host].radius+17)/1000,pts=[];
+ function point(x,z){pts.push([pivot+(x-.009)*c-(z+.015)*s,-.013+(x-.009)*s+(z+.015)*c])}
  function fillet(xc){
    let x=xc;
    for(let i=0;i<10;i++)x=xc-.002*b*x/Math.hypot(1,b*x);
@@ -83,9 +84,14 @@ function stiffness(R,p,k){
  if(!cached.has(key))cached.set(key,spring(R,p,k));
  return cached.get(key)
 }
-export const timeStep=trial=>['line','roll','six','ten'].includes(trial)?.000025:.00005;
+// The steeper P03 entries have a narrow peak as the contact moves
+// from the rounded toe onto the deck during a 14 m/s line drive.
+export function timeStep(trial,host,angle){
+ if(trial==='line'&&host==='P'&&angle>=27)return .000025/8;
+ return ['line','roll','six','ten'].includes(trial)?.000025:.00005;
+}
 export function run(o={}){
- const {host='P',angle=17,withLip=true,trial='roll',base='hard',drag=true,dt=timeStep(trial),
+ const {host='P',angle=17,withLip=true,trial='roll',base='hard',drag=true,dt=timeStep(trial,host,angle),
    netScale=1,loss=.1515,frameMass=2.6,legK=64000,pressure=2750,addon=.17,record=true,audit=false}=o;
  const ground=bases[base],shot=o.shot||trials[trial];
  const {pips=true,grip=1,spinRatio=shot.spin,phase=0}=o;
@@ -95,17 +101,18 @@ export function run(o={}){
    shear:0,normal:0,angular:0,slipWork:0,slide:0,peakMu:0,peakSlip:0,peakTime:0}]));
  let exit=null,worstLimit=0;
  const R=balls[ballId].diameter/2000,I=2*m*R*R/3;
- const lip=deck(angle),hard=stiffness(R,pressure,18000),floor=stiffness(R,pressure,ground.k);
- // T03 adds a full-density CAD estimate to the original module. Retain
- // the diagonal inertia approximation and shift each mass to the new CM.
- const extra=withLip?addon:0,clampMass=host==='T'&&withLip?(o.clampMass??.133):0,M=frameMass+extra+clampMass;
- const cm=v((extra*.537+clampMass*.48126)/M,0,.139-clampMass*.01556/M);
- const dz2=clampMass*(.139-.01556-cm[2])**2+(frameMass+extra)*(.139-cm[2])**2;
- const dx2=clampMass?frameMass*cm[0]**2+extra*(.537-cm[0])**2+clampMass*(.48126-cm[0])**2:extra*.537**2*frameMass/M;
- const Ix=frameMass*.112+dz2,Iy=Ix+dx2,Iz=clampMass?2*frameMass*.112+dx2:Ix+Iy;
+ const lip=deck(angle,host),hard=stiffness(R,pressure,18000),floor=stiffness(R,pressure,ground.k);
+ // The asymmetric P03 pad stations also shift the transverse center.
+ const {addonX,clampX,clampY,clampZ,clampMass:nominal}=mounts[host];
+ const extra=withLip?addon:0,clampMass=withLip?(o.clampMass??nominal):0,M=frameMass+extra+clampMass;
+ const cm=v((extra*addonX+clampMass*clampX)/M,clampMass*clampY/M,.139+clampMass*(clampZ-.139)/M);
+ const dz2=clampMass*(clampZ-cm[2])**2+(frameMass+extra)*(.139-cm[2])**2;
+ const dy2=clampMass*(clampY-cm[1])**2+(frameMass+extra)*cm[1]**2;
+ const dx2=frameMass*cm[0]**2+extra*(addonX-cm[0])**2+clampMass*(clampX-cm[0])**2;
+ const Ix=frameMass*.112+dz2+dy2,Iy=frameMass*.112+dz2+dx2,Iz=2*frameMass*.112+dx2+dy2;
  const feet=feetOf(host),footArms=feet.map(p=>sub(p,cm));
  const ks=1/(1/legK+1/ground.k),rr=dot(feet[0],feet[0]);
- const preload=feet.map(p=>M*g/5*(1+2*cm[0]*p[0]/rr));
+ const preload=feet.map(p=>M*g/5*(1+2*(cm[0]*p[0]+cm[1]*p[1])/rr));
  const isDrop=trial==='drop', lead=isDrop?0:.032;
  const b=v(shot.x-shot.vx*lead,0,isDrop?1.5+R:H+R-shot.vz*lead-.5*g*lead**2);
  const vel=v(shot.vx,0,shot.vz+g*lead),omega=v(0,spinRatio*shot.vx/R,0);

@@ -1,3 +1,4 @@
+import {frameBalance} from './dist/mounts.js';
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {makeAthlete} from './athlete.js';
@@ -120,7 +121,7 @@ export async function makeCourt(element){
      o.scale.y=.39;o.position.copy(V(...toe).lerp(V(...heel),.5));
      o.material.opacity=.43/(1+o.position.z/55);o.position.z=1;
    });
-   const cg=q.withLip?(.17*537+(q.host==='T'?.133*481.26:0))/(q.host==='T'?2.903:2.77):0;
+   const cg=1000*frameBalance(q).x;
    set.rotation.y=f.tilt;set.position.set(1000*f.X-139*f.tilt,0,1000*f.H+cg*f.tilt);
    net.updateFrame(f);parts(q,f,false);paths.visible=target.visible=lines;
    ball.update(r,f,'skin',center);shadow(r,t,center);fit();

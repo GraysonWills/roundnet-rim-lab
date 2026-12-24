@@ -1,4 +1,5 @@
-import {installed,titanClamp} from './hardware.js';
+import {mounts} from './dist/mounts.js';
+import {installed,clampPart,loadHardware} from './hardware.js';
 import {balls} from './dist/ball-specs.js';
 import {makeBall,saveBall} from './ball-source.js';
 import {railGeometry,profiles} from "./rail.js";
@@ -7,13 +8,7 @@ import * as T from "three";
 import {OrbitControls} from "three/addons/controls/OrbitControls.js";
 const $=s=>document.getElementById(s),V=(...x)=>new T.Vector3(...x),rad=a=>a*Math.PI/180;
 window.mountModel=async function(){
- async function load(name){
-   const response=await fetch(name);
-   if(!response.ok)throw new Error('Model unavailable');
-   return new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json();
- }
- const [original,titan]=await Promise.all(['solids.bin','titan.bin'].map(load));
- const geo={...original,...titan};
+ const geo=await loadHardware();
  const world=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,4000),stage=$('stage');
  camera.up.set(0,0,1);
  const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
@@ -37,8 +32,8 @@ window.mountModel=async function(){
  key.position.set(236,309,495);side.position.set(-90,-240,50);
  world.add(new T.HemisphereLight(0xffffff,0xc3d6ec,1.86),side,key);
  const group=(x,y,z)=>{let g=new T.Group();g.position.set(x,y,z);world.add(g);return g};
- const fixed=group(0,0,0),deck=group(17,0,-13),dial=group(61,0,-51),host=group(-484.2,0,0);
- const colors={Frame_M4:0x223e5b,Knob:0xfdb52d,Deck:0x038880,Frame:0x223e5b,Rocker:0x51718d,Dial:0xee642a,Drive:0xc8d4d9,Lock:0xfdb52d,CarrierP:0x153048,CarrierT:0x173956,TitanJaw:0x28688a,TitanPads:0x24c8bc,TitanFrame:0x223e5b,TitanFrame_M4:0x223e5b,RestT:0x04b6a5,StrapT:0xff8229,PadT:0x384150,Liner:0xfca328};
+ const fixed=group(0,0,0),deck=group(17,0,-13),dial=group(61,0,-51),host=group(0,0,0);
+ const colors={Frame_M4:0x223e5b,Knob:0xfdb52d,Deck:0x038880,Frame:0x223e5b,Rocker:0x51718d,Dial:0xee642a,Drive:0xc8d4d9,Lock:0xfdb52d,CarrierP:0x153048,PremierJaw:0x28688a,PremierPads:0x24c8bc,PremierFrame:0x223e5b,PremierFrame_M4:0x223e5b,CarrierT:0x173956,TitanJaw:0x28688a,TitanPads:0x24c8bc,TitanFrame:0x223e5b,TitanFrame_M4:0x223e5b,RestT:0x04b6a5,StrapT:0xff8229,PadT:0x384150,Liner:0xfca328};
  const models={};
  function obj(parent,g,col,metal=0.02){
   const m=new T.Mesh(g,new T.MeshStandardMaterial({color:col,roughness:.51,metalness:metal,side:T.DoubleSide}));
@@ -62,9 +57,11 @@ window.mountModel=async function(){
    const rail=obj(item,railGeometry(k,-.24,.24),col);
    rail.material.side=T.FrontSide;
    rail.name='fullRail';
-   if(k==='T'){
+   item.position.x=-mounts[k].radius;
+   {
      // Terminate the reference rail just beyond the pads to expose the seat.
-     const stub=obj(item,railGeometry(k,-.107,.107),col);
+     const span=k==='P'?.136:.107;
+     const stub=obj(item,railGeometry(k,-span,span),col);
      stub.name='shortRail';stub.material.side=T.FrontSide;
    }
    const sub=new T.Group();sub.name='tabs';item.add(sub);
@@ -73,6 +70,13 @@ window.mountModel=async function(){
    for(let i=-2;i<=2;i++){
      const a=(i+(k==='P'?.5:0))*spacing;
      if(Math.abs(a)>.23)continue;
+     if(k==='P'){
+       for(const [w,h,offset,z] of [[7,11,-3.5,-2],[4.5,3.2,1,-6.2]]){
+         const hook=obj(sub,new T.BoxGeometry(w,9,h),col),r=profiles.R+width+offset;
+         hook.position.set(r*Math.cos(a),r*Math.sin(a),-depth+z);hook.rotation.z=a;
+       }
+       continue;
+     }
      const tab=obj(sub,new T.BoxGeometry(7,9,8),col);
      const r=profiles.R+width-3.5;
      tab.position.set(r*Math.cos(a),r*Math.sin(a),-depth-.9);tab.rotation.z=a;
@@ -93,7 +97,14 @@ window.mountModel=async function(){
    back:[[27,0,-48],[.82,-1.7,-1.08],[246,200]],
    explode:[[23,18,-32],[1.5,1.44,.7],[330,265]]
  };
- const framing=()=>state.host==='T'&&titanViews[state.view]||cameras[state.view];
+ const premierViews={
+   profile:[[-18,0,-29],[.65,1.5,.28],[222,123]],
+   clip:[[-13,0,-43],[.14,1,-.08],[169,135]],
+   mount:[[14,0,-31],[.42,1,.16],[284,168]],
+   back:[[16,0,-40],[.82,-1.7,-1.08],[265,202]],
+   explode:[[22,18,-27],[1.5,1.44,.7],[350,262]]
+ };
+ const framing=()=>(state.host==='T'?titanViews:premierViews)[state.view]||cameras[state.view];
  function resize(){
    const w=stage.clientWidth,h=stage.clientHeight;
    if(!w||!h||!state.view)return;
@@ -106,7 +117,7 @@ window.mountModel=async function(){
    const [aim,dir]=framing();
    camera.zoom=1;orbit.target.set(...aim);camera.position.copy(V(...dir).normalize().multiplyScalar(1250).add(orbit.target));orbit.update();resize()
  }
- const spread={Deck:[0,0,51],DeckInsert0:[0,0,27],DeckInsert1:[0,0,27],Rocker:[0,-30,0],Dial:[0,44,0],HubScrew:[0,72,0],Drive:[0,27,0],Pivot:[0,16,0],Liner:[0,-7,0],Thrust1:[0,56,0],HubTube:[0,10,0],CarrierP:[-31,0,0],CarrierT:[38,0,0],TitanJaw:[-40,0,0],TitanBolts:[71,0,0],TitanNuts:[-69,0,0],Lock:[0,61,0],Knob:[0,61,0],IndexBolt:[0,70,0],IndexInsert:[0,7,0],DeckBolt0:[0,-30,0],DeckBolt1:[0,-30,0]};
+ const spread={Deck:[0,0,51],DeckInsert0:[0,0,27],DeckInsert1:[0,0,27],Rocker:[0,-30,0],Dial:[0,44,0],HubScrew:[0,72,0],Drive:[0,27,0],Pivot:[0,16,0],Liner:[0,-7,0],Thrust1:[0,56,0],HubTube:[0,10,0],CarrierP:[38,0,0],PremierJaw:[-40,0,0],PremierBolts:[71,0,0],PremierNuts:[-69,0,0],CarrierT:[38,0,0],TitanJaw:[-40,0,0],TitanBolts:[71,0,0],TitanNuts:[-69,0,0],Lock:[0,61,0],Knob:[0,61,0],IndexBolt:[0,70,0],IndexInsert:[0,7,0],DeckBolt0:[0,-30,0],DeckBolt1:[0,-30,0]};
  function pose(setting,pull=0){
    angle=setting;const a=rad(setting-12),dist=state.view==='explode'?state.sep:0;
    deck.rotation.y=-a;dial.rotation.y=-theta(a);
@@ -140,14 +151,14 @@ window.mountModel=async function(){
      key.intensity=2.05;side.intensity=1.22;
    }
    for(const id in detailBalls)detailBalls[id].visible=ballMode&&id===ballId;
-   host.visible=view==='mount'||view==='profile'||(view==='clip'&&k==='T');hostShapes.P.visible=k==='P';hostShapes.T.visible=k==='T';
-   hostShapes.T.getObjectByName('fullRail').visible=view!=='clip';
-   hostShapes.T.getObjectByName('shortRail').visible=view==='clip';
-   hostShapes.T.getObjectByName('tabs').visible=view!=='clip';
+   host.visible=view==='mount'||view==='profile'||view==='clip';hostShapes.P.visible=k==='P';hostShapes.T.visible=k==='T';
+   hostShapes[k].getObjectByName('fullRail').visible=view!=='clip';
+   hostShapes[k].getObjectByName('shortRail').visible=view==='clip';
+   hostShapes[k].getObjectByName('tabs').visible=view!=='clip';
    for(const [id,m] of Object.entries(models)){
      m.visible=installed(id,k,lock);
      if(view==='profile'||ballMode)m.visible=false;
-     if(view==='clip')m.visible=k==='T'?titanClamp(id):id==='CarrierP';
+     if(view==='clip')m.visible=clampPart(id,k);
      if(view==='inside')m.visible=/^(Drive|Deck|Rocker|Pivot)/.test(id)
    }
    if(changed)reset();else resize();

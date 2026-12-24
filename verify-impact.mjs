@@ -81,7 +81,7 @@ for(const host of hosts){
           }
           if(stage.duration)assert.equal(r.frames.find(f=>f.t===r.peakAt[k]).loads[k],r.peak[k]);
        }
-       const small=run({...q,record:false,audit:true,dt:timeStep(trial)/2});check(q,small);
+       const small=run({...q,record:false,audit:true,dt:timeStep(trial,host,q.angle)/2});check(q,small);
        assert(small.worstAngular<1e-9);
        report.maxAngularResidual_Nms=Math.max(report.maxAngularResidual_Nms,small.worstAngular);
        report.runs++;

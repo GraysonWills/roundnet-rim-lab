@@ -1,3 +1,4 @@
+import {mounts} from './dist/mounts.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {run,timeStep} from './dist/impact.js';
@@ -14,13 +15,13 @@ for(const host of ['P','T'])for(const spinRatio of [0,1]){
    rows.push(row);
    return row;
  }
- const mass=host==='T'?.133:0;
+ const mass=mounts[host].clampMass;
  const smooth=one(false,0,mass);
  assert.equal(smooth.first_ft,one(false,.41,mass).first_ft);
  const res=Array.from({length:16},(_,i)=>one(true,i*2*Math.PI/16,mass));
  const fine=[false,true].map(p=>one(p,0,mass,timeStep('roll')/4));
  for(const i of [0,1])assert(Math.abs(fine[i].first_ft-(i?res[0]:smooth).first_ft)<.002);
- if(mass)for(const g of [0,.0665])one(true,0,g);
+ if(mass)for(const g of [0,mass/2])one(true,0,g);
  const range=res.map(x=>x.first_ft),rpm=res.map(x=>x.exit_rpm);
  console.log(host,spinRatio,'delta cm',30.48*(range[0]-smooth.first_ft),'phase spread cm',30.48*(Math.max(...range)-Math.min(...range)),'rpm spread',Math.max(...rpm)-Math.min(...rpm));
 }

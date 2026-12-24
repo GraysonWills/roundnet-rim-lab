@@ -32,11 +32,14 @@ const mesh=JSON.parse(zlib.gunzipSync(fs.readFileSync('dist/solids.bin')));
 assert.equal(Object.keys(mesh).length,27);
 const t03=JSON.parse(zlib.gunzipSync(fs.readFileSync('dist/titan.bin')));
 assert.equal(Object.keys(t03).length,12);
-const all={...mesh,...t03};
+const p03=JSON.parse(zlib.gunzipSync(fs.readFileSync('dist/premier.bin')));
+assert.equal(Object.keys(p03).length,9);
+assert(p03.CarrierP&&p03.PremierJaw);
+const all={...mesh,...t03,...p03};
 for(const host of ['P','T'])for(const lock of ['pin','screw']){
  const ids=Object.keys(all).filter(id=>installed(id,host,lock));
  assert.equal(ids.filter(isRest).length,0);
- const t=host==='T',prefix=t?'Titan':'';
+ const t=host==='T',prefix=t?'Titan':'Premier';
  assert(ids.includes('Carrier'+host));
  assert.equal(ids.filter(id=>id.startsWith('Carrier')).length,1);
  assert(ids.includes(prefix+'Frame'+(lock==='screw'?'_M4':'')));
@@ -44,6 +47,7 @@ for(const host of ['P','T'])for(const lock of ['pin','screw']){
  assert.equal(ids.filter(id=>id.includes('RootNut')).length,2);
  for(const j of [0,1])assert(ids.includes(prefix+'RootNut'+j));
  for(const k of ['TitanBolts','TitanJaw','TitanNuts','TitanPads'])assert.equal(ids.includes(k),t);
+ for(const k of ['PremierBolts','PremierJaw','PremierNuts','PremierPads'])assert.equal(ids.includes(k),!t);
  for(const k of ['Knob','IndexBolt','IndexInsert'])assert.equal(ids.includes(k),lock==='screw');
  for(const k of ['Liner','Lock'])assert.equal(ids.includes(k),lock==='pin');
 }
@@ -72,7 +76,7 @@ for(const drag of [true,false]){
  assert.deepEqual([long,short],drag?[8,9]:[154,9]);
  assert.deepEqual([n,small,m.toFixed(2)],drag?[0,1053,'28.57']:[23,1128,'33.39']);
 }
-console.log('Checked 27 original and 12 new meshes, hardware selection, 4,860 launches with two drag modes, local assets and privacy.');
+console.log('Checked 27 original, 12 TITAN and 9 Premier meshes, hardware selection, 4,860 launches with two drag modes, local assets and privacy.');
 
 import {makeReplay,sample} from './dist/replay.js';
 const spin=JSON.parse(fs.readFileSync('dist/spin.json'));

@@ -8,6 +8,8 @@ This browser-based prototype models a clip-on, adjustable ramp for existing Prem
 
 [Current CAD and print files](https://graysonwills.github.io/roundnet-rim-lab/downloads.html) · [Older designs](https://graysonwills.github.io/roundnet-rim-lab/downloads.html?view=archive) · [Rebuild the net assemblies](CAD.md)
 
+[Inspect Premier P03](https://graysonwills.github.io/roundnet-rim-lab/#premier) · [Clamp seat](https://graysonwills.github.io/roundnet-rim-lab/#premier-clamp) · [Fit checks and parts](PREMIER.md)
+
 ## Try it
 
 1. Orbit the 3D model, inspect the rim and dial, or separate the parts in Exploded.

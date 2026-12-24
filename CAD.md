@@ -1,20 +1,20 @@
 # Roundnet CAD library
 
-[Current files](https://graysonwills.github.io/roundnet-rim-lab/downloads.html) · [Archived versions](https://graysonwills.github.io/roundnet-rim-lab/downloads.html?view=archive) · [Bulk ZIPs](https://github.com/GraysonWills/roundnet-rim-lab/releases/tag/cad-v1)
+[Current files](https://graysonwills.github.io/roundnet-rim-lab/downloads.html) · [Archived versions](https://graysonwills.github.io/roundnet-rim-lab/downloads.html?view=archive) · [Bulk ZIPs](https://github.com/GraysonWills/roundnet-rim-lab/releases/tag/cad-v2)
 
-The library groups designs by what they fit. Revision numbers are local to a design family. The latest Premier mount is R02 and the latest TITAN mount is T03. Both are for dimensional study and controlled bench tests. The initial Premier clip intersects the revised rail estimate. Redesign the interface and check the gauge before attempting to mount it.
+The library groups designs by what they fit. Revision numbers are local to a design family. Premier P03 and TITAN T03 are the current bench prototypes. The old Premier R02 clip passed through the rail wall. Both R02 clips are in the archive. Check the actual rim profile, hook placement, pad compression and loaded cord clearance before fitting.
 
 | Collection | What it contains |
 | --- | --- |
 | [TITAN T03](dist/cad/roundnet-titan-t03.zip) | Jaw and carrier, frames and hardware references, pin and M4 assemblies for five dial settings |
-| [Premier R02](dist/cad/roundnet-premier-r02.zip) | Latest Premier trial clip, frames, coupons and dial assemblies with unresolved fit |
+| [Premier P03](dist/cad/roundnet-premier-p03.zip) | External jaws, pads, hardware, frames and ten dial assemblies. See the [sections](dist/Premier-section.svg) and [build notes](PREMIER.md) |
 | [Shared components](dist/cad/roundnet-shared.zip) | Dial, deck, rocker, knob, liner and insert coupon for both families |
 | [Profiles and gauges](dist/cad/roundnet-sections.zip) | Photo-based rim envelopes, section drawings and small fit checks |
 | [Atlas rest](dist/cad/roundnet-storage.zip) | TITAN storage accessory for the Atlas only. Remove before use |
 | [Premier net](dist/cad/roundnet-premier-net.zip) · [TITAN net](dist/cad/roundnet-titan-net.zip) | Full stock set reconstructions without the lip or ball, as STEP assemblies and GLB previews |
 | [Big Ball](dist/cad/roundnet-premier-ball.zip) · [Atlas](dist/cad/roundnet-atlas-ball.zip) | Smooth STEP clearance envelopes, raised-pip STL surfaces and textured GLBs |
 | [Design generators](dist/cad/roundnet-sources.zip) | Editable Python and JS, profiles, dependencies and build instructions across design families |
-| [Earlier TITAN R02](dist/cad/roundnet-titan-r02.zip) · [R01](dist/cad/roundnet-fixed-r01.zip) | Historical clip, fixed ramps, fabric patterns and fixture concepts |
+| [Earlier Premier R02](dist/cad/roundnet-premier-r02.zip) · [Earlier TITAN R02](dist/cad/roundnet-titan-r02.zip) · [R01](dist/cad/roundnet-fixed-r01.zip) | Historical clip, fixed ramps, fabric patterns and fixture concepts |
 
 ## Geometry and scale
 

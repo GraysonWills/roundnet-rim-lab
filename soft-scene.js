@@ -6,7 +6,8 @@ import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
 import {makeBall} from './ball-source.js';
 import {makeHand} from './hand-source.js';
 import {frame,wovenNet} from './net-host.js';
-import {installed} from './hardware.js';
+import {frameBalance,mounts} from './dist/mounts.js';
+import {installed,loadHardware} from './hardware.js';
 import {strike} from './dist/soft-geometry.js';
 import {ballFor,diameterOf as diameter} from './dist/ball-specs.js';
 const V=(...a)=>new T.Vector3(...a),{PI,cos,sin,min,max,asin,atan2,sqrt}=Math;
@@ -15,18 +16,13 @@ const standard=(color,props)=>new T.MeshStandardMaterial({color,roughness:.58,..
 const attr=(g,n,a,d=3)=>g.setAttribute(n,new T.BufferAttribute(a,d));
 const tau=2*PI;
 async function attachment(parent){
- const get=async url=>{
-   const resp=await fetch(url);
-   if(!resp.ok)throw Error('Unable to load attachment');
-   return new Response(resp.body.pipeThrough(new DecompressionStream('gzip'))).json()
- };
- const [cad,titan]=await Promise.all(['solids.bin','titan.bin'].map(get));
+ const parts=await loadHardware();
  const deck=new T.Group(),root=new T.Group(),dial=new T.Group();
- parent.add(root);root.position.set(484.2,0,203.2);
+ parent.add(root);root.position.z=203.2;
  root.add(deck,dial);deck.position.set(17,0,-13);dial.position.set(61,0,-51);
- const colors={Frame:0x243e58,Deck:0x11baac,Rocker:0x51718d,Dial:0xff6429,Lock:0xffb92c,CarrierP:0x153048,CarrierT:0x173956,TitanJaw:0x28688a,TitanPads:0x24c8bc,TitanFrame:0x223e5b,Liner:0xfca328};
+ const colors={Frame:0x243e58,Deck:0x11baac,Rocker:0x51718d,Dial:0xff6429,Lock:0xffb92c,CarrierP:0x153048,PremierJaw:0x28688a,PremierPads:0x24c8bc,PremierFrame:0x223e5b,CarrierT:0x173956,TitanJaw:0x28688a,TitanPads:0x24c8bc,TitanFrame:0x223e5b,Liner:0xfca328};
  const objects={};
- for(const [name,[v,t]] of Object.entries({...cad,...titan})){
+ for(const [name,[v,t]] of Object.entries(parts)){
    if(!['P','T'].some(k=>installed(name,k,'pin')))continue;
    const group=/^Deck|^Rocker/.test(name)?deck:/^Dial|^Drive/.test(name)?dial:root;
    const geom=new T.BufferGeometry();geom.setAttribute('position',new T.Float32BufferAttribute(v,3));
@@ -35,7 +31,7 @@ async function attachment(parent){
    objects[name]=mesh(group,geom,standard(colors[name]??0xa7bac6,{side:T.DoubleSide}));
  }
  return (q,f,see)=>{
-    root.visible=q.withLip;
+    root.position.x=mounts[q.host].radius;root.visible=q.withLip;
     const real=[12,17,22,27,32].includes(q.angle);
     for(const [name,m] of Object.entries(objects)){
       m.visible=installed(name,q.host,'pin')&&(real||! /^(Dial|Drive|Rocker|Lock|Index|Knob|Liner)/.test(name));
@@ -474,7 +470,7 @@ export async function setupScene(view){
       }
     });
     set.rotation.y=f.tilt;
-    const cg=q.withLip?(.17*537+(q.host==='T'?.133*481.26:0))/(q.host==='T'?2.903:2.77):0;
+    const cg=1000*frameBalance(q).x;
     set.position.set(1000*f.X-139*f.tilt,0,1000*f.H+cg*f.tilt);
     for(const part of [host,net.mesh]){
       if(part.material.transparent!==(heat||m==='clear'))part.material.needsUpdate=true;

@@ -11,7 +11,7 @@ for(const pack of catalog.packs){
  const zip=read(pack.file);
  assert.equal(pack.sha256,digest(zip));
  assert.equal(zip.length,pack.bytes);
- assert.equal(pack.archived,['fixed-r01','titan-r02'].includes(pack.id));
+ assert.equal(pack.archived,['fixed-r01','titan-r02','premier-r02'].includes(pack.id));
  const members=catalog.files.filter(f=>f.pack===pack.id);
  assert.equal(members.length,pack.count);
  count[+pack.archived]+=pack.count;
@@ -32,6 +32,15 @@ for(const pack of catalog.packs){
      assert.equal(data.readUInt32LE(8),f.bytes);
    }
  }
+}
+for(const key of ['premier-p03','titan-t03']){
+ const pack=catalog.packs.find(p=>p.id===key);
+ assert(pack&&!pack.archived,key);
+ const models=catalog.files.filter(f=>f.pack===key);
+ for(const lock of ['Pin','M4'])for(const angle of [12,17,22,27,32]){
+   assert.equal(models.filter(f=>f.name.endsWith('_'+lock+'_'+angle+'.step')).length,1);
+ }
+ for(const format of ['3MF','STL'])assert.equal(models.filter(f=>f.format===format).length,4);
 }
 assert.equal(seen.size,catalog.files.length);
 assert.deepEqual(count,[catalog.all.count,catalog.archive.count]);

@@ -1,3 +1,4 @@
+import {mounts} from './dist/mounts.js';
 import {installed,isRest} from './hardware.js';
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -71,7 +72,7 @@ function pathLine(parent,points,color,dashed){
 // repeated at the R02 pitch for context only. Only one sector drives contact.
 function makeLip(world,models,theta){
   const group=new T.Group();world.add(group);
-  group.position.set(484.2,0,203.2);
+  group.position.z=203.2;
   const deck=new T.Group(),dial=new T.Group();group.add(deck,dial);
   deck.position.set(17,0,-13);dial.position.set(61,0,-51);
   const parts={};
@@ -89,8 +90,8 @@ function makeLip(world,models,theta){
   for(let i=0;i<=8;i++){
     const phi=half*(i/4-1);
     for(let j=0;j<=6;j++){
-      const x=88*j/6, r=484.2+x;
-      vertices.push(r*Math.cos(phi)-501.2,r*Math.sin(phi),13+Math.tan(rad(12))*x*x/176);
+      const x=88*j/6, r=mounts.T.radius+x;
+      vertices.push(r*Math.cos(phi)-(mounts.T.radius+17),r*Math.sin(phi),13+Math.tan(rad(12))*x*x/176);
       const n=i*7+j;
       if(i*j)faces.push(n-8,n-7,n,n-8,n,n-1);
     }
@@ -102,6 +103,7 @@ function makeLip(world,models,theta){
     new T.MeshStandardMaterial({color:0x18b7ad,roughness:.42,transparent:true,depthWrite:false}),24);
   world.add(neighbors);
   function set(s,sim){
+    group.position.x=mounts[s.host].radius;
     const real=[12,17,22,27,32].includes(s.angle);
     deck.rotation.y=-rad(s.angle-12);dial.rotation.y=real?-theta(rad(s.angle-12)):0;
     for(const [id,m] of Object.entries(parts)){

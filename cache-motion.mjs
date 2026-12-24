@@ -5,7 +5,7 @@ import {defaults,solve,styles} from './dist/movement.js';
 import {spin} from './dist/studio-inputs.js';
 // Run with --mixed to rebuild only crossed pairs. No flag refreshes all.
 for(const mixed of process.argv.includes('--mixed')?[true]:[false,true])
-for(const host of ['P','T'])for(const style in styles){
+for(const host of process.argv.includes('--premier')?['P']:['P','T'])for(const style in styles){
  const ballId=host==='P'?'T':'P';
  const r=solve({...defaults(style),host,...(mixed?{ballId}:{})});
  const buf=gzipSync(encode(r));
