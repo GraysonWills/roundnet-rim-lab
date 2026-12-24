@@ -1,10 +1,10 @@
 # Roundnet Rim Lab
 
-[Explore the 3D model](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/) · [Try a low hit](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio.html?shot=cut&low=1#contact) · [Build a set](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio.html#build)
+[Compare the two rolls](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/) · [Explore the 3D model](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/#model) · [Try a low hit](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio.html?shot=cut&low=1#contact)
 
 This browser-based prototype models a clip-on, adjustable ramp for existing Premier Spike and Spikeball TITAN sets. It is an independent design exercise. The assemblies are visual references and physical fit needs verification.
 
-[Try Movement lab](https://graysonwills.github.io/roundnet-rim-lab/motion.html) · [Adapting the lab](ADAPTING.md) · [Movement model and calibration](MOVEMENT.md)
+[Try a full-body swing](https://graysonwills.github.io/roundnet-rim-lab/motion.html) · [Adapting the lab](ADAPTING.md) · [Movement model and calibration](MOVEMENT.md) · [Hand anatomy](HAND.md)
 
 [Current CAD and print files](https://graysonwills.github.io/roundnet-rim-lab/downloads.html) · [Older designs](https://graysonwills.github.io/roundnet-rim-lab/downloads.html?view=archive) · [Rebuild the net assemblies](CAD.md)
 
@@ -12,11 +12,10 @@ This browser-based prototype models a clip-on, adjustable ramp for existing Prem
 
 ## Try it
 
-1. Orbit the 3D model, inspect the rim and dial, or separate the parts in Exploded.
-2. In Shot studio, pick a spin and a hand. Use Match set for the original pairing or select Big Ball or Atlas to keep it across net changes. The low-hit shortcut places the ball center 14 inches from the middle, with a two-inch gap under the ball. Contact lets you tap the mesh, fix the hit location, or choose the palm angles directly.
-3. Use Full net to see the one-meter no-hit zone and a stationary stance. Compare the target, first contact and peak load. The spin axis and per-finger load shares come from the deforming shell simulation.
-4. In Build a set, change the active net radius, cord density, gauge, material, tension and damping. Change the ball diameter, pressure, shell, mass and grip. Test the rebound or save a build in your browser. Copy shot link includes the settings without the build name.
-5. In Movement lab, try a low toss, high toss, Dooley roll or low rally. Compare skeleton, muscle and motor command views. Targets searches for a speed and spin combination and replays the closest tested swing.
+1. **Roll simulation** opens with a hand-free comparison. Gold follows the ball with the lip and dashed blue follows the original rim. Change the set, ball or lip angle. Use Match set for the original pairing. Choose Rim for a close look at grip. Expand Shot, spin & surface to change the incoming ball or Spin, forces & court rules to inspect the numbers.
+2. **3D model** shows the complete set, the mounted lip, the dial and an exploded view. Choose Watch dial adjustment to see the mechanism move. CAD files links to the current and archived designs.
+3. **Shot studio** adds the striking hand. Choose a spin, contact pattern and hand. Spin before contact adds an initial rotation on any of three axes. The low-hit shortcut puts the ball center 14 inches from the middle, with a two-inch gap under the ball. Use Contact to set the aim point or fix the hitter’s position. Open More shot settings for inflation, grip, temperature and ground type.
+4. **Full body** in Shot studio opens low toss, high toss, a Dooley-inspired study and low rally. Switch between the player, skeleton, muscles, ligaments and nerves. The poses and tissue paths are illustrative. Targets compares a small set of candidate swings.
 
 ## Build on this project
 

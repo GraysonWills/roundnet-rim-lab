@@ -20,7 +20,6 @@ function sample(r,feed,t){
 }
 export async function makeCourt(element){
  const scene=new T.Scene(),renderer=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});
- renderer.localClippingEnabled=true;
  renderer.setPixelRatio(Math.min(2,devicePixelRatio));
  element.prepend(renderer.domElement);
  const camera=new T.OrthographicCamera(-1,1,1,-1,1,70000);
@@ -29,10 +28,8 @@ export async function makeCourt(element){
  orbit.enablePan=false;orbit.minZoom=.48;orbit.maxZoom=6;
  const key=new T.DirectionalLight(0xfff2df,2.15),rim=new T.DirectionalLight(0xaadfff,1.65);
  key.position.set(3,-5,6);rim.position.set(-2,3,4);
- const person=makeAthlete(),hand=makeHand(),set=new T.Group();
- scene.add(new T.HemisphereLight(0xffffff,0x8eafc1,1.48),key,rim,person,hand,set);
- const cut=new T.Plane();
- hand.traverse(o=>{if(o.isMesh)o.material.clippingPlanes=[cut]});
+ const person=makeAthlete(),hand=makeHand({wristOnly:true}),freeHand=makeHand({wristOnly:true}),set=new T.Group();
+ scene.add(new T.HemisphereLight(0xffffff,0x8eafc1,1.48),key,rim,person,hand,freeHand,set);
  const ball=movingBall(scene),parts=await attachment(set),shadow=ballShadow(scene);
  const grid=new T.GridHelper(22000,88,0x599591,0x619893);
  grid.rotation.x=Math.PI/2;grid.material.transparent=true;grid.material.opacity=.13;
@@ -108,17 +105,13 @@ export async function makeCourt(element){
    }
    time=t;pose=k.at(t);
    const f=sample(r,k.feed,t),q=r.q;center=mm(f);
-   const detailed=mode==='player'||view==='hand';
-   pose.showHand=!detailed;
+   pose.showHand=false;
    person.applyPose(pose,mode);
-   hand.visible=detailed;
-   if(detailed){
-     hand.applyPose(pose.palm);
-     cut.setFromNormalAndCoplanarPoint(V(...pose.palm.u),V(...pose[pose.striking].wrist).addScaledVector(V(...pose.palm.u),-9));
-   }
+   hand.applyPose(pose.palm,mode,pose.activation.wrist,pose.command.wrist);
+   freeHand.applyPose(pose.freePalm,mode,0,0);
    [pose.left,pose.right].forEach(({toe,heel},i)=>{
      const o=footShadows[i];
-     o.scale.y=.39;o.position.copy(V(...toe).lerp(V(...heel),.5));
+     o.scale.y=.39;o.rotation.z=Math.atan2(toe[1]-heel[1],toe[0]-heel[0]);o.position.copy(V(...toe).lerp(V(...heel),.5));
      o.material.opacity=.43/(1+o.position.z/55);o.position.z=1;
    });
    const cg=1000*frameBalance(q).x;
@@ -127,5 +120,41 @@ export async function makeCourt(element){
    ball.update(r,f,'skin',center);shadow(r,t,center);fit();
    return pose;
  }
- return {draw,reset};
+ // Hit-test only on taps. Dynamic branches and hand instances can move
+ // outside their previous bounds. Hidden layers must never intercept a tap.
+ function identify(clientX,clientY){
+   const rect=renderer.domElement.getBoundingClientRect();
+   const ray=new T.Raycaster(),visible=[];
+   ray.setFromCamera(new T.Vector2(2*(clientX-rect.left)/rect.width-1,1-2*(clientY-rect.top)/rect.height),camera);
+   for(const root of [person,hand,freeHand])root.traverseVisible(o=>{
+     if(!o.isMesh)return;
+     if(o.isInstancedMesh)o.computeBoundingSphere();
+     else o.geometry.computeBoundingSphere();
+     visible.push(o);
+   });
+   const hits=ray.intersectObjects(visible,false);
+   // The nerves are drawn on top. In ligament view the bones are translucent.
+   const hit=hits.find(h=>!h.object.material.depthTest||!h.object.material.transparent)??hits[0];
+   if(!hit)return '';
+   const {object,faceIndex,instanceId}=hit;
+   const {structures,trianglesPerPath,landmarks,region}=object.userData;
+   const label=(name,side)=> (side===1?'Left · ':side===-1?'Right · ':'')+name;
+   if(structures){
+     const item=structures[Math.floor(faceIndex/trianglesPerPath)];
+     return label(item.name,item.side);
+   }
+   if(landmarks){
+     let root=object;
+     while(root.parent&&root.parent!==scene)root=root.parent;
+     const striking=pose.striking==='left'?1:-1;
+     return label(landmarks[instanceId],root===hand?striking:-striking);
+   }
+   if(!region)return '';
+   const {key,side,type}=region;
+   const bones={head:'Skull',neck:'Cervical spine',trunk:'Spine and rib cage',pelvis:'Pelvis',scapula:'Scapula',
+     upper:'Humerus and joint ends',fore:'Forearm joints',thigh:'Femur and knee',shin:'Tibia and fibula',foot:'Foot bones',hand:'Hand bones'};
+   const parts={head:'Cranial',neck:'Neck',trunk:'Trunk',pelvis:'Hip',scapula:'Shoulder',upper:'Upper arm',fore:'Forearm',thigh:'Thigh',shin:'Lower leg',foot:'Foot',hand:'Hand'};
+   return label(type==='surface'?bones[key]:parts[key]+(type==='nerve'?' nerve paths':' muscles'),side);
+ }
+ return {draw,reset,identify};
 }

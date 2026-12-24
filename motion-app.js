@@ -25,8 +25,8 @@ const press=(key,value)=>document.querySelectorAll('[data-'+key+']').forEach(b=>
 const tips={
  low:'A compact toss toward the near half of the net. Change the aim to test a rim or lip hit.',
  high:'Let the ball drop from above the strike point. The longer fall changes how fast it meets the hand.',
- roll:'A Dooley roll study. One leg lifts as the torso leans and turns. Change the spin separately.',
- rally:'A descending feed near the no-hit zone. The lead toe starts 3 cm outside the 1 m circle.'
+ roll:'A Dooley-inspired weight shift and side bend. The timing and hand motion are estimates.',
+ rally:'A descending feed near the no-hit zone. The lead toe stays outside the 1 m circle.'
 };
 function url(){
  const ref=defaults(s.style),p=new URLSearchParams({host:s.host});
@@ -48,11 +48,9 @@ function sync(){
    const n=s[id]??targets[id];$(id).value=id==='angle'&&n>17?17+(n-17)/5:n;say('value-'+id,n+unit);
  }
  const pair={set:s.host,...(s.ballId?{ballId:s.ballId}:{})},query=new URLSearchParams(pair);
- $('modelTab').href='./?'+query+(s.host==='T'?'#titan':'#model');
- document.querySelector('.brand').href='./?'+query;
- $('ballTab').href='./?'+query+'#balls';
- $('buildTab').href='studio.html?'+query+'#build';
- $('moveTab').href=url();
+ $('modelTab').href='./?'+query+'&angle='+s.angle+'#model';
+ $('flightTab').href='./?'+query+'&angle='+s.angle+'#flight';
+ document.querySelector('.brand').href=$('flightTab').href;
  $('toStudio').href='studio.html?'+new URLSearchParams({...pair,shot:s.shot,hand:s.hand,touch:s.touch,
    angle:s.lip?s.angle:'bare',...(rally?{low:1}:{})});
  $('studioTab').href=$('toStudio').href;
@@ -135,7 +133,19 @@ $('views3').onclick=e=>{
 };
 $('modes').onclick=e=>{
  const m=e.target.dataset.mode;if(!m)return;
- mode=m;press('mode',mode);draw();
+ mode=m;press('mode',mode);if(m!=='player')document.querySelector('.readout').open=true;draw();
+};
+let tap,inspectedMode,inspectedShot;
+const anatomyPrompt='Tap a structure to identify it';
+$('court').onpointerdown=e=>{tap=e.isPrimary?[e.clientX,e.clientY]:null};
+$('court').onpointercancel=()=>{tap=null};
+$('court').onpointerup=e=>{
+ if(!tap||!court||!r||mode==='player')return;
+ const [x,y]=tap;tap=null;
+ if(Math.hypot(e.clientX-x,e.clientY-y)>5)return;
+ const name=court.identify(e.clientX,e.clientY);
+ if(name)play(false);
+ say('structure',name||anatomyPrompt);
 };
 $('path').onchange=()=>draw();
 function jump(time){
@@ -143,9 +153,12 @@ function jump(time){
 }
 function draw(){
  if(!r)return;
+ if(mode!==inspectedMode||inspectedShot!==r){
+   inspectedMode=mode;inspectedShot=r;$('structure').hidden=mode==='player';say('structure',anatomyPrompt);
+ }
  const p=court.draw(r,k,t,mode,$('path').checked);
  const dt=Math.round((t-r.strikeStart.time)*1000);
- const active=events.findLastIndex(([,time])=>time<=t+.00001);
+ const active=events.findLastIndex(([,time])=>time<=t+.0005);
  const label=events[active]?.[0]||'Windup';
  say('phaseName',label);say('time',(dt>0?'+':'')+dt+' ms');
  $('seek').value=4000*(t-begin)/(end-begin);
@@ -157,7 +170,8 @@ function draw(){
  const notes={player:'Angles follow the front knee and striking arm. Torso lean is measured from upright.',
    skeleton:'The elbow and knee bend to reach the target with fixed segment lengths. The hand angle is relative to the forearm.',
    muscle:'Warmer colors show more modeled activation. Compare these bars with the earlier motor commands.',
-   neural:'Yellow branches show the command before activation. The lines illustrate timing, not the course of individual nerves.'};
+   ligament:'Bands follow joint landmarks as the skeleton moves. The model does not calculate ligament strain or injury risk.',
+   neural:'Yellow branches illustrate the timing of a command. The nerve paths are schematic.'};
  say('context',notes[mode]);
  for(const [id] of groups){
    say('a-'+id,Math.round(p.activation[id]*100)+'%');
@@ -251,6 +265,9 @@ $('undo').onclick=()=>{
  if(!previous)return;
  worker?.terminate();$('busy').hidden=true;play(false);
  s=previous.s;last={...s};sync();enable(true);show(previous.r);invalidate();
+};
+document.querySelector('a[href="#basis"]').onclick=e=>{
+ e.preventDefault();$('basis').open=true;$('basis').scrollIntoView({block:'start'});
 };
 enable(false);sync();
 makeCourt($('court')).then(scene=>{court=scene;run()}).catch(e=>{say('busy','The court needs WebGL 2 and gzip support. Try a current browser.');console.error(e)});

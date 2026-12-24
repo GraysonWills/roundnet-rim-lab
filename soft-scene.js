@@ -416,8 +416,11 @@ export async function setupScene(view){
     renderer.render(scene,camera);
  };
  orbit.addEventListener('change',()=>{if(!lock)frameCamera()});
- function reset(){
-    camera.position.copy(orbit.target).add(V(.075,-1,.26).normalize().multiplyScalar(38000));
+ function reset(viewMode,contact){
+    // Look past the ball toward the finger pads when inspecting a precision strike.
+    const fingers=viewMode==='detail'&&['index','two','fingers'].includes(contact);
+    const direction=fingers?V(-.93,-.38,.26):V(.075,-1,.26);
+    camera.position.copy(orbit.target).add(direction.normalize().multiplyScalar(38000));
     camera.zoom=1;camera.updateProjectionMatrix();orbit.update();
  }
  reset();

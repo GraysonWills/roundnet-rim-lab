@@ -2,6 +2,7 @@
 // Each rigid part is authored in a local anatomical frame. The caller owns
 // the motion and all contacts. The surface anatomy is illustrative.
 import * as T from 'three';
+import {tissuePaths} from './tissue-paths.js';
 
 const {sin,cos,abs,PI,min,max,sqrt}=Math,TAU=2*PI;
 const V=(...a)=>new T.Vector3(...a),Y=V(0,1,0),Z=V(0,0,1);
@@ -257,9 +258,9 @@ function skull({loft,oval,tube}){
 }
 function spine({tube,oval}){
   const back=z=>-48-26*sin(PI*(z-100)/450);
-  tube(Array.from({length:18},(_,i)=>[back(56+26*i),0,56+26*i]),9,ivory,8);
-  for(let i=0;i<18;i++){
-    const z=56+26*i,x=back(z),r=20-5*i/17;
+  tube(Array.from({length:17},(_,i)=>[back(56+27*i),0,56+27*i]),9,ivory,8);
+  for(let i=0;i<17;i++){
+    const z=56+27*i,x=back(z),r=20-5*i/16;
     oval([x,0,z],[r,1.12*r,11],bone,10,6);
     oval([x,0,z+12],[r*.85,r,3.7],0x86aaa6,9,4);
     tube([[x+1,0,z],[x-20,0,z],[x-34,0,z-9]],6,bone,6,4);
@@ -276,10 +277,6 @@ function spine({tube,oval}){
       else path.pop();
       tube(path,6.1-.14*i,bone,7,16);
     }
-    tube([[76,0,447],[58,s*53,463],[46,s*112,455],[12,s*181,478],[0,s*200,490]],9,ivory,9);
-    tube([[-71,s*52,440],[-59,s*124,463],[-32,s*178,472]],10,bone);
-    oval([-75,s*94,402],[13,51,69],bone,12,9,.22);
-    oval([0,s*199,489],[30,29,31],joint);
   }
 }
 function basin({loft,tube,oval}){
@@ -371,6 +368,7 @@ function makeRig(mode){
   const root=new T.Group(),frames={},tints=[];
   const player=mode==='player',neural=mode==='neural',anatomy=mode==='muscle'||neural;
   function add(key,s,fn,type='surface',channel=channels[key],signalSide=s){
+    if(type==='nerve'&&!neural)return;
     const name=key+s;
     const g=frames[name]??=new T.Group();
     if(!g.parent){g.name=name;root.add(g)}
@@ -383,8 +381,10 @@ function makeRig(mode){
       if(signal)tints.push([material,channel,true,signalSide]);
       else material.color.set(type==='tissue'?0x225164:0x4c7882);
     }else if(type==='tissue')tints.push([material,channel,false,s]);
+    if(mode==='ligament'){material.transparent=true;material.opacity=.36;material.depthWrite=false}
     const mesh=new T.Mesh(b.finish(),material);
     mesh.name=name+' '+type;
+    mesh.userData.region={key,side:s,type};
     if(signal)mesh.renderOrder=8;
     g.add(mesh);
   }
@@ -435,13 +435,18 @@ function makeRig(mode){
     if(player){
       add('upper',s,upperArm);add('fore',s,forearm);add('thigh',s,thigh);add('shin',s,shin);
     }else{
+      add('scapula',s,b=>{
+        b.oval([-62,-s*89,-57],[14,51,69],bone,12,9,.22);
+        b.tube([[-71,-s*103,-18],[-49,-s*52,-4],[-24,-s*18,3]],12,bone);
+        b.oval([0,0,0],[28,27,28],joint);
+      });
       add('upper',s,b=>{
         longBone(b,[0,0,10],[0,0,311],14,[-6,-4*s,0]);
         b.oval([0,0,0],[19,27,18],joint);
         b.oval([0,0,318],[26,26,26],ivory);
       });
       add('fore',s,b=>{
-        for(const f of sides)longBone(b,[0,13*f,0],[5*f,9*f,270],8,[5,6*f,0]);
+        b.oval([0,11*s,263],[13,12,13],ivory);
         b.oval([0,0,0],[13,22,12],joint);
       });
       add('thigh',s,b=>{
@@ -484,8 +489,32 @@ function makeRig(mode){
       }
     }
   }
+  const paths=player?null:tissuePaths(mode);
+  if(paths)root.add(paths.mesh);
+  // Store the undeformed spine once. The same lumbar bend and axial
+  // twist affect the jersey, ribs, muscles and cord in each display mode.
+  const spineLayers=frames.trunk0.children.map(m=>{
+    const g=m.geometry;
+    const position=g.attributes.position,normal=g.attributes.normal;
+    m.frustumCulled=false;
+    return {position,normal,base:position.array.slice(),normals:normal.array.slice()};
+  });
+  function bendTrunk(p){
+    const twist=p.spineTwist||0,bow=p.spineBow||0;
+    for(const {position,normal,base,normals} of spineLayers){
+      for(let i=0;i<base.length;i+=3){
+        const z=base[i+2],u=max(0,min(1,z/490)),h=1-u;
+        const a=twist*h*h,c=cos(a),s=sin(a),slope=-4*bow*(1-2*u),r=1/sqrt(1+slope*slope);
+        const x=c*base[i]-s*base[i+1],y=s*base[i]+c*base[i+1];
+        const nx=c*normals[i]-s*normals[i+1],ny=s*normals[i]+c*normals[i+1],nz=normals[i+2];
+        position.setXYZ(i/3,x*r-1960*bow*u*h,y,z-x*slope*r);
+        normal.setXYZ(i/3,(nx+nz*slope)*r,ny,(nz-nx*slope)*r);
+      }
+      position.needsUpdate=normal.needsUpdate=true;
+    }
+  }
   const cold=color(0x9e3d44),hot=color(0xff982d);
-  return {root,frames,tints,cold,hot,rest:color(0x48cacc),active:color(0xffd561)};
+  return {root,frames,paths,bendTrunk,tints,cold,hot,rest:color(0x48cacc),active:color(0xffd561)};
 }
 
 export function makeAthlete(){
@@ -497,13 +526,13 @@ export function makeAthlete(){
       cache.set(mode,rig);group.add(rig.root);
     }
     for(const [key,rig] of cache)rig.root.visible=key===mode;
-    const {frames,tints,cold,hot,rest,active}=cache.get(mode),scale=p.height/1800;
+    const {frames,paths,bendTrunk,tints,cold,hot,rest,active}=cache.get(mode),scale=p.height/1800;
     const pelvis=V(...p.hip),head=V(...p.head),nose=V(...p.nose),neck=V(...p.neck);
     const shoulderLine=V(...p.left.shoulder).sub(V(...p.right.shoulder));
     const hipLine=V(...p.left.hip).sub(V(...p.right.hip));
-    const shoulderCenter=V(...p.left.shoulder).lerp(V(...p.right.shoulder),.5);
+    const shoulderCenter=V(...p.chest);
     const trunkAxis=shoulderCenter.clone().sub(pelvis).normalize();
-    const lateral=projected(shoulderLine,trunkAxis),front=V().crossVectors(lateral,trunkAxis).normalize();
+    const lateral=projected(p.chestLeft?V(...p.chestLeft):shoulderLine,trunkAxis),front=V().crossVectors(lateral,trunkAxis).normalize();
     function place(k,s,at,x,y,z,sz=scale,sy=scale,sx=scale){
       const g=frames[k+s];
       g.position.copy(at);
@@ -518,6 +547,7 @@ export function makeAthlete(){
       return place(k,s,from,x,y,z,lengths[k]===1?scale:len/lengths[k],sy);
     }
     span('trunk',0,pelvis,shoulderCenter,front,shoulderLine.length()/400);
+    bendTrunk(p);
     const up=V().lerpVectors(Z,trunkAxis,.56).normalize(),hips=projected(hipLine,up);
     place('pelvis',0,pelvis,V().crossVectors(hips,up),hips,up,scale,hipLine.length()/190);
     const base=mode==='player'?V().lerpVectors(shoulderCenter,neck,.19):shoulderCenter.clone().addScaledVector(front,-48*scale);
@@ -540,11 +570,16 @@ export function makeAthlete(){
       span('shin',s,ankle,knee,bend);
       const curl=shoulder.clone().sub(elbow).normalize().add(wrist.clone().sub(elbow).normalize());
       if(curl.length()<.08)curl.copy(front);
+      if(paths)place('scapula',s,shoulder,front,lateral,trunkAxis);
       span('upper',s,elbow,shoulder,curl);
       span('fore',s,wrist,elbow,curl);
       const active=p.striking===id;
       const palmAxis=active&&p.palm?.w?V(...p.palm.w).negate():active?front:Z;
-      span('hand',s,wrist,hand,palmAxis).visible=!active||p.showHand!==false;
+      span('hand',s,wrist,hand,palmAxis).visible=p.showHand!==false;
+    }
+    if(paths){
+      for(const frame of Object.values(frames))frame.updateMatrix();
+      paths.update(frames,p);
     }
     const command=p.command??{},striking=p.striking==='left'?1:-1;
     // Carry the excitation along the common pathways to each active group.

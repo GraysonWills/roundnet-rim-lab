@@ -11,9 +11,10 @@ const angles=[12,17,22,27,32];
 for(const [name,vx] of [['six',6],['ten',10]])trials[name]={...trials.line,vx};
 const base={speed:8,pitch:0,yaw:0,gap:0,spin:0,pressure:2.75};
 const samples={roll:{...base,speed:4,pitch:-6,spin:1},low:{...base},fast:{...base,speed:13},edge:{...base,speed:13,pitch:6,yaw:30}};
-const initialAngle=Number(new URLSearchParams(location.search).get('angle'));
-const state={...samples.roll,angle:angles.includes(initialAngle)?initialAngle:17,magnus:.5,drag:true,radius:OUTER_FT,view:'full',lock:'pin',host:'P',ballId:undefined,sep:1,plot:'replay',ring:false,showBall:true,storage:false,pips:true,grip:1,spinRatio:undefined,addOn:true,mode:'coupled',base:'hard',trial:'roll',side:'lip'};
-let court,film,spinData,cam='auto';
+const initialAngle=Number(new URLSearchParams(location.search).get('angle')??17);
+const state={...samples.roll,angle:angles.includes(initialAngle)||(Number.isInteger(initialAngle)&&initialAngle>=0&&initialAngle<=17)?initialAngle:17,magnus:.5,drag:true,radius:OUTER_FT,view:'full',lock:'pin',host:'P',ballId:undefined,sep:1,plot:'replay',ring:false,showBall:true,storage:false,pips:true,grip:1,spinRatio:undefined,addOn:true,mode:'coupled',base:'hard',trial:'roll',side:'lip'};
+let court,film,spinData,cam='auto',startPending=false;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const maxTime=10000;
 const getTime=()=>film.time(Number($('time').value)/maxTime);
 let sim=false,model=null,rows,shot,data,playback=0,failed=false;
@@ -28,7 +29,7 @@ function metrics(a){
 }
 const views={
  ball:['Ball detail','Rotate to inspect the grip.'],
- full:['Premier Spike · Full set','Rotate the set to inspect the outside clamp. Choose Overlay for a side view or Clip to see how it grips the rim.'],
+ full:['Premier Spike · Full set','Rotate the set to inspect the outside clamp. Choose Lip for a side view or Clip to see how it grips the rim.'],
  profile:['Rim end view','Rotate the cutaway to inspect the crown and the socket. This section estimates the visible end geometry. Internal ribs and wall thickness are unknown.'],
  mount:['Premier Spike · P03 holder','The two jaws wrap under the white rim. The dial and screws sit 14 mm farther out, leaving the hollow socket clear. Choose Clip to inspect the pads.'],
  explode:['Premier Spike · Exploded assembly','Bring the two jaws, pads, M5 bolts and dial mechanism together with the slider.'],
@@ -53,10 +54,9 @@ function equipmentLinks(){
  toggle('ball',ballId||'');
  const options='&angle='+angle+(ballId?'&ballId='+ballId:'');
  const studio='studio.html?set='+host+options;
- $('moveTab').href='motion.html?host='+host+options;
+
  $('studioTab').href=$('flexBall').href=$('seeSoft').href=studio;
- $('buildTab').href=studio+'#build';
- $('swap').href=sim?'#model':studio;
+ $('swap').href=sim?'#model':'#flight';
  if(host!=='T'||(ballId||host)!=='T'||!state.showBall)state.storage=false;
 }
 // Persist only deliberate overrides. With Match set selected, changing the set
@@ -64,6 +64,7 @@ function equipmentLinks(){
 function rememberEquipment(){
  const url=new URL(location.href);
  url.searchParams.set('set',state.host);
+ url.searchParams.set('angle',String(state.angle));
  if(state.ballId)url.searchParams.set('ballId',state.ballId);
  else url.searchParams.delete('ballId');
  if(sim)url.hash='flight';
@@ -81,6 +82,9 @@ function inspect(animate=false,replay=false){
  const ballId=state.ballId||host;
  equipmentLinks();
  const full=view==='full'&&!failed;
+ $('partOptions').hidden=view==='ball';
+ $('ballTab').hidden=view==='ball';
+ if(['clip','inside','back','profile'].includes(view))$('partOptions').open=true;
  $('lipControls').hidden=!full;
  $('showBall').checked=state.showBall;
  $('storageRow').hidden=host!=='T'||!state.showBall||ballId!=='T';
@@ -130,7 +134,7 @@ function inspect(animate=false,replay=false){
  for(const key of ['host','lock','view'])toggle(key,state[key]);
  $('explodeControls').hidden=failed||view!=='explode';
  $('sepVal').textContent=Math.round(state.sep*100)+'%';
- $('replay').hidden=failed||['full','profile','explode','clip'].includes(view);
+ $('replay').hidden=failed;
  const description=storage?['Atlas · Storage rest','The cup sits on the ground and straps to a leg. Remove it before play. Reset the camera to see the entire set.']:(host==='T'&&titanViews[view])||views[view];
  $('caption').textContent=description[0];
  $('explain').textContent=description[1]+(['mount','dial'].includes(view)?(lock==='pin'?' Support the deck and pull the button pin fully out to adjust.':' Support the deck and remove the hand screw to adjust.'):'');
@@ -148,7 +152,8 @@ function inspect(animate=false,replay=false){
 }
 function setAngle(a){
  state.angle=Number(a);toggle('a',a);$('angleNow').textContent=a+'°';
- if(sim)calculate();else inspect(true)
+ rememberEquipment();
+ if(sim){calculate();previewRoll()}else inspect(true)
 }
 $('marks').innerHTML=angles.map(n=>'<button data-a="'+n+'">'+n+'°</button>').join('');
 buttons('a',setAngle);
@@ -158,7 +163,7 @@ for(const k of ['view','lock'])buttons(k,v=>{
  state[k]=v;inspect();if(k==='view')rememberEquipment()
 });
 function changeEquipment(changes){
- if(sim)chooseContact(changes);
+ if(sim){chooseContact(changes);previewRoll()}
  else{Object.assign(state,changes);inspect()}
  rememberEquipment();
 }
@@ -187,7 +192,10 @@ $('scaleLink').onclick=()=>{state.showBall=true;state.storage=false};
 $('useBall').onclick=()=>{state.mode='coupled';state.plot='replay';cam='auto'};
 $('addOn').onchange=e=>{state.addOn=e.target.checked;inspect()};
 $('ring').onchange=e=>{state.ring=e.target.checked;inspect()};
-$('replay').onclick=()=>inspect(true,true);
+$('replay').onclick=()=>{
+ state.view='dial';state.addOn=true;
+ rememberEquipment();inspect(true,true);
+};
 const inputs={speed:['Speed',[4,8,13],' m/s'],pitch:['Entry pitch',[-6,0,6],'°'],yaw:['Yaw',[0,30,55],'°'],spin:['Spin ratio',[-.5,0,1],''],pressure:['Ball pressure',[2,2.75,3.5],' kPa'],gap:['Gap at rim',[0,8,20,40],' mm']};
 for(const [key,[label,vals,unit]] of Object.entries(inputs)){
  const el=document.createElement('label');el.textContent=label;
@@ -241,8 +249,17 @@ buttons('boundary',v=>{state.radius=v==='irf'?OUTER_FT:Number($('radius').value)
 $('radius').oninput=e=>{state.radius=Number(e.target.value);calculate()};
 $('drag').onchange=e=>{state.drag=e.target.checked;calculate()};
 $('reset').onclick=()=>{state.radius=OUTER_FT;state.magnus=.5;state.drag=true;state.plot='replay';cam='auto';state.base='hard';state.trial='roll';state.side='lip';state.spinRatio=undefined;state.grip=1;state.pips=true;$('speed').value='slow';config('roll')};
+function previewRoll(){
+ if(!sim||!film)return;
+ if(!court&&!failed){startPending=true;return}
+ startPending=false;
+ stop();cam='auto';toggle('cam',cam);court?.reset(cam);
+ $('time').value=reduced.matches?maxTime*.48:0;
+ draw();
+ if(!reduced.matches)$('play').click();
+}
 function stop(){
- cancelAnimationFrame(playback);playback=0;$('play').textContent='Play shot'
+ cancelAnimationFrame(playback);playback=0;$('play').textContent='Play roll'
 }
 function draw(){
  if(!sim||!film)return;
@@ -316,7 +333,7 @@ function calculate(){
  $('physics').hidden=$('loadDetail').hidden=!coupled;
  $('sweepControls').hidden=$('reading').hidden=coupled;
  if(!coupled)for(const btn of $all('[data-jump]'))btn.disabled=false;
- if(!coupled&&!data){film=null;syncView();return}
+ if(!coupled&&!data){film=null;syncView();loadArchive();return}
  rows=coupled?compare(state,tested):angles.map(angle=>project(data,{...state,angle}));
  shot=rows[tested.indexOf(state.angle)];
  film=coupled?impactFilm(shot):makeReplay(data,shot,state,spinData);
@@ -333,12 +350,16 @@ function calculate(){
  $('inout').textContent=call.status;$('inout').classList.toggle('out',call.out);
  $('warn').textContent=[!hit?(coupled?'The ball clears the lip. Added mass can still change the rebound.':'Ball misses the ramp. Both paths coincide.'):'',seam?'Contact may span a seam.':'',large?'Large compression makes this case less reliable.':''].filter(Boolean).join(' ');
  $('warn').hidden=!$('warn').textContent;
- metrics([['No lip',ft(free.range)],['With lip',ft(ramp.range)],['Peak with lip',ft(ramp.apex)],['Lip landing',call.margin]]);
+ const delta=ramp.apex-free.apex;
+ $('rollSummary').innerHTML='<div class="rollEffect"><strong>'+(!hit?'No lip contact':Math.abs(delta)<.005?'Similar peak height':fmt(Math.abs(delta)*12,1)+' in '+(delta>0?'higher':'lower'))+'</strong><span>'+(!hit?'The ball missed the lip.':'Peak height after the rebound')+'</span></div>'+
+   '<table aria-label="Height and landing from center"><thead><tr><th>Rim</th><th>Peak</th><th>Landing</th></tr></thead><tbody>'+
+   [[free,'No lip'],[ramp,'With lip']].map(([r,label])=>'<tr><th scope="row">'+label+'</th><td>'+ft(r.apex)+'</td><td>'+ft(r.range)+'</td></tr>').join('')+'</tbody></table>'+
+   '<p class="landingNote">With lip · '+call.status+' · '+call.margin+'</p>';
  $('comparison').innerHTML=[free,...rows.map(v=>v.ramp)].map((r,i)=>{
   const tag=i?'button':'div',a=tested[i-1],verdict=judge(r.range);
   return '<'+tag+(i?' data-cmp="'+a+'" aria-pressed="'+(a===state.angle)+'"':'')+'><span>'+(i?a+'° lip':'No lip')+'</span><b>'+ft(r.range)+'</b><em class="'+(verdict.out?'out':'')+'">'+verdict.margin+'</em></'+tag+'>'
  }).join('');
- buttons('cmp',a=>{setAngle(a);$('flightView').scrollIntoView({block:'center'});$('play').click()});
+ buttons('cmp',a=>{setAngle(a);$('flightView').scrollIntoView({block:'center'})});
  if(coupled){syncView();return}
  const no=project(data,{...state,drag:!state.drag});
  $('scenario').textContent=(hit?'At '+state.angle+'°, the ball leaves the ramp at '+fmt(shot.exitSpeed,2)+' m/s and '+fmt(shot.exitPitch)+'°. Peak contact force is '+fmt(shot.force)+' N. Slip stays below 0.1 m/s for '+fmt(shot.rollPct)+'% of loaded contact. ':'The ball clears the ramp. ')+
@@ -359,7 +380,10 @@ function route(){
    cam='auto';
  }
  const boundary=location.hash==='#flight/boundary';
- sim=!!selected||boundary||['#flight','#flight/line','#flight/fast','#flight/grip'].includes(location.hash);
+ sim=!location.hash||!!selected||boundary||['#flight','#flight/line','#flight/fast','#flight/grip'].includes(location.hash);
+ if(location.hash==='#flight'||!location.hash){
+   state.mode='coupled';state.plot='replay';cam='auto';state.side='lip';
+ }
  if(!sim&&!angles.includes(state.angle))state.angle=17;
  if(location.hash==='#flight/grip'){
    Object.assign(state,{angle:17,plot:'replay',mode:'coupled',trial:'roll',base:'hard',side:'lip',grip:1,pips:true,spinRatio:0,drag:true,radius:OUTER_FT});
@@ -379,6 +403,8 @@ function route(){
    }
    state.mode='coupled';state.plot='replay';cam='auto';
  }else if(state.view==='ball'||location.hash==='#full')state.view='full';
+ if(location.hash==='#model')state.view='full';
+ if(['#dial','#inside','#back'].includes(location.hash))state.view=location.hash.slice(1);
  if(location.hash==='#exploded')Object.assign(state,{view:'explode',sep:1});
  if(location.hash==='#titan-rest')Object.assign(state,{host:'T',view:'full',showBall:true,storage:true});
  if(location.hash==='#premier-clamp')Object.assign(state,{host:'P',view:'clip'});
@@ -393,20 +419,31 @@ function route(){
  for(const id of ['views','lockTitle','locks','angles'])$(id).hidden=ballView;
  $('orbitHint').hidden=ballView;
  $('modelView').classList.toggle('ballView',ballView);
- $('flightTab').hidden=!sim;
- const current=sim?'flight':ballView?'ball':'model';
+ $('modelBasis').hidden=sim;
+ $('readouts').hidden=sim;
+ $(sim?'rollAngle':'modelAngle').append($('angles'));
+ const current=sim?'flight':'model';
+ document.body.classList.toggle('rolling',sim);
+ document.title=(sim?'Roll simulation':'3D model')+' · Roundnet Rim Lab';
  for(const k of ['model','ball','flight']){
    const tab=$(k+'Tab');
    if(k===current)tab.setAttribute('aria-current','page');else tab.removeAttribute('aria-current')
  }
- $('heading').textContent=sim?'One shot, two trajectories':ballView?'Roundnet balls':'Adjustable rim extension';
- $('subtitle').textContent=sim?'The gold path follows the ball with the lip. The blue ghost shows the same shot without it.':ballView?'Compare diameter, printed marks and grip at the same scale. Try either ball on either set.':'Rotate the full set, then inspect the clip and its five dial settings.';
- $('swap').textContent=sim?'View the model':'Simulate a shot';
+ $('heading').textContent=sim?'With and without the lip':ballView?'Ball detail':'Adjustable rim extension';
+ $('subtitle').textContent=sim?'One ball, two paths. Watch where each lands.':ballView?'Rotate either ball to see its surface.':'Rotate the set or choose a part for a closer look.';
+ $('swap').textContent=sim?'See how it fits →':'Watch the roll →';
+ $('swap').href=sim?'#model':'#flight';
  toggle('a',state.angle);$('angleNow').textContent=state.angle+'°';
- if(sim){calculate();if(location.hash==='#flight/grip')jump('lip')}else inspect()
+ startPending=false;
+ if(sim){
+   calculate();
+   if(location.hash==='#flight/grip')jump('lip');
+   else if(!location.hash||location.hash==='#flight')previewRoll();
+ }else inspect()
 }
 window.addEventListener('hashchange',route);route();
-Promise.all(['shots.json','spin.json'].map(async name=>{
+function loadArchive(){
+return Promise.all(['shots.json','spin.json'].map(async name=>{
  const response=await fetch(name);
  if(!response.ok)throw Error(name);
  return response.json()
@@ -415,9 +452,10 @@ Promise.all(['shots.json','spin.json'].map(async name=>{
 }).catch(err=>{
  $('warn').hidden=false;$('warn').textContent='Flight data could not load. Refresh to retry.';$('loading').textContent='Flight data unavailable.';console.error(err)
 });
+}
 window.mountModel().then(m=>{
  model=m;court=m.createCourt();$('ballFile').disabled=false;$('loading').hidden=true;$('fallback').hidden=true;
- if(sim)syncView();else inspect()
+ if(sim){syncView();if(startPending)previewRoll()}else inspect()
 }).catch(err=>{
  console.warn('3D view unavailable',err);
  failed=true;$('ballFile').hidden=true;$('resetcam').hidden=true;$('explodeControls').hidden=true;
@@ -427,7 +465,7 @@ window.mountModel().then(m=>{
  document.querySelector('[data-view="profile"]').disabled=true;
  if(state.view==='profile')state.view='mount';
  if(state.view==='full')state.view='mount';
- if(sim)syncView();else inspect()
+ if(sim){syncView();if(startPending)previewRoll()}else inspect()
 });
 
 $('lineLink').onclick=event=>{

@@ -35,7 +35,7 @@ function profile(x){
   return a.map((n,k)=>interpolate(n,b[k],w)+h*u*(1-u)*(
       (1-u)*(b[k]-c[k])/(b[0]-c[0])-u*(d[k]-a[k])/(d[0]-a[0])));
 }
-function field(){
+function field(wristOnly){
   const out=new Float32Array(nx*ny*nz).fill(100);
   for(let i=1;i<nx-1;i++){
     const x=X+D*i;
@@ -58,7 +58,11 @@ function field(){
       for(let k=max(1,floor((bottom-Z-12)/D));k<min(nz-1,(top-Z+12)/D);k++){
         const z=Z+k*D;
         const edge=rz*((v+abs((z-cz)/rz)**power)**(1/power)-1);
-        out[at(i,j,k)]=max(edge+max(0,(-x-132)/11),-183-x,x-51);
+        // On the player, stop inside the forearm's wrist joint. This leaves
+        // a rounded overlap without a second forearm following the palm.
+        const end=wristOnly?-72:-183;
+        const taper=wristOnly?max(0,(-x-59)/4)**2:max(0,(-x-132)/11);
+        out[at(i,j,k)]=max(edge+taper,end-x,x-51);
       }
     }
   }
@@ -200,15 +204,15 @@ function nail(name,path,f){
 function cuff(){
   const vertices=[],faces=[],colors=[],edges=96;
   const dye=new T.Color(0x234354),seam=new T.Color(0x43898b),shade=dye.clone();
-  const bands=[[-428,8],[-424,9],[-370,9.5],[-338,7.5],[-326,9.5],[-315,6],[-271,5.6],
-               [-246,4.1],[-239,6],[-230,4.7],[-217,4],[-204,3],[-195,2.6],[-190,2.4],[-184,2.4],[-164,2.35],[-144,2.3],
+  // A short cutaway in the hand-only view. A rigid 37 cm sleeve would
+  // otherwise rotate the entire apparent lower arm around the palm.
+  const bands=[[-194,1],[-192,2.5],[-190,2.4],[-184,2.4],[-164,2.35],[-144,2.3],
                [-124,2.3],[-123,2.6],[-120,2.6],[-119,2.2],[-113,2.25],[-111,2.5],[-110,2],[-110,0],[-111,-4]];
   for(let i=0;i<bands.length;i++){
     const [x,margin]=bands[i],[,cy,r,lo,hi,power]=profile(x);
-    const run=max(0,-x-195);
     for(let j=0;j<edges;j++){
       const a=2*PI*j/edges,d=margin+.19*(j%2),round=t=>Math.sign(t)*abs(t)**(2/power);
-      vertices.push(x,cy-run*.12+(r+d)*round(cos(a)),(hi+lo)/2+run*.32+((hi-lo)/2+d)*round(sin(a)));
+      vertices.push(x,cy+(r+d)*round(cos(a)),(hi+lo)/2+((hi-lo)/2+d)*round(sin(a)));
       shade.copy(x===-123||x===-120?seam:dye).multiplyScalar(1+.045*(j%2));
       colors.push(shade.r,shade.g,shade.b);
       const a1=i*edges+j,b1=i*edges+(j+1)%edges;
@@ -228,6 +232,21 @@ function cuff(){
 function bindSkin(geo){
   const p=geo.attributes.position,weights=[];
   const sorted=new Array(4),d=new Array(4);
+  // Blend on either side of the physical joint center. Interpolating
+  // the four nearest pad rotations directly moves each apparent hinge
+  // toward the wrist by roughly half a pad spacing.
+  const bends={};
+  for(const [name,path] of Object.entries(digits)){
+    const y=path[0][1];
+    bends[name]=[{
+      id:padId('palm',y>11?2:y< -11?0:1)
+    },...[0,4,6].map(i=>{
+      const [a,b,c,radius]=path[i],v=path[i+1],u=path[max(0,i-1)];
+      const dx=v[0]-u[0],dy=v[1]-u[1],dz=v[2]-u[2];
+      const scale=.5/(radius*Math.hypot(dx,dy,dz));
+      return {a,b,c,kx:dx*scale,ky:dy*scale,kz:dz*scale,id:padId(name,i)};
+    })];
+  }
   for(let i=0;i<p.count;i++){
     const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
     if(x< -52)continue;
@@ -246,7 +265,24 @@ function bindSkin(geo){
       sum+=d[j]=exp((nearest-d[j])/(56+80*web))*(related?1:web);
     }
     const row=[3*i,1-fade];
-    for(let j=0;j<4;j++)if(d[j])row.push(sorted[j],fade*d[j]/sum);
+    function bind(id,weight){
+      if(weight<=0)return;
+      for(let k=2;k<row.length;k+=2)if(row[k]===id){row[k+1]+=weight;return}
+      row.push(id,weight);
+    }
+    for(let j=0;j<4;j++)if(d[j]){
+      const id=sorted[j],chain=bends[handPads[id].part];
+      let weight=fade*d[j]/sum;
+      if(!chain){bind(id,weight);continue}
+      for(let k=1;k<chain.length&&weight>0;k++){
+        const {a,b,c,kx,ky,kz}=chain[k];
+        const t=clamp(.5+(x-a)*kx+(y-b)*ky+(z-c)*kz);
+        const distal=weight*t*t*(3-2*t);
+        bind(chain[k-1].id,weight-distal);
+        weight=distal;
+      }
+      bind(chain[3].id,weight);
+    }
     weights.push(row);
   }
   return weights;
@@ -270,37 +306,226 @@ function bendSkin(geo,source,weights,bones){
   geo.computeVertexNormals();
   geo.computeBoundingSphere();
 }
-let template,weights;
-export function makeHand(){
+// Anatomical layers share the skin's collision-pad transforms. Stay in
+// right-hand millimeters until the final reflection in applyPose.
+const padId=(part,station)=>handPads.findIndex(p=>p.part===part&&p.station===station);
+const wrist=[-59,0,23];
+function makeAnatomy(){
+  const root=new T.Group(),layers={},nodes=[],batches=[];
+  root.name='Hand anatomy';
+  function node(p,index=-1){
+    const n={rest:V(...p),point:V(...p),index};
+    nodes.push(n);return n;
+  }
+  const part=(key,label,a,b,width,depth=width,extra=0)=>{
+    (layers[key]??=[]).push({label,a,b,width,depth,extra});
+  };
+  const bead=(key,label,a,r)=>part(key,label,a,a,r,r,r);
+  function track(key,label,points,width){
+    for(let j=1;j<points.length;j++)part(key,label,points[j-1],points[j],width,width,width*.9);
+  }
+  // A stylized two-row carpus. The pisiform sits on the palmar
+  // face of the triquetrum. These bones share the wrist frame.
+  const carpals={};
+  for(const [name,x,y,z,r] of [
+    ['Scaphoid',-49,14,20,8],['Lunate',-51,0,19,7],['Triquetrum',-50,-13,18,6],
+    ['Pisiform',-48,-17,10,4],['Trapezium',-35,21,16,7],['Trapezoid',-34,10,16,5.7],
+    ['Capitate',-34,-1,18,8.3],['Hamate',-35,-15,16,7.5]
+  ]){
+    const p=node([x,y,z]);carpals[name]=p;bead('bone',name,p,r);
+  }
+  const origin=node(wrist);
+  for(const [name,proximal,distal] of [
+    ['Radiocarpal',origin,carpals.Scaphoid],['Ulnocarpal',origin,carpals.Triquetrum],
+    ['Scapholunate',carpals.Scaphoid,carpals.Lunate],['Lunotriquetral',carpals.Lunate,carpals.Triquetrum],
+    ['Transverse carpal',node([-42,20,9]),node([-43,-18,9])]
+  ])part('ligament',name,proximal,distal,2.5,1,2);
+  const median=node([-31,5,10]),ulnar=node([-32,-19,9]);
+  track('nerve','Median nerve',[node([-62,6,16]),node([-42,5,12]),median],1.55);
+  track('nerve','Ulnar nerve',[node([-61,-18,14]),node([-44,-21,9]),ulnar],1.38);
+  track('nerve','Recurrent thenar branch',[median,node([-22,17,8]),node([-26,25,12])],1.2);
+  track('nerve','Deep ulnar branch',[ulnar,node([-23,-12,14]),node([-15,5,18]),node([-3,18,13])],1.24);
+  const rays={};
+  for(const [name,path] of Object.entries(digits)){
+    const thumb=name==='thumb',ids=[0,4,6,8].map(i=>padId(name,i));
+    const [x,y]=path[0],end=path[8],len=Math.hypot(end[0]-x,end[1]-y);
+    const ux=(end[0]-x)/len,uy=(end[1]-y)/len;
+    // Digit-longitudinal, radial and dorsal displacement. Use the
+    // parent transform on one side of each joint and the child on the other.
+    const local=(i,along,radial,dorsal,id=ids[i])=>{
+      const p=path[[0,4,6,8][i]];
+      return node([p[0]+along*ux-radial*uy,p[1]+along*uy+radial*ux,p[2]+dorsal],id);
+    };
+    const points=ids.map((id,i)=>local(i,i===3?1.8:0,0,0));
+    rays[name]=points;
+    const base=node([-26,y*.6,16]);
+    const names=thumb?['Metacarpal','Proximal phalanx','Distal phalanx']:
+      ['Proximal phalanx','Middle phalanx','Distal phalanx'];
+    const joints=thumb?['CMC','MCP','IP']:['MCP','PIP','DIP'];
+    const scale=path[0][3]/11;
+    if(!thumb){
+      part('bone',name+' metacarpal',base,points[0],4.4*scale,5*scale,2.5);
+      bead('joint',name+' CMC',base,5*scale);
+    }
+    const flex=[node([-44,thumb?12:y*.27,12])],extend=[node([-47,y*.7,28])];
+    // Display the conventional sensory split at the ring finger.
+    // Digital sensory fibers do not light up with the motor command.
+    const radial=[name==='little'?ulnar:median],ulnarSide=[y<0?ulnar:median];
+    if(!thumb){
+      radial.push(node([0,(y+7)*.8,6]));
+      ulnarSide.push(node([0,(y-7)*.8,6]));
+    }
+    for(let i=0;i<3;i++){
+      const radius=[5.8,4.9,4][i]*scale,id=i?ids[i-1]:padId('palm',y>11?2:y< -11?0:1);
+      const joint=name+' '+joints[i];
+      part('bone',name+' '+names[i],points[i],points[i+1],radius*.68,radius*.75,2);
+      bead('joint',joint,points[i],radius);
+      // Paired side restraints span the moving joint, so their shape
+      // follows flexion. No strain or ligament forces are inferred.
+      if(thumb&&i===0){
+        part('ligament','Thumb CMC dorsoradial',node([-32,25,21]),local(0,5,4,4),1.7,1.3,1.3);
+        part('ligament','Thumb CMC anterior oblique',node([-34,21,10]),local(0,6,-3,-5),1.7,1.3,1.3);
+      }else for(const side of [-1,1]){
+        const r=radius*side*.96;
+        part('ligament',joint+(side>0?' radial':' ulnar')+' collateral',
+          local(i,-5,r,1.4,id),local(i,5,r,-1.8),1.18,1.36,1.5);
+      }
+      if(!thumb||i>0)part('plate',joint+' volar plate',
+        local(i,-4,0,-radius,id),local(i,5,0,-radius),radius*.69,1.2,1.5);
+      flex.push(local(i,0,0,-radius-1.4));
+      extend.push(local(i,0,0,radius+1.2));
+      radial.push(local(i,0,radius*.95,-2.4));
+      ulnarSide.push(local(i,0,-radius*.95,-2.4));
+    }
+    bead('joint',name+' distal tuft',points[3],2.8*scale);
+    flex.push(local(3,-6,0,-3.4));
+    extend.push(local(3,-6,0,3.4));
+    radial.push(local(3,-1,2,-2.4));
+    ulnarSide.push(local(3,-1,-2,-2.4));
+    track('tendon',thumb?'Flexor pollicis longus':name+' deep flexor',flex,1.55);
+    track('tendon',thumb?'Extensor pollicis longus':name+' extensor',extend,1.03);
+    track('sensory',name+' radial digital branch',radial,.86);
+    track('sensory',name+' ulnar digital branch',ulnarSide,.86);
+    if(!thumb){
+      // Flexor digitorum superficialis splits to the two sides of the
+      // middle phalanx. The profundus continues to the distal phalanx.
+      for(const side of [-1,1])track('tendon',name+' superficial flexor',
+        [flex[0],local(0,8,side*2.5,-6),local(1,-3,side*3,-5,ids[0]),local(1,7,side*3,-3)],.94);
+      part('muscle',name+' lumbrical',node([-14,y*.6+3,8]),local(0,8,6,-3),2.55,3.1);
+    }
+  }
+  const {thumb,index,middle,ring,little}=rays;
+  part('muscle','Thenar mound',node([-38,18,11]),thumb[1],8,6);
+  part('muscle','Adductor pollicis',node([8,5,11]),thumb[1],5.9,4);
+  part('muscle','Hypothenar mound',carpals.Pisiform,little[0],7.1,5);
+  for(const [a,b] of [[thumb,index],[index,middle],[middle,ring],[ring,little]]){
+    const mid=a[0].rest.clone().lerp(b[0].rest,.5);
+    part('muscle','Dorsal interosseous',node([-23,mid.y*.53,16]),node([24,mid.y,14],b[0].index),5,4.3);
+  }
+  // One instanced draw per material. Landmark motion is shared between
+  // bones, tendon guides, ligaments and schematic nerve branches.
+  const geo=new T.SphereGeometry(1,10,7),cold=new T.Color(0xa84946),hot=new T.Color(0xffa45d);
+  for(const [k,color] of Object.entries({bone:0xf4dfb9,joint:0xffefd2,ligament:0x5ad6c7,
+      plate:0x409c99,tendon:0xf4d5ad,muscle:0xc76150,nerve:0x65f7e5,sensory:0x89c9ef})){
+    const list=layers[k],signal=k==='nerve'||k==='sensory';
+    const mat=signal?new T.MeshBasicMaterial({color,transparent:true,opacity:.9,depthTest:false,depthWrite:false}):
+      new T.MeshStandardMaterial({color,roughness:.64});
+    const mesh=new T.InstancedMesh(geo,mat,list.length);
+    mesh.name='Hand '+(k==='muscle'?'muscles':k);
+    mesh.userData.landmarks=list.map(item=>item.label);
+    mesh.frustumCulled=false;
+    if(signal)mesh.renderOrder=9;
+    root.add(mesh);batches.push({k,color,mesh,list});
+  }
+  const temp=new T.Object3D(),axis=V(0,0,1),direction=V(),firing=new T.Color(0xffd561);
+  let prior;
+  root.update=(bones,mode,activation,signal)=>{
+    const moving=prior!==bones;prior=bones;
+    if(moving)for(const {point:p,rest:v,index:id} of nodes){
+      const m=bones?.[id]?.m;
+      if(!m)p.copy(v);
+      else p.set(m[0]*v.x+m[1]*v.y+m[2]*v.z+m[9],m[3]*v.x+m[4]*v.y+m[5]*v.z+m[10],
+        m[6]*v.x+m[7]*v.y+m[8]*v.z+m[11]);
+    }
+    for(const {k,color,mesh,list} of batches){
+      const neural=mode==='neural',muscle=mode==='muscle',ligaments=mode==='ligament';
+      const constraint=k==='ligament'||k==='plate',tissue=k==='muscle'||k==='tendon';
+      mesh.visible=k==='nerve'||k==='sensory'?neural:constraint?ligaments:tissue?muscle||neural:true;
+      const tint=mesh.material.color;
+      if(k==='nerve')tint.set(0x48cacc).lerp(firing,clamp(signal));
+      else if(neural&&k!=='sensory')tint.set(0x386477);
+      else if(ligaments&&!constraint)tint.set(0x6d858d);
+      else if(k==='muscle')tint.copy(cold).lerp(hot,clamp(activation));
+      else tint.set(color);
+      if(!moving)continue;
+      for(let i=0;i<list.length;i++){
+        const {a,b,width,depth,extra}=list[i];
+        temp.position.lerpVectors(a.point,b.point,.5);
+        direction.subVectors(b.point,a.point);
+        const length=direction.length();
+        if(length>1e-5)temp.quaternion.setFromUnitVectors(axis,direction.divideScalar(length));
+        else temp.quaternion.identity();
+        temp.scale.set(width,depth,length/2+extra);
+        temp.updateMatrix();mesh.setMatrixAt(i,temp.matrix);
+      }
+      mesh.instanceMatrix.needsUpdate=true;
+    }
+  };
+  return root;
+}
+
+const templates=new Map();
+// A stationary free hand can receive a freshly allocated copy of the
+// same pose on each animation frame. Avoid rebinding the entire skin.
+function sameBones(a,b){
+  if(a===b)return true;
+  if(!a||!b||a.length!==b.length)return false;
+  for(let j=0;j<a.length;j++){
+    const x=a[j].m,y=b[j].m;
+    if(x===y)continue;
+    for(let k=0;k<x.length;k++)if(x[k]!==y[k])return false;
+  }
+  return true;
+}
+export function makeHand({wristOnly=false}={}){
+  let template=templates.get(wristOnly);
   if(!template){
     const root=new T.Group();root.name='Striking hand';
     function add(name,geo,roughness){
       const m=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness}));
       m.name=name;m.castShadow=m.receiveShadow=true;root.add(m);
     }
-    const f=field(),skin=surface(f);
+    const f=field(wristOnly),skin=surface(f);
     skinTone(skin);add('Skin',skin,.67);
     for(const [name,path] of Object.entries(digits))add(name+' nail',nail(name,path,f),.4);
-    add('Cuff',cuff(),.9);
-    template=root;
+    if(!wristOnly)add('Cuff',cuff(),.9);
+    template={root};templates.set(wristOnly,template);
   }
-  const root=template.clone(),skin=root.getObjectByName('Skin');
+  const root=new T.Group(),surfaceGroup=template.root.clone(),skin=surfaceGroup.getObjectByName('Skin');
+  root.name='Articulated hand';
+  root.add(surfaceGroup);
   const source=skin.geometry;
   skin.geometry=source.clone();
   const nails=Object.keys(digits).map(name=>[root.getObjectByName(name+' nail'),
     handPads.findIndex(p=>p.part===name&&p.station===8)]);
-  let previous=null;
-  root.applyPose=pose=>{
+  let previous=null,anatomy;
+  root.applyPose=(pose,mode='player',activation=0,signal=0)=>{
     const {center,u,v,w,sign=1,bones=null}=pose;
     // Keep the quaternion right-handed. Reflect through a local scale for
     // left-handed strokes so the skin, nails and forearm mirror together.
     root.scale.y=sign;
     root.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(V(...u),V(...v).multiplyScalar(sign),V(...w)));
     root.position.set(...center).multiplyScalar(1000);
-    if(previous===bones)return;
+    surfaceGroup.visible=mode==='player';
+    if(!surfaceGroup.visible){
+      if(!anatomy){anatomy=makeAnatomy();root.add(anatomy)}
+      anatomy.visible=true;anatomy.update(bones,mode,activation,signal);return;
+    }
+    if(anatomy)anatomy.visible=false;
+    if(sameBones(previous,bones))return;
     previous=bones;
-    weights??=bindSkin(source);
-    bendSkin(skin.geometry,source,weights,bones);
+    template.weights??=bindSkin(source);
+    bendSkin(skin.geometry,source,template.weights,bones);
     for(const [mesh,id] of nails){
       mesh.matrixAutoUpdate=false;
       if(!bones)mesh.matrix.identity();

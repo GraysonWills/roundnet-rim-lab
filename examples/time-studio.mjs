@@ -51,12 +51,10 @@ try{
  await measure('open');
  await page.locator('#speed').press('ArrowLeft');
  await measure('speed');
- await page.click('[data-panel=build]');
  await page.click('[data-angle="22"]');
  await measure('angle');
  await page.click('[data-angle="17"]');
  await measure('repeat');
- await page.click('[data-panel=spin]');
  await page.click('#goLow');
  await measure('low');
  // Both viewers share the hardware loader. The movement page initializes

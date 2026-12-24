@@ -4,7 +4,7 @@ import {compounds,decks,matchingWall,properties,options} from './dist/soft-physi
 import {stroke,strokes,brushes,materials} from './dist/angle-inputs.js';
 import {Recent,controlKey,shotKey,replayName} from './dist/shot-cache.js';
 import {recipe,presets,spin,lowHit,comparison} from './dist/studio-inputs.js';
-import {netMaterials,netSpec} from './dist/net-specs.js';
+import {netSpec} from './dist/net-specs.js';
 import {landingCall} from './dist/boundary.js';
 import {balls,ballFor,diameterOf} from './dist/ball-specs.js';
 
@@ -37,8 +37,8 @@ $('picks').innerHTML=Object.entries(presets).map(([k,v])=>
  '<button data-shot="'+k+'"><svg viewBox="0 0 44 28" aria-hidden="true"><path d="'+shapes[k]+'"/><circle cx="'+(k==='drop'?14:22)+'" cy="'+(k==='drop'?8:13)+'" r="3.5"/></svg>'+v.name+'</button>').join('');
 $('locks').innerHTML=locks.map(n=>'<button data-angle="'+n+'">'+n+'°</button>').join('');
 const fields={
+ pace:[['speed','Swing speed',3.5,8,.1,' m/s']],
  basics:[
- ['speed','Swing speed',3.5,8,.1,' m/s'],
  ['side','Brush across',-7,7,.1,' m/s',['right','left']],
  ['brush','Brush vertically',-7,7,.1,' m/s',['down','up']],
  ['twist','Wrist turn',-50,50,1,' rad/s']
@@ -59,24 +59,18 @@ const fields={
  direct:[['pitch','Downward tilt',-18,72,1,'°'],['yaw','Palm direction',-85,85,1,'°']],
  aiming:[['aim','Depth from center',-420,420,1,' mm'],['across','Side from center',-420,420,1,' mm']],
  foot:[['stance','Nearest toe from center',800,2750,5,' mm']],
- textile:[
- ['netCount','Cords each way',23,39,2,''],
- ['netRadius','Active weave radius',425,457.2,.1,' mm'],
- ['cordDiameter','Cord diameter',1.5,3.5,.1,' mm'],
- ['tension','Tension per cord',1,3.5,.1,' N'],
- ['netLoss','Mesh damping',.5,7,.1,'×']
- ],
- shellSize:[['diameter','Ball diameter',95,120,.1,' mm']],
  trial:[['angle','Trial angle',0,17,1,'°']],
- physical:[
- ['wall','Wall thickness',1.30,2.90,.01,' mm'],['pressure','Inflation',2,3.5,.05,' kPa'],
- ['temperature','Temperature',0,45,1,' °C']
+ incomingSpin:[
+ ['preTop','Forward rotation',-300,300,25,' rpm',['back','top']],
+ ['preSide','Sidespin',-300,300,25,' rpm',['↻','↺']],
+ ['preTwist','Twist',-300,300,25,' rpm']
  ],
- coefficients:[
- ['E','Shell stiffness at 20 °C',.9,8,.05,' MPa'],['rho','Density',900,1400,10,' kg/m³'],
- ['loss','Damping',.08,.4,.01,''],['mu','Hand friction',.2,.95,.01,''],['grip','Overall grip',0,1.5,.1,'×']
+ physical:[
+ ['pressure','Ball inflation',2,3.5,.05,' kPa'],['temperature','Temperature',0,45,1,' °C'],
+ ['grip','Overall grip',0,1.5,.1,'×']
  ]
 };
+const incomingKeys=new Set(fields.incomingSpin.map(([key])=>key));
 const inputs={};
 for(const [group,ranges] of Object.entries(fields))for(const [k,label,min,max,step,units,dirs] of ranges){
  const row=document.createElement('div');
@@ -105,10 +99,10 @@ for(const [group,ranges] of Object.entries(fields))for(const [k,label,min,max,st
  inputs[k]={input,row,show,min,max};
  input.oninput=()=>show(+input.value);
  input.onchange=()=>{
-   if(k==='diameter'&&q.placement)q.height+=(+input.value-q.diameter)/2;
    if(k==='height'&&!q.placement&&id!=='study'&&+input.value<500)fixPosition();
-   q[k]=+input.value;
-   if(['aim','across','netRadius'].includes(k)&&id!=='study'){
+   if(group==='incomingSpin'&&!Number(input.value))delete q[k];
+   else q[k]=+input.value;
+   if(['aim','across'].includes(k)&&id!=='study'){
      const range=Math.hypot(q.aim,q.across);
      if(range>q.netRadius-3){placeTarget(q.aim,q.across);return}
    }
@@ -119,19 +113,17 @@ for(const [group,ranges] of Object.entries(fields))for(const [k,label,min,max,st
    update();
  };
 }
-for(const [k,a] of [['compound',compounds],['lip',decks],['netMaterial',netMaterials]]){
- for(const [key,v] of Object.entries(a))$(k).add(new Option(v.name,key));
-}
+for(const [key,v] of Object.entries(decks))$('lip').add(new Option(v.name,key));
 function setMaterial(key){
  Object.assign(q,{compound:key},compounds[key]);
  q.wall=matchingWall(q);
 }
-const enums=['compound','lip','base','magnus','netMaterial','touch'],checks=['withLip','pips'];
+const enums=['lip','base','magnus','touch'],checks=['withLip','pips'];
 for(const k of [...enums,...checks])$(k).onchange=()=>{
  const v=$(k).value;
- if(k==='compound')setMaterial(v);
- else if(k==='touch'){
+ if(k==='touch'){
     q.touch=v;
+    if(view==='detail')scene?.reset(view,v);
     if(['index','two','fingers'].includes(v)){
       // Start a controlled fingertip drill. All pads stay active.
       setLow();
@@ -165,16 +157,17 @@ if(['manual','target'].includes(params.get('placement'))&&id!=='study')Object.as
 if(materials.includes(params.get('ball'))&&params.get('ball')!==q.compound)setMaterial(params.get('ball'));
 for(const [k,{min,max}] of Object.entries(inputs)){
  const x=+params.get(k);
- if(params.has(k)&&Number.isFinite(x)&&(k!=='netCount'||Number.isInteger(x)&&x%2===1)&&(k!=='aim'||id!=='study')&&(k!=='start'||id==='study')&&
+ if(params.has(k)&&Number.isFinite(x)&&(!incomingKeys.has(k)||x!==0)&&(k!=='aim'||id!=='study')&&(k!=='start'||id==='study')&&
    (x>=min&&x<=max||k==='angle'&&locks.includes(x))&&(k!=='angle'||Number.isInteger(x)))q[k]=x;
 }
 for(const k of checks)if(['0','1'].includes(params.get(k)))q[k]=params.get(k)==='1';
-for(const k of ['lip','base','touch','netMaterial'])if(Array.from($(k).options).some(o=>o.value===params.get(k)))q[k]=params.get(k);
+for(const k of ['lip','base','touch'])if(Array.from($(k).options).some(o=>o.value===params.get(k)))q[k]=params.get(k);
 if(params.has('lift')&&[0,.5,1].includes(+params.get('lift')))q.magnus=+params.get('lift');
 q.height=q.placement?Math.max(217+(q.diameter||108)/2,q.height):id==='study'?Math.max(320,Math.min(360,q.height)):Math.max(500,q.height);
 if(params.get('angle')==='bare')q.withLip=false;
 if(location.hash==='#basis')$('basis').open=true;
 if(location.hash==='#inspect')$('inspect').open=true;
+if(q.preSide||q.preTop||q.preTwist)$('incomingPanel').open=true;
 function url(){
  const p=new URLSearchParams({shot:id,set:q.host});
  if(q.ballId)p.set('ballId',q.ballId);
@@ -182,7 +175,7 @@ function url(){
  if(q.compound!==ref.compound||id==='study'){
    p.set('ball',q.compound);Object.assign(ref,compounds[q.compound]);ref.wall=matchingWall(ref);
  }
- for(const k of [...Object.keys(inputs),...checks,'lip','base','magnus','netMaterial','touch','hand','placement']){
+ for(const k of [...Object.keys(inputs),...checks,'lip','base','magnus','touch','hand','placement']){
    if(q[k]!=null&&(q[k]!==ref[k]||id==='study'&&['brush','speed','start'].includes(k))){
      p.set(k==='magnus'?'lift':k,checks.includes(k)?+q[k]:q[k]);
    }
@@ -198,6 +191,7 @@ $('share').onclick=async()=>{
 };
 buttons('shot',k=>{
  id=k;
+ if(view==='detail'&&q.touch!=='palm')scene?.reset(view,'palm');
  q=recipe(id,{...q,touch:'palm',flick:0,curl:0});
  if(q.placement&&q.height<370)q.roll=lowRoll(k);
  update();
@@ -217,16 +211,15 @@ buttons('host',k=>{if(k!==q.host){
  q.host=k;update()
 }});
 buttons('angle',v=>{q.angle=+v;update()});
-buttons('view',k=>{view=k;select('view',view);scene?.reset();draw()});
+buttons('view',k=>{view=k;select('view',view);scene?.reset(view,q.touch);draw()});
 $('mode').onchange=draw;
 $('axis').onchange=draw;
 $('ghost').onchange=()=>{if(shot){shot.control=$('ghost').checked?original:null;schedule();t=Math.min(t,clock.at(-1)[0]);draw()}};
-$('recenter').onclick=()=>{scene?.reset();draw()};
-$('match').onclick=()=>{q.wall=matchingWall(q);update()};
+$('recenter').onclick=()=>{scene?.reset(view,q.touch);draw()};
 $('resetSoft').onclick=()=>{
  if(id==='study')id='cut';
  q=defaults(id,q.host,q.ballId);view='follow';$('mode').value='skin';$('rate').value='smart';
- $('axis').checked=$('ghost').checked=true;scene?.reset();update();
+ $('axis').checked=false;$('ghost').checked=true;scene?.reset(view,q.touch);update();
 };
 function sync(){
  const recipe=presets[id];
@@ -251,7 +244,7 @@ function sync(){
  syncSetup();
  $('dial').hidden=!q.withLip;$('ghost').disabled=!q.withLip;
  $('lockLabel').textContent=q.withLip?q.angle+'° · '+(locks.includes(q.angle)?'Dial stop':'Virtual'):'Original rim';
- $('trial').hidden=q.angle>17;
+ $('trial').hidden=!q.withLip||q.angle>17;
  const a=properties(q);
  $('ballId').value=q.ballId||'';
  $('ballId').options[0].textContent='Match set · '+(q.host==='T'?'Atlas':'Big Ball');
@@ -310,8 +303,8 @@ async function readReplay(name,controller){
 }
 function update(){
  const pairing=q.ballId?{ballId:q.ballId}:{};
- const model='./?'+new URLSearchParams({set:q.host,...pairing});
- $('modelTab').href=model+'#model';$('ballTab').href=model+'#balls';
+ const model='./?'+new URLSearchParams({set:q.host,angle:q.angle,...pairing});
+ $('modelTab').href=model+'#model';$('flightTab').href=model+'#flight';$('ballTab').href=model+'#balls';
  $('moveTab').href='motion.html?'+new URLSearchParams({host:q.host,...pairing,shot:id,hand:q.hand||'R',touch:q.touch||'palm',style:q.height<400?'rally':'low',angle:q.angle,lip:+q.withLip});
  stop();
  if(id==='study'){
@@ -503,7 +496,7 @@ function report(){
  if(Math.abs(r.mass-.085)>.005)warnings.push('Ball mass is outside 80–90 g.');
  reportSetup(r,warnings);
  $('warning').hidden=!warnings.length;$('warning').textContent=warnings.join(' ');
- const stages=[['Hand release',r.handExit],['Net entry',r.entry],['Set exit',r.latest]];
+ const stages=[['First touch',r.strikeStart],['Hand release',r.handExit],['Net entry',r.entry],['Set exit',r.latest]];
  $('states').innerHTML=table(['Moment','Speed','Tilt','Top rpm','Side rpm','Twist rpm','Dent'],stages.map(([label,a],i)=>{
    const w=spin(a);
    return a?['<button data-state="'+i+'">'+label+'</button>',fmt(a.speed,2)+' m/s',fmt(a.angle)+'°',sign(w.top),sign(w.side),sign(w.twist),fmt(a.dent,2)+' mm']:[label,...Array(6).fill('—')];
@@ -546,26 +539,20 @@ buttons('reference',k=>{
  id='study';q={...options(a.set),E:a.E};$('mode').value='section';view='follow';
  update();$('motion').scrollIntoView({block:'start'});
 });
-let panel='spin',bounceJob,bounceKey,lastSetup;
-const setupKeys=['host','ballId','netMaterial','netRadius','netCount','cordDiameter','netLoss','tension','diameter','wall','compound','E','loss','temp','rho','mu','pressure','temperature','pips','grip','base','lip','withLip','angle','magnus'];
-const selectedBuild=()=>Object.fromEntries(setupKeys.map(k=>[k,q[k]]));
+let panel='spin';
 const panelHash=()=>panel==='spin'?'':'#'+panel;
 const inches=mm=>fmt(mm/25.4)+' in';
 function setPanel(k,change=true){
  panel=k;
- for(const name of ['spin','contact','build'])$(name).hidden=name!==panel;
+ for(const name of ['spin','contact'])$(name).hidden=name!==panel;
  select('panel',panel);
  if(change)history.replaceState(null,'',url()+panelHash());
- $('buildTab').toggleAttribute('aria-current',k==='build');
- if(k==='build')$('buildTab').setAttribute('aria-current','page');
- const shotTab=document.querySelector('nav a[href="studio.html"]');
- if(k==='build')shotTab.removeAttribute('aria-current');else shotTab.setAttribute('aria-current','page');
- if(k==='build'||k==='contact'){
+ if(k==='contact'){
    view='wide';select('view',view);
-   if(!busy&&shot){seek(shot.entry?.time??0);scene?.reset();pristine=true}
+   if(!busy&&shot){seek(shot.entry?.time??0);scene?.reset(view,q.touch);pristine=true}
  }else{
    view='follow';select('view',view);
-   if(!busy&&shot){seek(shot.stats[0].time);scene?.reset();pristine=true}
+   if(!busy&&shot){seek(shot.stats[0].time);scene?.reset(view,q.touch);pristine=true}
  }
 }
 function lowRoll(k){return lowHit(q,k).roll}
@@ -615,14 +602,6 @@ function syncSetup(){
  }
  $('hitReport').textContent='';
  map(null);
- const net=netSpec(q);
- $('netRead').textContent=fmt(net.pitch*1000)+' mm spacing · '+net.count*4+' cord ends · '+fmt(net.bridge*1000)+' mm gap to the opening. '+
-  (q.host==='P'?'Premier lists nylon replacement mesh.':'TITAN fiber is unconfirmed.')+' Cord sizes and wrap paths are estimates.';
- const key=JSON.stringify(selectedBuild());
- if(key!==bounceKey){
-   bounceJob?.terminate();bounceJob=null;bounceKey=key;
-   $('dropCheck').disabled=false;$('bounceRead').textContent='Drop from 1.5 m. Target 50 cm above the net.';
- }
 }
 function reportSetup(r,warnings){
  map(r);
@@ -641,17 +620,10 @@ function reportSetup(r,warnings){
   (p?'Peak load '+inches(1000*Math.hypot(p.x,p.y))+' from center. ':'')+
   (q.placement==='target'?'Solved tilt '+fmt(config.pitch)+'° and yaw '+fmt(config.yaw)+'°.':'');
 }
-function loadEquipment(a){
- const oldSize=q.diameter;
- for(const key of setupKeys)if(Object.hasOwn(a,key))q[key]=a[key];
- if(q.placement)q.height+=(q.diameter-oldSize)/2;
- update();
-}
 function initSetup(){
  buttons('panel',k=>setPanel(k));
- const page=()=>setPanel(['#contact','#build'].includes(location.hash)?location.hash.slice(1):'spin',false);
+ const page=()=>setPanel(location.hash==='#contact'?'contact':'spin',false);
  page();window.addEventListener('hashchange',page);
- $('buildTab').onclick=e=>{e.preventDefault();setPanel('build');$('settings').scrollIntoView({block:'nearest'})};
  $('goLow').onclick=$('low').onclick=()=>{
    setLow();setPanel('contact');update();
  };
@@ -675,51 +647,6 @@ function initSetup(){
    const point=new DOMPoint(e.clientX,e.clientY).matrixTransform($('aimMap').getScreenCTM().inverse());
    placeTarget(point.x,-point.y);
  };
- $('dropCheck').onclick=()=>{
-   bounceJob?.terminate();bounceJob=worker();
-   $('dropCheck').disabled=true;$('bounceRead').textContent='Dropping the ball…';
-   const done=msg=>{
-     $('bounceRead').textContent=msg;$('dropCheck').disabled=false;
-     bounceJob?.terminate();bounceJob=null;
-   };
-   bounceJob.onmessage=e=>{
-     const {bounce:b,error}=e.data;
-     done(error||fmt(100*b.height)+' cm rebound · '+fmt(b.sag)+' mm sag · '+fmt(b.force)+' N peak. Target 50 cm.');
-   };
-   bounceJob.onerror=()=>done('Could not run this drop.');
-   bounceJob.postMessage({options:q,drop:true});
- };
- const key='rim-lab-builds-11';
- let library=[];
- try{const items=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(items))library=items.slice(-20)}catch{}
- const menu=()=>{
-   $('library').length=1;
-   library.forEach((a,i)=>$('library').add(new Option(a.name,String(i))));
- };
- menu();
- $('saveBuild').onclick=()=>{
-   const name=$('buildName').value.trim()||'Build '+(library.length+1);
-   const item={name,settings:selectedBuild()};
-   library=[...library,item].slice(-20);
-   try{
-     localStorage.setItem(key,JSON.stringify(library));menu();$('buildName').value='';
-     $('saveStatus').textContent='Saved “'+name+'” on this device.';
-   }catch{$('saveStatus').textContent='Storage is unavailable. Copy the shot link to keep this setup.'}
- };
- $('library').onchange=()=>{
-   if($('library').value==='')return;
-   const item=library[+$('library').value];$('library').value='';
-   if(!item?.settings)return;
-   // Use the same bounded parameter validation as a shared shot.
-   const p=new URL(url());
-   p.searchParams.delete('ballId');
-   for(const [k,v] of Object.entries(item.settings)){
-     if(!setupKeys.includes(k)||k==='temp')continue;
-     p.searchParams.set(({host:'set',compound:'ball',magnus:'lift'})[k]||k,typeof v==='boolean'?+v:v);
-   }
-   p.hash='build';location.assign(p.href);
- };
- $('resetBuild').onclick=()=>loadEquipment(defaults('cut',q.host,q.ballId));
 }
 
 initSetup();

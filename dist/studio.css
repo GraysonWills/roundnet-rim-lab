@@ -158,12 +158,9 @@ main>details{order:4;margin-bottom:0}
 #settings .sets{margin:0 0 16px;background:#f5f8f8;border:1px solid #dce6e5}
 #settings .sets button[aria-pressed=true],.handed .pick button[aria-pressed=true]{background:#233e50}
 #settings .handed{display:grid;grid-template-columns:1fr 1.15fr;gap:10px}
-#touch,#placement,#netMaterial,#library,#buildName{width:100%;min-width:0;font-size:.88rem}
-#touch,#library{padding-inline:8px 24px;background-position:right 4px center}
-#placement,#buildName{margin-top:10px}
-#buildName{font:inherit;font-size:.91rem;border-radius:8px;border:1px solid #becfd2;padding:10px}
-#netMaterial{margin:5px 0 10px}
-#library{max-width:64%}
+#touch,#placement{width:100%;min-width:0;font-size:.88rem}
+#touch{padding-inline:8px 24px;background-position:right 4px center}
+#placement{margin-top:10px}
 #settings .line:first-child{margin-top:0}
 #goLow,.bounce button{background:#dff4ee;color:#006258;font-size:.87rem;padding:9px;border-radius:8px;width:100%;margin:11px 0 4px}
 #settings #hint{min-height:0}
@@ -180,8 +177,8 @@ main>details{order:4;margin-bottom:0}
 #settings .dialBox .line:first-child{margin-top:0}
 #settings .line label{max-width:68%}
 #settings .line output{white-space:nowrap}
-#spin,#build,#contact{scroll-margin-top:140px}
-#spin[hidden],#contact[hidden],#build[hidden]{display:none}
+#spin,#contact{scroll-margin-top:140px}
+#spin[hidden],#contact[hidden]{display:none}
 #settings .sets button,#settings .handed button{font-size:.84rem}
 @media(max-width:390px){#settings .handed{grid-template-columns:.9fr 1.1fr;gap:6px}#settings .line output{font-size:.77rem}#settings .line label{font-size:.81rem}}
 #settings .equipmentRow{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:7px;margin:0 0 9px;font-size:.84rem;color:var(--muted);font-weight:570}

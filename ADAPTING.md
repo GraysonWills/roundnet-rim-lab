@@ -110,7 +110,15 @@ To add a reusable preset, give it a stable key in `presets` in [studio-inputs.js
 
 For hand details, [hand-pads.js](dist/hand-pads.js) defines contact spheres and joints, [soft-geometry.js](dist/soft-geometry.js) maps the pose into court coordinates, and [hand-source.js](hand-source.js) bends the visible skin. The touch choices `palm`, `index`, `two`, `fingers` and `cup` select a starting pose. Every digit remains available to touch the ball. Inspect `result.parts` to see what actually happened. See [Movement](MOVEMENT.md) for whole-body motion.
 
+### Spin before the hand arrives
+
+In Shot studio, expand **Spin before contact**. The solver uses three optional rates in rpm. `preTop` rotates about the lateral axis, `preSide` about vertical and `preTwist` about the forward axis. The signs follow the fixed court axes for either hand. In the page, each slider spans −300 to +300 rpm. This is an exploratory range. The shell receives the angular velocity crossed with each point’s offset from the center. Its center starts at rest. The Full body view uses a moving feed with zero initial spin.
+
+For a fixed-swing comparison, choose **Contact → Fix my position & swing freely**. With automatic aim, a change in initial spin can also move the starting point or reorient the hand. In code, call `locate` once, then override the rates on the resulting shot before calling `simulate`. See [verify-incoming.mjs](verify-incoming.mjs) for all four pairings, impulse checks and cache behavior. `spin(result.strikeStart)` measures first touch and `spin(result.handExit)` measures release.
+
 ## Change the equipment
+
+Equipment construction parameters are available to scripts. The public interface keeps the set, ball and lip choices and omits the custom equipment editor.
 
 ### Ball
 
@@ -148,6 +156,8 @@ npm ci
 npm run build
 python3 -m http.server 8080 --directory dist
 ~~~
+
+Open [Roll simulation](http://localhost:8080/) to try the hand-free comparison. Run `node examples/check-views.mjs /path/to/chrome http://localhost:8080/` to exercise the three views, mixed equipment, pre-contact spin links, anatomy taps, downloads navigation and the old angle bookmark. Include the trailing slash.
 
 Open [Shot studio](http://localhost:8080/studio.html) over HTTP. The page uses WebGL 2 and module workers. Stop the server with Ctrl+C. [bundle.mjs](bundle.mjs) writes the assembly viewer, sampled section, movement and studio bundles, and the studio worker in `dist`. Edit the worker source in [soft-worker.js](soft-worker.js). Rebuild after shared edits and after regenerating replays. The build fingerprints each studio replay and worker for browser caching.
 
