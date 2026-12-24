@@ -59,4 +59,14 @@ try{
  await page.click('[data-panel=spin]');
  await page.click('#goLow');
  await measure('low');
+ // Both viewers share the hardware loader. The movement page initializes
+ // it independently of the studio's early request.
+ await page.click('#moveTab');
+ await page.waitForFunction(()=>{
+   const busy=document.querySelector('#busy');
+   if(busy?.textContent.includes('needs WebGL'))throw Error(busy.textContent);
+   return busy?.hidden&&document.querySelector('#report')?.textContent&&document.querySelector('#court canvas');
+ },null,{timeout:60000});
+ assert.deepEqual(errors,[]);
+ console.log('Movement lab opened with a rendered court and shot report.');
 }finally{await browser.close()}
