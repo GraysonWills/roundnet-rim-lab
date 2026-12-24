@@ -22,7 +22,7 @@ These are reference outputs from Node 23.9. Values are rounded. The apex measure
 
 | Host | Release | Bare apex | Lip apex | Bare landing | Lip landing | Peak lip load |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `P` Premier Spike | 657 rpm | 1.653 m | 2.033 m | 3.814 m | 3.650 m | 24.6 N |
+| `P` Premier Spike | 657 rpm | 1.571 m | 1.973 m | 3.917 m | 3.744 m | 29.2 N |
 | `T` Spikeball TITAN | 664 rpm | 1.496 m | 2.216 m | 3.761 m | 3.255 m | 38.2 N |
 
 For this cut, both modeled shots went higher and landed closer to center with the extension. Expect about 650–670 rpm off the hand and 38–42 N of peak lip load in these two runs. A different shot can clear the lip entirely. Check the load column before attributing a change to contact.
@@ -152,7 +152,7 @@ Add a new braid to `netMaterials` with the units documented there. Keep the assu
 For a new host, first measure the rail section, inner radius, installed height, sockets, hook spacing, cord path, hub geometry, feet and mass. Keep measured dimensions and estimates separate. The two included hosts have inferred sections and unresolved fit questions.
 
 1. Define the profile in [profiles.json](profiles.json). Coordinates are radial offsets from `R` and vertical offsets from the top, in mm. Use a closed clockwise outer loop. A two-number instruction ends a straight segment. Four numbers give a point on an arc and its endpoint. Avoid collinear arc points. [rail.js](rail.js) reverses the socket for the hollow section.
-2. Add the host to the explicit list in [bundle.mjs](bundle.mjs). Rebuild to generate `dist/sections.js` in meters. Check the section orientation, crown and normals. [verify-net.mjs](verify-net.mjs) assumes convex outer sections. A concave rail needs a different clearance test.
+2. Add the host to the explicit list in [bundle.mjs](bundle.mjs). Rebuild to generate `dist/sections.js` in meters. Check the section orientation, crown and normals. The Premier shell solver reconstructs a circular crown when the samples and both tangent walls agree within 1 µm. Otherwise it uses the sampled segments. If you change the section, verify both wall slopes, the crest offset and signed clearance against your dimensions in [verify-soft.mjs](verify-soft.mjs). [verify-net.mjs](verify-net.mjs) assumes convex outer sections. A concave rail needs a different clearance test.
 3. Audit host selection in [net-host.js](net-host.js), [hardware.js](hardware.js), [model-source.js](model-source.js), [soft-scene.js](soft-scene.js) and the studio controls. Several branches treat any unfamiliar key as one of the original two sets. Add explicit routing and a new test fixture.
 4. Review `feetOf` and `deck` in [impact.js](dist/impact.js), plus mass, inertia, contact search bounds and deck compliance in [soft-physics.js](dist/soft-physics.js). Both models assume five feet. A different opening or height also needs updates to solver constants, net limits, rendering and the low-hit conversion. Changing the profile alone cannot relocate the pivot.
 5. Inspect wrap clearance and clamp seating through the full angle range. The included assembly meshes are compiled assets. Their original CAD generators are outside this checkout. Use your own measured geometry to evaluate fit and check an unloaded sample before testing impacts. The physical lock positions are 12°, 17°, 22°, 27° and 32°. Intermediate trial angles are simulated orientations.

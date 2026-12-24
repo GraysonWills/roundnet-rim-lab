@@ -58,6 +58,44 @@ function closestPath(path){
  };
 }
 
+// Return the outward unit normal (radial, vertical) and signed clearance
+// in meters. Keep the segments crossing the lower sampling limit. Both
+// endpoints of a straight side can otherwise be lost below the crown.
+export function railContact(host){
+ const path=surfaces[host],first=path.findIndex(p=>p[1]>-.043),last=path.findLastIndex(p=>p[1]>-.043);
+ const top=path.slice(first,last+1);
+ if(host!=='P')return closestPath(top);
+ const segmented=()=>closestPath(path.slice(max(0,first-1),last+2));
+ if(first<1||last+1>=path.length||top.length<3)return segmented();
+ const [cx,cz]=top.reduce((a,b)=>a[1]>b[1]?a:b);
+ const edge=([x,z])=>((x-cx)**2+(z-cz)**2)/(2*(cz-z));
+ const radius=(edge(top[0])+edge(top.at(-1)))/2;
+ const centerZ=cz-radius;
+ const normal=([x,z],[u,v])=>{
+   const n=Math.hypot(x-u,z-v);
+   return [(z-v)/n,(u-x)/n];
+ };
+ const [ix,iz]=normal(path[first-1],path[first]),[ox,oz]=normal(path[last],path[last+1]);
+ // Only reconstruct a circular crown where the sampled points and both
+ // tangent walls agree within 1 micrometer. Other sections use their path.
+ const tangent=([x,z],nx,nz)=>Math.hypot(x-cx-radius*nx,z-centerZ-radius*nz)<1e-6;
+ if(!(radius>0&&ix<0&&ox>0&&iz>0&&oz>0&&tangent(top[0],ix,iz)&&tangent(top.at(-1),ox,oz))
+    ||top.some(([x,z])=>abs(Math.hypot(x-cx,z-centerZ)-radius)>1e-6))return segmented();
+ const out=[0,0,0];
+ return (x,z)=>{
+   const dx=x-cx,dz=z-centerZ;
+   // The cap spans different angles on either side of its offset crest.
+   if(dz>0&&dx*iz>=dz*ix&&dx*oz<=dz*ox){
+     const d=sqrt(dx*dx+dz*dz);
+     out[0]=dx/d;out[1]=dz/d;out[2]=d-radius;
+   }else{
+     const inner=dx*ix+dz*iz,outer=dx*ox+dz*oz;
+     out[0]=inner>outer?ix:ox;out[1]=inner>outer?iz:oz;out[2]=max(inner,outer)-radius;
+   }
+   return out;
+ };
+}
+
 // 'path' retains every contact and peak time but omits display buffers
 // for the comparison ghost, which uses the center of mass only.
 export function simulate(input={},record=true,probeReport=null){
@@ -101,7 +139,7 @@ export function simulate(input={},record=true,probeReport=null){
  const h=new Float64Array(points.length),hv=h.slice(),hf=h.slice();
  const skin=balls[ball],tip=skin.relief/skin.pipRadius;
  const surface=deck(q.angle,q.host),toe=surface[0][0];
- const rail=closestPath(surfaces[q.host].filter(a=>a[1]>-.043)),lip=closestPath(surface);
+ const rail=railContact(q.host),lip=closestPath(surface);
  const feet=feetOf(q.host),{mass:frameM,x:xcg}=frameBalance(q);
  const frameI=.2912+frameM*xcg*(.53-xcg),K=q.base==='grass'?19000:55000;
  const rest=feet.map(a=>frameM*g/5*(1+2*xcg*a[0]/(a[0]**2+a[1]**2)));

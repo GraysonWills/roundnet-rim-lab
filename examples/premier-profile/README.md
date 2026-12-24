@@ -1,4 +1,6 @@
-# Premier Spike rim silhouette comparison
+# Earlier centered Premier Spike comparison · P04
+
+See the [current P05 offset study](../premier-offset/README.md) for the revised profile.
 
 The [manufacturer’s assembly clip](https://www.premierspike.com/cdn/shop/videos/c/vp/0c0b4bd6685847be809723fe87f1d72c/0c0b4bd6685847be809723fe87f1d72c.HD-1080p-7.2Mbps-31711345.mp4?v=0#t=7.85) shows the rim upside down at 7.85 seconds and upright at 8.85 seconds. Each view is uncalibrated. The 16° and 19° shapes fit too similarly to identify the commercial part's angle. These are plausibility checks. Do not infer clamp fit, strength, tolerances or a measured section from these comparisons.
 
@@ -33,7 +35,7 @@ The check reopens the public video, decodes two frames in memory and compares th
 
 The 16° and 19° trials differ by about 3% or less in robust cost in all six comparisons. Their order reverses at the longest assumed focal length. Larger angles fit some scenarios better. This material does not establish a unique angle or a verified width. An end-on photograph with a ruler in the section plane and midspan caliper readings at known heights would give much stronger constraints.
 
-## Why the prototype uses 16°
+## Why P04 used 16°
 
 The projection checks only use exterior outlines. In the prototype, the 22 × 29 mm illustrative socket has upper corners of radius 4 mm. The center of the left fillet is 16 mm from the inner edge and 35 mm above the base. The corresponding 5 mm base corner is centered at (5, 5) mm. For an angle θ from vertical the perpendicular gap from the socket corner to the straight flank in this sketch is
 

@@ -93,6 +93,21 @@ function checkSeat(host,q){
     const r=Math.hypot(xyz[i],xyz[i+1]),z=xyz[i+2]-profiles.height;
     assert(planes.some(([a,b,x,y])=>(r-a)*x+(z-b)*y>=0),'Wrap vertex inside modeled rail');
   }
+  // A chord can enter the sloped wall even if all three corners are clear.
+  // Require one supporting plane per Premier triangle. The radial difference
+  // between a barycentric blend of radii and the radius of the blended point
+  // is bounded by d²/(6*rMin), from the weighted pairwise distance identity.
+  if(host==='P')for(let i=start;i<xyz.length;i+=9){
+    const vertices=[0,3,6].map(j=>[Math.hypot(xyz[i+j],xyz[i+j+1]),xyz[i+j+2]-profiles.height]);
+    const d2=Math.max(...[0,3,6].map(j=>{
+      const a=i+j,b=i+(j+3)%9;
+      return (xyz[a]-xyz[b])**2+(xyz[a+1]-xyz[b+1])**2;
+    }));
+    const rMin=Math.min(...vertices.map(([r])=>r))-Math.sqrt(d2);
+    assert(rMin>0);
+    assert(planes.some(([a,b,x,y])=>vertices.every(([r,z])=>
+      (r-a)*x+(z-b)*y>=Math.max(0,x)*d2/(6*rMin))),'Premier wrap facet crosses the rail');
+  }
   rim.geometry.dispose();rim.material.dispose();
 }
 for(const host of ['P','T'])for(const q of [

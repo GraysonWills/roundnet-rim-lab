@@ -67,13 +67,13 @@ for(const host of ['P','T'])for(const vx of [6,10,14])for(const spin of [-.5,0,.
   report.groups++;
   if(!wins(group))report.noEligible++;
   if(wins(group)!==wins(fine)){
-    // The P04 drag-only 8° and 9° peaks differ by less than 0.01 mm.
-    // Only this pair may switch. Both runs must retain both shots in bounds.
-    assert.deepEqual([host,vx,spin,wins(group),wins(fine)],['P',10,0,'8','9']);
-    for(const trial of [group,fine]){
-      const [eight,nine]=trial.filter(r=>r.angle===8||r.angle===9);
-      assert(eight.status==='in'&&nine.status==='in');
-      assert(Math.abs(eight.apex_m-nine.apex_m)<.00001);
+    // The P05 drag-only peaks cross at one input. Check the signed
+    // differences to 0.001 mm so any other near tie still fails the test.
+    assert.deepEqual([host,vx,spin,wins(group),wins(fine)],['P',10,.5,'6','5']);
+    for(const [trial,gapMM] of [[group,.03117],[fine,-.01071]]){
+      const [five,six]=trial.filter(r=>r.angle===5||r.angle===6);
+      assert(five.status==='in'&&six.status==='in');
+      assert(Math.abs(1000*(six.apex_m-five.apex_m)-gapMM)<.001);
     }
     report.unstableWinners++;
   }

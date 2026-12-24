@@ -101,7 +101,9 @@ function wrap(k, weave, hooks, add) {
   for(let j=crest;j<=outside;j++){
     const a=section[j],b=section[j+1],c=section[j-1];
     const t=a.clone().sub(c).normalize().add(b.clone().sub(a).normalize()).normalize();
-    const pad=radius+.23;
+    // Account for the chords of the rendered wrap on the longer outer slope.
+    // The 3.5 mm braid otherwise clips the Premier wall between stations.
+    const pad=radius+(k==='P' ? .5 : .23);
     path.push([a.x-t.y*pad,top+a.y+t.x*pad,-t.y,t.x]);
   }
   // The hem is seated against each projecting hook. Its unsupported spans
