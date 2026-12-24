@@ -62,8 +62,10 @@ body.rolling .workbench .visual{background:#102d3c}
 .modelLinks,.switcher{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .modelLinks a,.switcher a{font-weight:590;text-decoration:none}
 .modelLinks{margin:-4px 0 12px}
-body .switcher{font-size:.95rem;padding:0 0 14px;margin-bottom:15px;border-bottom:1px solid var(--line)}
-.switcher strong{font-weight:650}
+body .switcher{display:grid;grid-template-columns:1fr 1.28fr 1fr;gap:2px;border-radius:10px;padding:3px;margin-bottom:15px;background:#edf3f3;font-size:.84rem;text-align:center;line-height:1.2}
+.switcher>*{padding:9px 2px;border-radius:8px;align-self:stretch;display:grid;place-items:center}
+.switcher strong{font-weight:650;background:white;color:var(--ink);box-shadow:0 1px 4px #152e401a}
+.switcher a{color:var(--teal)}
 #settings #tabs{display:grid;grid-template-columns:1fr 1fr}
 #settings .dialBox{margin-top:16px}
 #settings #pace .line{margin-top:12px}
@@ -168,7 +170,6 @@ body.showSwing{background:#f6f9f8}
 }
 @media(max-width:410px){
  .studyLinks a{font-size:clamp(.71rem,3.15vw,.82rem);padding:9px 3px;white-space:normal;text-align:center}
- .studyLinks a:nth-child(3){flex:1.55}
 }
 .studioTools button.copied{background:#d9f4ec;color:#005d51}
 .studioTools button.copied svg{display:none}

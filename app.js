@@ -55,7 +55,7 @@ function equipmentLinks(){
  const options='&angle='+angle+(ballId?'&ballId='+ballId:'');
  const studio='studio.html?set='+host+options;
 
- $('studioTab').href=studio+'&lab=cut';
+ $('studioTab').href=studio+'&serve=cut';
  $('flexBall').href=$('seeSoft').href=studio+'&shot=cut';
  $('swap').href=sim?'#model':'#flight';
  if(host!=='T'||(ballId||host)!=='T'||!state.showBall)state.storage=false;
@@ -403,8 +403,8 @@ function route(){
    cam='auto';
  }
  const boundary=location.hash==='#flight/boundary';
- sim=!location.hash||!!selected||boundary||['#flight','#flight/line','#flight/fast','#flight/grip'].includes(location.hash);
- if(location.hash==='#flight'||!location.hash){
+ sim=!!selected||boundary||['#flight','#flight/line','#flight/fast','#flight/grip'].includes(location.hash);
+ if(location.hash==='#flight'){
    state.mode='coupled';state.plot='replay';cam='auto';state.side='lip';
  }
  if(!sim&&!angles.includes(state.angle))state.angle=17;
@@ -426,7 +426,7 @@ function route(){
    }
    state.mode='coupled';state.plot='replay';cam='auto';
  }else if(state.view==='ball'||location.hash==='#full')state.view='full';
- if(location.hash==='#model'){
+ if(!location.hash||location.hash==='#model'){
    // Keep explicit equipment selections from a shared link or prior edits.
    if(!params.has('set')&&!params.has('ballId'))Object.assign(state,{host:'P',ballId:'T'});
    opening=!reduced.matches&&!failed;
@@ -466,7 +466,7 @@ function route(){
  if(sim){
    calculate();
    if(location.hash==='#flight/grip')jump('lip');
-   else if(!location.hash||location.hash==='#flight')previewRoll();
+   else if(location.hash==='#flight')previewRoll();
  }else inspect()
 }
 for(const id of ['modelTab','flightTab'])$(id).addEventListener('click',e=>{
