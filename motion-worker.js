@@ -7,7 +7,7 @@ async function run(s){
  const ballId=ballFor(s);
  // Preserve the original names for matched pairs only. A mixed setup can
  // fall back to a live solve if its own replay is missing or mismatched.
- if(Object.keys(ref).every(key=>s[key]===ref[key])&&typeof DecompressionStream!=='undefined'){
+ if(!s.serveKind&&Object.keys(ref).every(key=>s[key]===ref[key])&&typeof DecompressionStream!=='undefined'){
    try{
      const suffix=ballId===s.host?'':'-'+ballId;
      const response=await fetch('replays/move-'+s.host+'-'+s.style+suffix+'.bin');
