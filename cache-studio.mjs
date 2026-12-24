@@ -9,7 +9,7 @@ const ballId=(hand?fourth:third)??host;
 const source=recipe(id,options(host,ballId));
 const q=locate(hand?lowHit({...source,hand},id):source);
 const r=simulate(q);
-r.control=comparison(simulate({...q,withLip:false}));
+r.control=comparison(simulate({...q,withLip:false},'path'));
 const buf=gzipSync(encode(r));
 writeFileSync('dist/replays/'+host+'-'+id+(hand?'-low-'+hand:'')+(host!==ballId?'-'+ballId:'')+'.bin',buf);
 const fmt=n=>n?.toFixed(2);

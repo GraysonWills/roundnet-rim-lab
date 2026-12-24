@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
 const esbuild=require('esbuild');
@@ -10,7 +11,18 @@ const converter=await esbuild.build({stdin:{contents:`import {profiles,contour} 
 const output={exports:{}};
 new Function('module','require',converter.outputFiles[0].text)(output,require);
 fs.writeFileSync('dist/sections.js','// Generated from profiles.json and rail.js in meters.\nexport const surfaces='+JSON.stringify(output.exports.surfaces)+';\n');
-const lab=await esbuild.build({entryPoints:['soft-app.js'],nodePaths:[process.env.NODE_PATH].filter(Boolean),bundle:true,minify:true,write:false});
+// Serve the shot solver in one request. Change cache keys only when the
+// corresponding worker or precomputed frame file changes.
+const revision=bytes=>createHash('sha256').update(bytes).digest('hex').slice(0,16);
+const worker=await esbuild.build({entryPoints:['soft-worker.js'],format:'esm',bundle:true,minify:true,write:false});
+const engine=worker.outputFiles[0].contents;
+fs.writeFileSync('dist/soft-worker.js',engine);
+const revisions={};
+for(const file of fs.readdirSync('dist/replays').sort()){
+  if(/^[PT]-.*\.bin$/.test(file))revisions[file.slice(0,-4)]=revision(fs.readFileSync('dist/replays/'+file));
+}
+const define={STUDIO_WORKER_VERSION:JSON.stringify(revision(engine)),STUDIO_REVISIONS:JSON.stringify(revisions)};
+const lab=await esbuild.build({entryPoints:['soft-app.js'],nodePaths:[process.env.NODE_PATH].filter(Boolean),define,bundle:true,minify:true,write:false});
 fs.writeFileSync('dist/soft-lab.js',lab.outputFiles[0].text.replace(/[ \t]+$/gm,'')+'\n/*\n'+license+'\n*/\n');
 const motion=await esbuild.build({entryPoints:['motion-app.js'],nodePaths:[process.env.NODE_PATH].filter(Boolean),bundle:true,minify:true,write:false});
 fs.writeFileSync('dist/motion-lab.js',motion.outputFiles[0].text.replace(/[ \t]+$/gm,'')+'\n/*\n'+license+'\n*/\n');

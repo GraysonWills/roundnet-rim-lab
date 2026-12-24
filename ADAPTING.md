@@ -2,7 +2,7 @@
 
 Start with the smallest experiment that answers your question. A different weave or ball size needs only a scenario file. A different rim cross-section changes the contact surface, the visible assembly and the checks for fit.
 
-[Run an experiment](#run-an-experiment) · [Read the results](#read-the-results) · [Change a swing](#change-a-swing) · [Change the equipment](#change-the-equipment) · [Rebuild and verify](#rebuild-and-verify)
+[Run an experiment](#run-an-experiment) · [Read the results](#read-the-results) · [Measure a shot](#measure-a-shot) · [Change a swing](#change-a-swing) · [Change the equipment](#change-the-equipment) · [Rebuild and verify](#rebuild-and-verify)
 
 ## Run an experiment
 
@@ -56,7 +56,7 @@ A studio shot follows four steps.
 3. `locate(q)` resolves the initial placement.
 4. `simulate(placed, false)` runs contacts and flight without saving the dense animation frames. Use `simulate(placed)` to keep those frames. The final inputs are available as `result.q`.
 
-In the browser, [soft-app.js](soft-app.js) reads controls and shared links, then calls [soft-worker.js](dist/soft-worker.js). The worker loads a matching replay or starts the same calculation as the examples. [soft-scene.js](soft-scene.js) plays the recorded frames. [air.js](dist/air.js) supplies the drag and spin forces and projects the remaining flight once the ball clears the set.
+In the browser, [soft-app.js](soft-app.js) reads controls and shared links, then calls [soft-worker.js](soft-worker.js). The page downloads just the selected replay when the settings match a preset. The worker checks its inputs or runs the same calculation as the examples. [soft-scene.js](soft-scene.js) plays the recorded frames. [air.js](dist/air.js) supplies the drag and spin forces and projects the remaining flight once the ball clears the set.
 
 The ground under the net center is the origin. The hitter faces +X. +Y points to the hitter's left and +Z points up. The active extension sits toward +X. Coordinates stay fixed when a player changes hands.
 
@@ -73,6 +73,22 @@ The ground under the net center is the origin. The hitter faces +X. +Y points to
 | `flight.range` and `range` | The first uses meters. The second uses feet and feeds [landingCall](dist/boundary.js). Pass the unrounded value. |
 
 Check for missing events before using them. A null `flight` means the solve did not establish a clear landing. A nonpositive reading of `handClear` flags possible interference. A landing call covers an untouched rally shot only. The flight projection stops at first ground contact. The model does not predict subsequent bounces, player legality, clamp retention or part failure.
+
+## Measure a shot
+
+With the [local server](#rebuild-and-verify) running, open another terminal at the repository root. Replace the example path with your Chromium or Chrome executable.
+
+~~~sh
+node examples/time-studio.mjs /path/to/chrome
+~~~
+
+[The timing script](examples/time-studio.mjs) opens Premier Spike with a standard cut, reduces swing speed from 7 to 6.9 m/s, changes the dial from 17° to 22°, returns to 17° and tries a two-inch low hit. The columns estimate milliseconds to the first rendered shot and to the same shot with the bare comparison available. They include browser work. The opening row also includes the 3D setup. For a useful comparison, serve the two revisions on different ports, pass the full studio URL as a second argument, alternate runs and compare medians on the same device.
+
+- **A new swing** requires solving hand contact and the trajectory. Profile [the solver](dist/soft-physics.js) and [shell calculations](dist/shell-kernels.js) if these edits feel slow. Keep the mesh, integration step and summation order fixed when benchmarking a speed change.
+- **A dial change** uses the same aim only when no aiming trial approached the rail. The solver calculates a new interaction with the lip. The bare trajectory can be shared if all its initial conditions match.
+- **Returning to a recent shot** should recover its frames from memory. [The cache](dist/shot-cache.js) uses the actual ball, equipment, placement and swing. A stance guide is visual. New pressure, spin, fingers or ball settings require a new result.
+
+Run `node verify-cache.mjs` and `node verify-performance.mjs` after changing reuse behavior. The second compares complete and compact trajectories, then transfers the buffers and repeats a shot to check every deformation field. Timings are device-dependent and are kept out of the pass criteria.
 
 ## Change a swing
 
@@ -133,7 +149,7 @@ npm run build
 python3 -m http.server 8080 --directory dist
 ~~~
 
-Open [Shot studio](http://localhost:8080/studio.html) over HTTP. The page uses WebGL 2 and module workers. Stop the server with Ctrl+C. [bundle.mjs](bundle.mjs) writes the assembly viewer `dist/model.js`, the sampled section `dist/sections.js` and the studio bundle `dist/soft-lab.js`. Edit their sources. The worker [soft-worker.js](dist/soft-worker.js) imports solver modules directly. Rebuild after shared edits to keep the page and worker in sync.
+Open [Shot studio](http://localhost:8080/studio.html) over HTTP. The page uses WebGL 2 and module workers. Stop the server with Ctrl+C. [bundle.mjs](bundle.mjs) writes the assembly viewer, sampled section, movement and studio bundles, and the studio worker in `dist`. Edit the worker source in [soft-worker.js](soft-worker.js). Rebuild after shared edits and after regenerating replays. The build fingerprints each studio replay and worker for browser caching.
 
 After changes to physics, placement, geometry or recipes, regenerate affected replays. For a single changed cut on Premier Spike, run the following commands. The last two produce low hits for both hands.
 
@@ -145,7 +161,7 @@ node cache-studio.mjs P cut L
 
 For shared changes, use the [full cache loop](REPLAY.md#shot-studio) and include any new IDs. A standard replay includes the bare control. [replay-codec.js](dist/replay-codec.js) rounds the display fields for storage and preserves scalar results at full precision. Use live frames when integrating the pressure field.
 
-The worker gunzips the `.bin` body itself. Serve these files as raw bytes without an HTTP `Content-Encoding: gzip` header. A missing cache triggers a new solve. A stale but readable cache can silently replay old behavior. Reload the page after rebuilding to clear in-memory results.
+The worker gunzips the `.bin` body itself. Serve these files as raw bytes without an HTTP `Content-Encoding: gzip` header. A missing file, a download exceeding five seconds or a mismatch in the input settings triggers a fresh calculation. Input checks cannot detect a change to the underlying physics if you retained the old files. Regenerate affected replays, run `npm run build` and reload to clear the in-memory results.
 
 ~~~sh
 npm test

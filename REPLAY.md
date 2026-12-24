@@ -51,7 +51,7 @@ Check the model on both hosts, then choose Rim sweep, play the Roll shot, pause 
 
 ## Shot studio
 
-Open `studio.html` or `studio.html?shot=side&set=T`. The studio supports cut, reverse, drop, top, side and flat hand motions on both sets. The deformation URL redirects with all parameters intact. Angle-study links preserve the fixed short swing and its initial position. The earlier controlled tests stay at `bench.html#flight` and use their own input convention. Build the renderer with `node bundle.mjs` using the same Node and NODE_PATH as above. The module worker in `dist/soft-worker.js` and the page both need HTTP.
+Open `studio.html` or `studio.html?shot=side&set=T`. The studio supports cut, reverse, drop, top, side and flat hand motions on both sets. The deformation URL redirects with all parameters intact. Angle-study links preserve the fixed short swing and its initial position. The earlier controlled tests stay at `bench.html#flight` and use their own input convention. Build the renderer and [studio worker](soft-worker.js) with `node bundle.mjs` using the same Node and NODE_PATH as above. The module worker in `dist/soft-worker.js` and the page both need HTTP.
 
 Each recipe in `dist/studio-inputs.js` defines the motion of a palm and articulated fingers around a flexible ball. Motion combines the palm-normal approach with two orthogonal brush components and a variable wrist angle. The UI displays wrist travel from nominal strike until rest. The query string and exported inputs use rad/s, with constant angular speed for 9 ms and linear deceleration for 21 ms. Each contact point uses the moving hand’s velocity including the cross product of wrist angular velocity and offset. Integrated contact torque and angular momentum are checked on all three axes. Forward is +X, left +Y, up +Z. RPM components use fixed court axes. For a horizontal +X shot, positive Y spin is topspin and positive Z spin bends the path left. The guides show the current spin vector. Displayed release components are taken at the first unloaded frame following the final hand contact.
 
@@ -61,7 +61,11 @@ The nominal 457.2 mm radius uses 31 cords each way. The builder varies pitch, ar
 
 In the automatic distance mode an isolated 58 ms run estimates the flight to the net plane. Translating the hand and ball together targets the selected net position. The actual simulation reruns from rest, including hand contact and approach. The bare control shares the same starting conditions. After clearance the display matches the projected trajectory with constant angular velocity. The shell visually relaxes over 10 ms while the frame stays at its last solved position. The ghost follows the original set on the same clock. Auto slow gives more screen time to contact. Fixed rates and exported times use seconds. Aimed shots can also transition above the set after 28 ms free of contact if the descending path clears a conservative envelope. Unresolved landings are flagged.
 
-The twelve basic and four low-cut replays use gzip-compressed frame data. The codec quantizes only display geometry, stress and pressure. Dynamics and reported spin retain full precision. Each edited shot launches a new worker and cancels superseded requests. Regenerate all default pairs after changing any dynamics, contact geometry or starting recipe.
+The 32 compressed studio replays cover six standard swings plus left and right low cuts for each of four set and ball pairings. The page starts the selected file while the worker and renderer initialize. It skips downloads for custom shots. The codec quantizes only display geometry, stress and pressure. Dynamics and reported spin retain full precision.
+
+During tuning, the page keeps four recent full results and up to twelve bare comparison paths. New edits cancel unfinished requests and calculations. The two workers can stay ready for 60 seconds after completing a job. Each retains at most four ball meshes and four pip layouts. The live solver advances strand motion from the first cord load, including waves after separation. The bare ghost uses `simulate(q, 'path')` with `q.withLip` set to false. It follows the same force calculation and samples the same times. It keeps center coordinates and omits display arrays and peak wall stress. Use the normal full recording for stress analysis.
+
+See [Measure a shot](ADAPTING.md#measure-a-shot) for a browser benchmark and regression checks. Regenerate all affected pairs after changing dynamics, contact geometry or starting recipes. Rebuild after the last replay to refresh the file revisions.
 
 ```sh
 mkdir -p dist/replays
@@ -84,6 +88,7 @@ do
   node cache-studio.mjs "$host" cut R "$other"
   node cache-studio.mjs "$host" cut L "$other"
 done
+npm run build
 node verify-hand-step.mjs --write
 node verify-studio.mjs
 node verify-codec.mjs

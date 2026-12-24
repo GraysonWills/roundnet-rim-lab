@@ -15,8 +15,7 @@ const mesh=(parent,g,m)=>{const obj=new T.Mesh(g,m);parent.add(obj);return obj};
 const standard=(color,props)=>new T.MeshStandardMaterial({color,roughness:.58,...props});
 const attr=(g,n,a,d=3)=>g.setAttribute(n,new T.BufferAttribute(a,d));
 const tau=2*PI;
-async function attachment(parent){
- const parts=await loadHardware();
+function attachment(parent,parts){
  const deck=new T.Group(),root=new T.Group(),dial=new T.Group();
  parent.add(root);root.position.z=203.2;
  root.add(deck,dial);deck.position.set(17,0,-13);dial.position.set(61,0,-51);
@@ -380,6 +379,7 @@ function flightGuide(scene){
  return {fit,update};
 }
 export async function setupScene(view){
+ const hardware=loadHardware();
  const scene=new T.Scene(),renderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
  const canvas=renderer.domElement;
  renderer.localClippingEnabled=true;renderer.setPixelRatio(min(2,devicePixelRatio));view.prepend(canvas);
@@ -400,7 +400,7 @@ export async function setupScene(view){
     }
     fitKey=key;net=wovenNet(q);host=frame(q.host==='T',q);set.add(host,net.mesh);
  }
- const parts=await attachment(set);
+ const parts=attachment(set,await hardware);
  const grid=new T.GridHelper(3000,24,0x456675,0x42626e);
  grid.rotation.x=PI/2;grid.material.transparent=true;grid.material.opacity=.26;scene.add(grid);
  const spin=spinGuide(scene),air=flightGuide(scene),shadow=ballShadow(scene),approach=approachGuide(hand);

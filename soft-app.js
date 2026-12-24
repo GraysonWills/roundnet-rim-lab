@@ -2,7 +2,8 @@ import trials from './stiffness.json' with {type:'json'};
 import {setupScene} from './soft-scene.js';
 import {compounds,decks,matchingWall,properties,options} from './dist/soft-physics.js';
 import {stroke,strokes,brushes,materials} from './dist/angle-inputs.js';
-import {recipe,presets,spin,lowHit} from './dist/studio-inputs.js';
+import {Recent,controlKey,shotKey,replayName} from './dist/shot-cache.js';
+import {recipe,presets,spin,lowHit,comparison} from './dist/studio-inputs.js';
 import {netMaterials,netSpec} from './dist/net-specs.js';
 import {landingCall} from './dist/boundary.js';
 import {balls,ballFor,diameterOf} from './dist/ball-specs.js';
@@ -21,7 +22,8 @@ const params=new URLSearchParams(location.search),host=params.get('set')==='T'?'
 let id=Object.hasOwn(presets,params.get('shot'))?params.get('shot'):'cut';
 let q=defaults(id,host),scene,shot,keep,original,main,other,job=0,busy=true;
 let t=0,playing=0,view='follow',clock=[],pristine=true,progress,controlState='';
-const memory=new Map(),bareCache=new Map();
+const memory=new Recent(4),bareCache=new Recent(12);
+let download;
 const locks=[12,17,22,27,32],surfaces=['Hand','Net','Rim','Lip'];
 const shapes={
  cut:'M3 22C6 5 20 22 41 4M33 4h8v8',
@@ -111,7 +113,7 @@ for(const [group,ranges] of Object.entries(fields))for(const [k,label,min,max,st
      if(range>q.netRadius-3){placeTarget(q.aim,q.across);return}
    }
    if(k==='stance'&&shot&&!busy){
-     if(q.placement)shot.q={...shot.q,stance:q.stance};
+     if(q.placement)shot={...shot,q:{...shot.q,stance:q.stance}};
      sync();report();draw();history.replaceState(null,'',url()+panelHash());return;
    }
    update();
@@ -256,9 +258,6 @@ function sync(){
  $('ballInfo').textContent=balls[ballFor(q)].name+' · '+fmt(1000*a.mass)+' g · '+fmt(2000*a.R,2)+' mm diameter';
  $('materialRead').textContent='At '+q.temperature+' °C the shell stiffness is '+fmt(a.E/1e6,2)+' MPa and the plate stiffness is '+fmt(a.Ep,0)+' MPa.';
 }
-function remember(map,key,r,limit=4){
- map.set(key,r);if(map.size>limit)map.delete(map.keys().next().value);
-}
 function block(msg){
  $('busy').textContent=msg;$('busy').hidden=!msg;
  busy=!!msg;
@@ -268,11 +267,46 @@ function block(msg){
  $('ghost').disabled=busy||!q.withLip;
 }
 function fail(msg){
- clearTimeout(progress);main?.terminate();other?.terminate();shot=null;original=null;
+ ++job;cancel();shot=null;original=null;
  block(msg);
 }
 function worker(){
- return new Worker('soft-worker.js',{type:'module'});
+ return new Worker('soft-worker.js?v='+STUDIO_WORKER_VERSION,{type:'module'});
+}
+// A running solve owns its worker exclusively. Interrupt superseded jobs,
+// but keep two completed workers warm during interactive tuning.
+function cancel(){
+ clearTimeout(progress);download?.abort();download=null;
+ main?.terminate();other?.terminate();main=other=null;
+}
+function workerSlot(){
+ let idle,timer;
+ return {
+   take(){
+     clearTimeout(timer);
+     const w=idle||worker();idle=null;return w;
+   },
+   release(w){
+     w.onmessage=w.onerror=null;idle=w;
+     timer=setTimeout(()=>{idle.terminate();idle=null},60000);
+   }
+ };
+}
+const primary=workerSlot(),ghost=workerSlot();
+
+// Start only the requested compressed replay, in parallel with worker
+// startup and WebGL initialization. A failed download falls back to a solve.
+async function readReplay(name,controller){
+ const timer=setTimeout(()=>controller.abort(),5000);
+ const {signal}=controller;
+ try{
+   const version=STUDIO_REVISIONS[name];
+   if(!version)return null;
+   const response=await fetch('replays/'+name+'.bin?v='+version,{signal});
+   if(response.ok)return await response.arrayBuffer();
+ }catch{/* An edit or a slow connection can interrupt the download. */}
+ finally{clearTimeout(timer)}
+ return null;
 }
 function update(){
  const pairing=q.ballId?{ballId:q.ballId}:{};
@@ -285,39 +319,37 @@ function update(){
  }
  sync();
  const seq=++job;
- main?.terminate();other?.terminate();clearTimeout(progress);
- const k=url();
- if(job>1)history.replaceState(null,'',k+panelHash());
+ cancel();
+ const input={...q},k=shotKey(input);
+ if(job>1)history.replaceState(null,'',url()+panelHash());
  original=shot=null;controlState='';
  block('Loading the shot…');
- const ref=defaults(id,q.host,q.ballId);
- const standard=id!=='study'&&Object.keys(q).every(a=>q[a]===ref[a]);
- const near=id==='cut'?lowHit({...ref,hand:q.hand}):null;
- const cachedLow=near&&Object.keys({...q,...near}).every(a=>q[a]===near[a]);
- const {angle,lip,withLip,...shared}=q;
- const key=JSON.stringify(shared);
  if(memory.has(k)){receive(memory.get(k));return}
  function receive(r){
    if(seq!==job)return;
-   shot=r;original=r.control??original;
-   if(original)remember(bareCache,key,original,12);
-   if(q.withLip&&!original&&!controlState&&bareCache.has(key))original=bareCache.get(key);
-   if(q.withLip&&!original&&!controlState)computeBare(r.q);
-   shot.control=original;remember(memory,k,{...shot});
+   // Never mutate the cached replay when toggling the ghost or stance.
+   shot={...r,q:{...r.q,stance:q.stance,ballId:q.ballId}};
+   original=r.control??original;
+   if(original)bareCache.set(controlKey(r.q),original);
+   else if(!input.withLip)bareCache.set(controlKey(r.q),comparison(r));
+   if(input.withLip&&!original&&!controlState)computeBare(r.q);
+   memory.set(k,{...r,control:original});
    if(scene)ready();
  }
  function computeBare(placed){
-   if(!q.withLip)return;
+   if(!input.withLip)return;
+   const key=controlKey(placed);
    if(bareCache.has(key)){original=bareCache.get(key);return}
    controlState='Comparing the original rim…';
-   other=worker();
+   other=ghost.take();
    other.onerror=()=>finish(null);
    other.onmessage=e=>finish(e.data.control);
    function finish(control){
      if(seq!==job)return;
-     other.terminate();controlState=control?'':'Original rim comparison unavailable.';
+     if(control)ghost.release(other);else other.terminate();
+     other=null;controlState=control?'':'Original rim comparison unavailable.';
      if(control){
-       original=control;remember(bareCache,key,control,12);
+       original=control;bareCache.set(key,control);
        if(shot){
          memory.get(k).control=control;
          shot.control=$('ghost').checked?control:null;
@@ -327,7 +359,8 @@ function update(){
    }
    other.postMessage({options:placed,bare:true});
  }
- main=worker();
+ const name=replayName(id,input);
+ main=primary.take();
  main.onerror=()=>{if(seq===job)fail('The physics worker could not start. Reload this page to try again.')};
  main.onmessage=e=>{
    if(seq!==job)return;
@@ -336,12 +369,17 @@ function update(){
    if(placed){
      clearTimeout(progress);block('Calculating net contact and flight…');computeBare(placed);return;
    }
-   clearTimeout(progress);main.terminate();receive(result);
+   clearTimeout(progress);primary.release(main);main=null;receive(result);
  };
- const suffix=ballFor(q)===q.host?'':'-'+ballFor(q);
- const keyName=standard?q.host+'-'+id:cachedLow?q.host+'-cut-low-'+q.hand:null;
- main.postMessage({options:q,cache:keyName?keyName+suffix:null});
- progress=setTimeout(()=>{if(job===seq&&!shot)block(standard?'Loading the simulated frames…':'Calculating spin from the hand…')},400);
+ if(name&&typeof DecompressionStream!=='undefined'){
+   download=new AbortController();
+   readReplay(name,download).then(replay=>{
+     if(seq!==job)return;
+     download=null;
+     main.postMessage({options:input,replay},replay?[replay]:[]);
+   });
+ }else main.postMessage({options:input});
+ progress=setTimeout(()=>{if(job===seq&&!shot)block(name?'Loading the simulated frames…':'Calculating spin from the hand…')},400);
 }
 function endTime(r){return r.endState.time+(r.flight?.time||0)}
 function nearest(time){

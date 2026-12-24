@@ -21,6 +21,7 @@ export function layout(host,diameter=balls[host].diameter){
  const {pipRadius:a,relief:h}=balls[host];
  const R=diameter/2, area=PI*a*a,cell=4*PI*R*R/count;
  const result={rows,count,R,a,h,area,cell};
+ if(cache.size>=4)cache.delete(cache.keys().next().value);
  cache.set(key,result);return result;
 }
 const clamp=x=>min(1,max(-1,x));
