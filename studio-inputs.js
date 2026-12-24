@@ -29,12 +29,12 @@ export function spin(s){
 }
 // Translate the starting hand and ball as a pair, using an isolated trial
 // at the selected height. Rerun all contacts without any steering forces.
-export function locate(q){
+export function locate(q,probeReport){
  if(q.placement==='manual')return {...q,start:-q.distance,lateral:q.offset};
- if(q.placement==='target')return aimFrom(q);
+ if(q.placement==='target')return aimFrom(q,probeReport);
  if(!Number.isFinite(q.aim))return q;
  const {R,mass}=properties(q);
- const test=simulate({...q,start:0,lateral:0,probe:true},false);
+ const test=simulate({...q,start:0,lateral:0,probe:true},false,probeReport);
  const s=test.endState;
  if(!test.handExit||s.z<=Z+R||s.vx<=0)throw Error('The ball did not leave the hand cleanly. Try a higher contact or a smaller brush.');
  const p=flight({...s,z:s.z-Z},R,mass,q.cd,q.magnus);
@@ -48,7 +48,7 @@ export function comparison(r){
 
 // Retain the user's contact location. Aim by changing palm orientation
 // before the stroke. Velocities and actual net impact are never overwritten.
-function aimFrom(q){
+function aimFrom(q,probeReport){
  const {R,mass}=properties(q),rad=Math.PI/180,sign=q.hand==='L'?-1:1;
  const dx=(q.aim+q.distance)/1000,dy=(q.across-q.offset)/1000;
  const D=Math.hypot(dx,dy),height=(q.intercept?.[2]??q.height)/1000-Z-R;
@@ -66,7 +66,7 @@ function aimFrom(q){
    // contaminate the trial. Gravity and the hand trajectory are unchanged.
    const shift=q.intercept?{start:q.start-q.intercept[0],lateral:q.lateral-q.intercept[1],
      height:q.height-q.intercept[2]+730,intercept:[0,0,730]}:{start:0,lateral:0,height:730};
-   const probe=simulate({...q,...shift,pitch,yaw,probe:true,shortProbe:q.touch==='palm'},false);
+   const probe=simulate({...q,...shift,pitch,yaw,probe:true,shortProbe:q.touch==='palm'},false,probeReport);
    const h=probe.handExit;
    if(!h)throw Error('No clean hand release. Try less finger curl or a smaller wrist turn.');
    const z=h.z-.73+height;

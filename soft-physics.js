@@ -1,3 +1,4 @@
+import {centroid,volumeNormals,membrane,bending,angularState,shellForces,strandForces,advance,scaled} from './shell-kernels.js';
 // A dynamic pressurized triangular membrane with lumped inertia. All
 // calculations are SI. Render coordinates are converted to mm on export.
 import {air,flight} from './air.js';
@@ -37,7 +38,7 @@ export function properties(q){
  const plate=decks[q.lip],Ep=plate.E*exp(-plate.temp*(q.temperature-20));
  return {R,inner,mass,E,p0,Ep,t};
 }
-const shellCache={},weave=netWeave();
+const shellCache=new Map(),weave=netWeave();
 export {weave};
 function closestPath(path){
  const seg=[];
@@ -57,10 +58,18 @@ function closestPath(path){
  };
 }
 
-export function simulate(input={},record=true){
+// 'path' retains every contact and peak time but omits display buffers
+// for the comparison ghost, which uses the center of mass only.
+export function simulate(input={},record=true,probeReport=null){
+ const fullFrames=!!record&&record!=='path';
  const q={...options(input.host,input.ballId),...compounds[input.compound||'pvc'],...input};
  const {R,inner,mass,E,p0,Ep,t:th}=properties(q);
- const ball=ballFor(q),geom=shellCache[ball+R]??=shell(ball,3,q.diameter);
+ const ball=ballFor(q),key=ball+R;
+ if(!shellCache.has(key)){
+   if(shellCache.size>=4)shellCache.delete(shellCache.keys().next().value);
+   shellCache.set(key,shell(ball,3,q.diameter));
+ }
+ const geom=shellCache.get(key);
  const textile=q.netCount||q.netMaterial||q.netRadius||q.cordDiameter?netWeave(q):weave;
  const {spec:net,points,runs,edges}=textile;
  const {half,pitch,radius:L,contactWidth}=net;
@@ -163,107 +172,9 @@ export function simulate(input={},record=true){
    const F=contact(1,i,kx*inv,ky*inv,inv,depth*inv,V,0,vn,net.friction*q.mu/.52,1-(gap/contactWidth)**2);
    hf[a]-=F*(1-beta);hf[c]-=F*beta;
  }
- // Constant topology keeps volume, normals and stresses on the very same mesh.
- // Aiming only changes the initial translation. The complete contact
- // solve includes approach, shell oscillation and all subsequent contacts.
- const aimed=Number.isFinite(q.aim)||q.placement||q.drop;
- const duration=q.probe ? (q.shortProbe?.041:.058) : (aimed||q.start < -200) ? .60 : .245;
- let departed=false,checkAt=0;
- for(let step=0;step*dt<=duration;step++){
-   time=step*dt;
-   const snap=time+dt*.25>=storeAt,pose=time<.058&&!q.drop?hand.pose(time):null;
+ function contacts(pose,nearNet,nearRail){
    const hp=pose?.center,hs=pose?.velocity,pads=pose?.pads;
-
-   x=y=z=vx=vy=vz=0;
    for(let i=0,j=0;i<N;i++,j+=3){
-     const a=area[i];x+=p[j]*a;y+=p[j+1]*a;z+=p[j+2]*a;vx+=v[j]*a;vy+=v[j+1]*a;vz+=v[j+2]*a;
-   }
-   x/=A;y/=A;z/=A;vx/=A;vy/=A;vz/=A;
-   if(!Number.isFinite(z)||z<-.05||z>4)throw Error('Shell moved outside the solver range.');
-   active=!!pose;
-   if(active)for(const pad of pads){
-     const gap=hp[2]+pad[2]-pad[3]-Z;
-     clearance=min(clearance,gap);
-     if(gap<handClear&&(hp[0]+pad[0]-X)**2+(hp[1]+pad[1])**2<(.507+pad[3])**2)handClear=gap;
-   }
-   hitX=hitY=0;
-   const nearNet=abs(x)<L+R+.015&&z<Z+R+.03;
-   const nearRail=x*x+y*y>.37**2&&x*x+y*y<.68**2&&z<Z+R+.065;
-   handFx=handFy=handFz=fxTotal=fyTotal=fzTotal=0;
-   loads.fill(0);tangent.fill(0);slow.fill(0);moment.fill(0);rollTorque.fill(0);sideTorque.fill(0);
-   press.fill(0);stress.fill(0);normal.fill(0);lap.fill(0);f.fill(0);hf.fill(0);
-   rimF=rimS=rimT=lipX=lipFz=0;
-   let vol=0;
-   for(let m=0;m<faces.length;m+=3){
-     const a=faces[m]*3,b=faces[m+1]*3,c=faces[m+2]*3;
-     const bx=p[b]-p[a],by=p[b+1]-p[a+1],bz=p[b+2]-p[a+2];
-     const cx=p[c]-p[a],cy=p[c+1]-p[a+1],cz=p[c+2]-p[a+2];
-     const nx=(by*cz-bz*cy)/6,ny=(bz*cx-bx*cz)/6,nz=(bx*cy-by*cx)/6;
-     vol+=(p[a]-x)*nx+(p[a+1]-y)*ny+(p[a+2]-z)*nz;
-     normal[a]+=nx;normal[a+1]+=ny;normal[a+2]+=nz;
-     normal[b]+=nx;normal[b+1]+=ny;normal[b+2]+=nz;
-     normal[c]+=nx;normal[c+1]+=ny;normal[c+2]+=nz;
-   }
-   const rel=(startGas+vol-volume)/startGas;
-   minVol=min(minVol,rel);
-   if(rel<.45||rel>1.4)throw Error('Change the strike or shell parameters. Volume outside the model range.');
-   gas=(atmos+p0)*rel**(-1.4)-atmos;peakGas=max(peakGas,gas);
-   for(let m=0;m<links.length;m+=4){
-     const a=links[m],b=links[m+1],l0=links[m+2];
-     const dx=p[b]-p[a],dy=p[b+1]-p[a+1],dz=p[b+2]-p[a+2];
-     const l=sqrt(dx*dx+dy*dy+dz*dz),strain=(l-l0)/l0;
-     const dl=(dx*(v[b]-v[a])+dy*(v[b+1]-v[a+1])+dz*(v[b+2]-v[a+2]))/l;
-     const w=links[m+3];
-     lap[a]+=w*dx;lap[a+1]+=w*dy;lap[a+2]+=w*dz;
-     lap[b]-=w*dx;lap[b+1]-=w*dy;lap[b+2]-=w*dz;
-     const elastic=shellK*(l-l0)*(1+1.5*strain*strain)+pre*links[m+3]*l;
-     const c=(elastic+edgeD*dl)/l;
-     f[a]+=c*dx;f[a+1]+=c*dy;f[a+2]+=c*dz;
-     f[b]-=c*dx;f[b+1]-=c*dy;f[b+2]-=c*dz;
-     if(snap||record){const s=abs(elastic/(.57735*th*l0));stress[a/3]=max(stress[a/3],s);stress[b/3]=max(stress[b/3],s)}
-   }
-   for(let j=0;j<lap.length;j+=3){
-     const norm=sqrt(normal[j]**2+normal[j+1]**2+normal[j+2]**2);
-     for(let k=j;k<j+3;k++)lap[k]=bend*(lap[k]/area[j/3]+2*normal[k]/max(1e-12,R*norm));
-   }
-   for(let m=0;m<links.length;m+=4){
-     const a=links[m],b=links[m+1],w=links[m+3];
-     for(let j=0;j<3;j++){
-       const bendF=w*(lap[a+j]-lap[b+j]);
-       f[a+j]+=bendF;f[b+j]-=bendF;
-     }
-   }
-   let lx=0,ly=0,lz=0,xx=0,yy=0,zz=0,xy=0,xz=0,yz=0,tx=0,ty=0,tz=0;
-   for(let i=0,j=0;i<N;i++,j+=3){
-     const a=p[j]-x,b=p[j+1]-y,c=p[j+2]-z;
-     const u=v[j]-vx,w=v[j+1]-vy,r=v[j+2]-vz;
-     lx+=area[i]*(b*r-c*w);ly+=area[i]*(c*u-a*r);lz+=area[i]*(a*w-b*u);
-     tx+=b*f[j+2]-c*f[j+1];ty+=c*f[j]-a*f[j+2];tz+=a*f[j+1]-b*f[j];
-     xy-=area[i]*a*b;xz-=area[i]*a*c;yz-=area[i]*b*c;
-     xx+=area[i]*(b*b+c*c);yy+=area[i]*(a*a+c*c);zz+=area[i]*(a*a+b*b);
-   }
-   // Full inertia tensor of the distorted shell about its moving COM.
-   // Damping acts only on deformation, leaving rigid rotation untouched.
-   const aa=yy*zz-yz*yz,ab=xz*yz-xy*zz,ac=xy*yz-xz*yy;
-   const bb=xx*zz-xz*xz,bc=xy*xz-xx*yz,cc=xx*yy-xy*xy;
-   const det=xx*aa+xy*ab+xz*ac;
-   // Remove the rigid torque component of the discrete curvature forces.
-   // Internal forces on a free closed shell cannot change its angular momentum.
-   const rx=(aa*tx+ab*ty+ac*tz)/det,ry=(ab*tx+bb*ty+bc*tz)/det,rz=(ac*tx+bc*ty+cc*tz)/det;
-   wx=(aa*lx+ab*ly+ac*lz)/det;wy=(ab*lx+bb*ly+bc*lz)/det;wt=(ac*lx+bc*ly+cc*lz)/det;
-   spin=wy*rpm;
-   air(acc,airK,R,q.cd,q.magnus,vx,vy,vz,wx,wy,wt);
-   impulseError=max(impulseError,abs(mass*vx-jx),abs(mass*vy-jy),abs(mass*vz-jz));
-   angularError=max(angularError,abs(mass*ly/A-jSpin),abs(mass*lx/A-jRoll),abs(mass*lz/A-jSide));
-   const visc=loss*625;
-   dent=0;stressMax=0;
-   for(let i=0,j=0;i<N;i++,j+=3){
-     const a=p[j]-x,b=p[j+1]-y,c=p[j+2]-z,m=1/im[i];
-     f[j]-=area[i]*(ry*c-rz*b);f[j+1]-=area[i]*(rz*a-rx*c);f[j+2]-=area[i]*(rx*b-ry*a);
-     f[j]+=gas*normal[j]+m*(acc[0]-visc*(v[j]-vx-wy*c+wt*b));
-     f[j+1]+=gas*normal[j+1]+m*(acc[1]-visc*(v[j+1]-vy-wt*a+wx*c));
-     f[j+2]+=gas*normal[j+2]+m*(acc[2]-g-visc*(v[j+2]-vz-wx*b+wy*a));
-     dent=max(dent,R-sqrt(a*a+b*b+c*c));if(snap||record)stressMax=max(stressMax,stress[i]);
      if(active){
        const dx=p[j]-hp[0],dy=p[j+1]-hp[1],dz=p[j+2]-hp[2];
        const local=dx*pose.w[0]+dy*pose.w[1]+dz*pose.w[2];
@@ -315,6 +226,54 @@ export function simulate(input={},record=true){
      }
      peakPress=max(peakPress,press[i]);
    }
+ }
+ const center=new Float64Array(6),angular=new Float64Array(9),peaks=new Float64Array(2);
+ // Constant topology keeps volume, normals and stresses on the very same mesh.
+ // Aiming only changes the initial translation. The complete contact
+ // solve includes approach, shell oscillation and all subsequent contacts.
+ const aimed=Number.isFinite(q.aim)||q.placement||q.drop;
+ const duration=q.probe ? (q.shortProbe?.041:.058) : (aimed||q.start < -200) ? .60 : .245;
+ let departed=false,checkAt=0,netMoving=false;
+ for(let step=0;step*dt<=duration;step++){
+   time=step*dt;
+   const snap=time+dt*.25>=storeAt,pose=time<.058&&!q.drop?hand.pose(time):null;
+   const hp=pose?.center,pads=pose?.pads;
+
+   centroid(p,v,area,A,center);
+   x=center[0];y=center[1];z=center[2];vx=center[3];vy=center[4];vz=center[5];
+   if(!Number.isFinite(z)||z<-.05||z>4)throw Error('Shell moved outside the solver range.');
+   active=!!pose;
+   if(active)for(const pad of pads){
+     const gap=hp[2]+pad[2]-pad[3]-Z;
+     clearance=min(clearance,gap);
+     if(gap<handClear&&(hp[0]+pad[0]-X)**2+(hp[1]+pad[1])**2<(.507+pad[3])**2)handClear=gap;
+   }
+   hitX=hitY=0;
+   const nearNet=abs(x)<L+R+.015&&z<Z+R+.03;
+   const nearRail=x*x+y*y>.37**2&&x*x+y*y<.68**2&&z<Z+R+.065;
+   if(nearRail&&probeReport)probeReport.nearRail=true;
+   handFx=handFy=handFz=fxTotal=fyTotal=fzTotal=0;
+   loads.fill(0);tangent.fill(0);slow.fill(0);moment.fill(0);rollTorque.fill(0);sideTorque.fill(0);
+   press.fill(0);stress.fill(0);normal.fill(0);lap.fill(0);f.fill(0);hf.fill(0);
+   rimF=rimS=rimT=lipX=lipFz=0;
+   const vol=volumeNormals(p,faces,x,y,z,normal);
+   const rel=(startGas+vol-volume)/startGas;
+   minVol=min(minVol,rel);
+   if(rel<.45||rel>1.4)throw Error('Change the strike or shell parameters. Volume outside the model range.');
+   gas=(atmos+p0)*rel**(-1.4)-atmos;peakGas=max(peakGas,gas);
+   const reportStress=fullFrames||(!record&&snap);
+   membrane(p,v,links,shellK,edgeD,pre,th,f,lap,stress,reportStress);
+   bending(links,normal,lap,f,bend,area,R);
+   angularState(p,v,area,f,x,y,z,vx,vy,vz,angular);
+   wx=angular[0];wy=angular[1];wt=angular[2];
+   const lx=angular[6],ly=angular[7],lz=angular[8];
+   spin=wy*rpm;
+   air(acc,airK,R,q.cd,q.magnus,vx,vy,vz,wx,wy,wt);
+   impulseError=max(impulseError,abs(mass*vx-jx),abs(mass*vy-jy),abs(mass*vz-jz));
+   angularError=max(angularError,abs(mass*ly/A-jSpin),abs(mass*lx/A-jRoll),abs(mass*lz/A-jSide));
+   shellForces(p,v,area,f,im,center,angular,gas,normal,acc,loss*625,g,R,stress,reportStress,peaks);
+   dent=peaks[0];stressMax=peaks[1];
+   if(active||nearNet||nearRail)contacts(pose,nearNet,nearRail);
    const newPeak=record&&dent>peakDent;
    peakDent=max(peakDent,dent);peakStress=max(peakStress,stressMax);
    const pos=clamp(lipX/max(1e-9,loads[3])/.004-1,0,19.999),s=Math.floor(pos);
@@ -323,16 +282,16 @@ export function simulate(input={},record=true){
    const lipAcc=(-lipFz-klip*lipZ-18*lipVel)/.032;
    // Vertical waves on pinned, pretensioned strands. Shared crossings,
    // fixed in-plane locations. End reactions enter the moving frame.
-   for(let j=0;j<edges.length;j+=3){
-     const a=edges[j],b=edges[j+1],l=edges[j+2],dh=h[b]-h[a],len=sqrt(l*l+dh*dh);
-     const tension=q.tension+net.stretch*(len/l-1);
-     const F=tension*dh/len+net.dashpot*(hv[b]-hv[a]);
-     hf[a]+=F;hf[b]-=F;
-   }
+   // Before the first nonzero cord impulse the relaxed weave is exactly
+   // stationary. Keep integrating its waves after separation.
+   if(loads[1]>0)netMoving=true;
    let sag=0;
-   for(let j=0;j<h.length;j++){
-     if(points[j][2]){rimF+=hf[j];rimT-=(points[j][0]-xcg)*hf[j]}
-     else {hv[j]+=dt*(hf[j]/net.nodeMass-net.damping*(q.netLoss??1)*hv[j]);h[j]+=dt*hv[j];sag=max(sag,-h[j])}
+   if(netMoving){
+     strandForces(edges,h,hv,hf,net,q.tension);
+     for(let j=0;j<h.length;j++){
+       if(points[j][2]){rimF+=hf[j];rimT-=(points[j][0]-xcg)*hf[j]}
+       else {hv[j]+=dt*(hf[j]/net.nodeMass-net.damping*(q.netLoss??1)*hv[j]);h[j]+=dt*hv[j];sag=max(sag,-h[j])}
+     }
    }
    peakSag=max(sag,peakSag);peakDeck=max(peakDeck,-lipZ);
    let foot=0;
@@ -379,12 +338,12 @@ export function simulate(input={},record=true){
    if(snap||newPeak||event||(record&&stats.some(a=>a.peak>0&&a.time===time))){
      if(snap)storeAt+=(time<.065||nearNet||nearRail)?.00055:.0015;
      if(record){
-       const xyz=Float32Array.from(p,a=>a*1000);
-       const saved={time,xyz,net:Float32Array.from(h,a=>1000*a),press:Float32Array.from(press,a=>a*.001),stress:Float32Array.from(stress,a=>a*1e-6),
-         x,y,z,vx,vy,vz,spin,wx,wy,wz:wt,gas:gas*.001,dent:dent*1000,sag:sag*1000,stressMax:stressMax*1e-6,feet:foot,tilt,X,H,lipZ,loads:[...loads]};
+       const xyz=fullFrames?scaled(p,1000):null;
+       const saved=fullFrames?{time,xyz,net:scaled(h,1000),press:scaled(press,.001),stress:scaled(stress,1e-6),
+         x,y,z,vx,vy,vz,spin,wx,wy,wz:wt,gas:gas*.001,dent:dent*1000,sag:sag*1000,stressMax:stressMax*1e-6,feet:foot,tilt,X,H,lipZ,loads:[...loads]}:{time,x,y,z};
        // Equal and opposite contact wrench about the ball center. Keep
        // the free couple when transferring this wrench to each joint.
-       if(q.intercept&&loads[0]>0){
+       if(fullFrames&&q.intercept&&loads[0]>0){
          saved.reaction=[-handFx,-handFy,-handFz,-rollTorque[0],-moment[0],-sideTorque[0]];
        }
        if(snap||event)frames.push(saved);
@@ -395,11 +354,7 @@ export function simulate(input={},record=true){
      }
    }
    if(done){landed=z<R;break}
-   for(let i=0,j=0;i<N;i++,j+=3){
-     const a=dt*im[i];
-     v[j]+=f[j]*a;v[j+1]+=f[j+1]*a;v[j+2]+=f[j+2]*a;
-     p[j]+=v[j]*dt;p[j+1]+=v[j+1]*dt;p[j+2]+=v[j+2]*dt;
-   }
+   advance(p,v,f,im,dt);
    V+=dt*(rimS-clamp(850*V+42000*X,-.56*foot,.56*foot))/frameM;X+=dt*V;
    W+=dt*((rimF+foot)/frameM-g);H+=dt*W;
    rate+=dt*rimT/frameI;tilt+=dt*rate;
@@ -414,7 +369,7 @@ export function simulate(input={},record=true){
  const tail=clear?flight(endState,R,mass,q.cd,q.magnus,.0005,true):null;
  const range=tail?tail.range/.3048:null,path=tail?.path||[];
  if(tail)tail.apex=max(tail.apex,afterRelease);
- const result={q,dt,strikeStart,netSpot,parts,handClear:Number.isFinite(handClear)?handClear:null,entry,handExit,flight:tail,afterRelease,endState,impulseError,angularError,maxSlipWork,clearance,frames,stats,peakGas:peakGas/1000,peakDent:peakDent*1000,peakSag:peakSag*1000,peakStress:peakStress/1e6,peakPress:peakPress/1000,peakDeck:peakDeck*1000,feetPeak,range,latest,work,gripGain,used:[...used],time,minVol,impactUnder,mass,end:[x,y,z,vx,vy,vz],path};
- if(record)Object.assign(result,{units,faces});
+ const result={q,dt,strikeStart,netSpot,parts,handClear:Number.isFinite(handClear)?handClear:null,entry,handExit,flight:tail,afterRelease,endState,impulseError,angularError,maxSlipWork,clearance,frames,stats,peakGas:peakGas/1000,peakDent:peakDent*1000,peakSag:peakSag*1000,peakStress:record==='path'?null:peakStress/1e6,peakPress:peakPress/1000,peakDeck:peakDeck*1000,feetPeak,range,latest,work,gripGain,used:[...used],time,minVol,impactUnder,mass,end:[x,y,z,vx,vy,vz],path};
+ if(fullFrames)Object.assign(result,{units,faces});
  return result;
 }
