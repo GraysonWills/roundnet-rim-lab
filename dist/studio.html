@@ -12,6 +12,7 @@
   if(location.hash&&!['#basis','#motion','#settings','#flight','#flight/grip','#results','#inspect','#build','#contact','#spin'].includes(location.hash))location.replace('./'+location.search+location.hash);
   </script>
 <link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="serve.css">
 </head>
 <body class="page-studio">
 <header><div class="shell mast">
@@ -55,7 +56,7 @@
 </div>
 </div>
 <section id="settings" class="sheet" aria-label="Shot settings">
-<div class="switcher"><strong>Hand contact</strong><a href="motion.html" id="moveTab">Full body →</a></div>
+<div class="switcher"><a id="serveHome" href="studio.html">Serves</a><strong>Hand contact</strong><a href="motion.html" id="moveTab">Full body →</a></div>
 <div class="pick" id="tabs"><button data-panel="spin">Spin</button><button data-panel="contact">Contact</button></div>
 <div class="equipmentRow"><span>Set</span><div role="group" aria-label="Playing set" class="pick sets"><button data-host="P">Premier Spike</button><button data-host="T">Spikeball TITAN</button></div></div>
 <label class="equipmentRow" for="ballId"><span>Ball</span><select id="ballId">
@@ -163,4 +164,84 @@
 <p>For fixed entry velocity, force arrows or ground compression, open the <a href="./#flight/grip">roll simulation</a>. The current physical dial has five stops. Other angles are virtual trials.</p>
 </details>
 </main>
-<script src="soft-lab.js" defer></script></body></html>
+<template id="serveTemplate">
+<main class="shell" id="serving">
+  <div class="heading"><h1>Shot studio</h1><button id="shareServe" class="link">Copy serve link ↗</button></div>
+  <div class="layout">
+    <div class="left">
+      <section class="sheet" aria-label="Serve replay">
+        <div id="serveScene" aria-label="Drag to orbit and pinch or scroll to zoom">
+          <div class="filmLabel"><span id="moment">Cut serve</span><span id="scale">1×</span></div>
+          <button id="homeView" aria-label="Reset view" title="Reset view">↺</button>
+          <div id="serveBusy" role="status">Getting the serve ready…</div>
+          <output id="sceneInfo" hidden></output>
+        </div>
+        <div class="filmControls">
+          <div class="filmChapters" role="group" aria-label="Serve sequence">
+            <button data-chapter="serve">Serve</button><button data-chapter="rim">Rim</button><button data-chapter="net">Net</button><button data-chapter="fingers">Fingers</button>
+          </div>
+          <div class="filmTrack">
+            <button id="toggleFilm" aria-label="Play sequence" disabled>▶</button>
+            <input type="range" min="0" max="10000" value="0" id="clipTime" aria-label="Replay position">
+            <button id="restartFilm" title="Replay from the toss">↻ Replay</button>
+          </div>
+          <div class="filmTools">
+            <label><input type="checkbox" id="trace"> Ball path</label>
+            <label><input type="checkbox" id="pressureMap"> Pressure</label>
+            <label><span>Body</span><select id="layer" aria-label="Body layer"><option value="player">Player</option><option value="skeleton">Skeleton</option><option value="muscle">Muscles</option><option value="ligament">Ligaments</option><option value="neural">Nerves</option></select></label>
+          </div>
+        </div>
+      </section>
+      <div class="sheet serveStats" id="serveStats">
+        <div class="numbers" id="releaseReadings"></div>
+        <details><summary>Spin and finger contact</summary>
+          <div id="contactReadings"></div>
+          <p>Spin is measured at hand release. Positive sidespin is counterclockwise from above. Positive twist is about the axis pointing toward the set. Finger percentages measure the share of the normal impulse on the ball.</p>
+        </details>
+      </div>
+    </div>
+    <aside class="sheet" id="servePanel">
+      <div class="switcher"><strong>Serves</strong><a id="editServe" href="studio.html?shot=cut">Hand contact</a><a id="bodyServe" href="motion.html">Full body →</a></div>
+      <h2>Choose a serve</h2>
+      <div class="servePick" id="kinds" role="group" aria-label="Serve type">
+        <button data-kind="cut">Cut</button><button data-kind="reverse">Reverse cut</button><button data-kind="drop">Drop</button>
+      </div>
+      <p id="cue"></p>
+      <div class="servePick" id="sides" role="group" aria-label="Striking hand">
+        <button data-side="R">Right hand</button><button data-side="L">Left hand</button>
+      </div>
+      <div class="serveGear"><label>Set<select id="equip"><option value="P">Premier Spike</option><option value="T">Spikeball TITAN</option></select></label>
+       <label>Ball<select id="sphere"><option value="">Match set</option><option value="P">PS Big Ball</option><option value="T">Spikeball Atlas</option></select></label></div>
+      <div class="line"><label><input type="checkbox" id="hasRamp" checked> Adjustable lip</label></div>
+      <div class="servePick" id="stops" role="group" aria-label="Lip angle"></div>
+      <details id="refineServe"><summary>Change the swing</summary>
+        <p>Change one motion at a time. The toss and aim stay fixed, so the ball can miss the set. Set finger curl speed to zero to hold the finger angles steady. Watch the Fingers replay and compare the spin.</p>
+        <div id="serveSliders"></div>
+        <div class="line"><button class="link" id="quietWrist">Remove wrist turn</button><button class="link" id="defaultServe">Reset swing</button></div>
+      </details>
+      <details><summary>How to read the replay</summary>
+       <p>The first pass is real time. The close-ups replay the same simulated strike in slow motion. Tap any chapter to start it again. Drag the time slider to freeze a moment. Pressure colors mark the contact patch on the shell. Warmer colors indicate higher modeled pressure.</p>
+       <p>The service line sits 2.6 m from the center, about 7 feet from the rim. The feet start behind the line. Contact is closer as the player reaches forward.</p>
+       <p>The cut is aimed toward the far edge to show what happens near the lip. The closer views show only the surfaces reached. A rim hit on a serve is a fault under standard rules. This is a prototype experiment.</p>
+       <p>Open Full body to change this serve’s toss and stance. Hand contact starts a separate spin experiment. Use the Body menu here to inspect this exact serve.</p>
+       <p>The athlete is an illustrative rig. The strokes use estimated hand motion, elastic shell properties and net tension. They are not measured performances or a prediction of tissue forces.</p>
+       <p>Motion references include <a href="https://www.youtube.com/watch?v=PKMgrEzkDDQ&amp;t=191s">Toucans Leipzig</a> and <a href="https://www.youtube.com/watch?v=d8y9ZFpKx3c&amp;t=48s">The Roundnet Resource</a>.</p>
+      </details>
+    <a class="link" href="downloads.html#rig">Download the Blender rig ↓</a>
+    </aside>
+  </div>
+</main>
+</template>
+<script>
+{
+ const params=new URLSearchParams(location.search);
+ const edit=!!location.hash||[...params.keys()].some(k=>!['serve','set','ballId','angle','hand','push','sweep','rise','snap','flex','lipOn'].includes(k)&&!k.startsWith('utm_'));
+ const entry=document.createElement('script');
+ if(!edit){
+   document.querySelector('main').replaceWith(document.getElementById('serveTemplate').content);
+   document.body.classList.add('showServe');
+ }
+ document.getElementById('serveTemplate').remove();
+ entry.src=edit?'soft-lab.js':'serve-lab.js';document.body.append(entry);
+}
+</script></body></html>

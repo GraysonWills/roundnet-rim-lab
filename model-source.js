@@ -131,7 +131,7 @@ window.mountModel=async function(){
    }
    draw()
  }
- function show(opts,animate=false,replay=false){
+ function show(opts,animate=false,replay=false,intro){
    cancelAnimationFrame(frameId);
    const changed=state.view!==opts.view||state.host!==opts.host;state={...opts};
    const {view,host:k,lock,angle:dest}=state;
@@ -166,7 +166,7 @@ window.mountModel=async function(){
    const status=$('status');
    const done=()=>{status.textContent=['explode','clip','profile'].includes(view)?'':dest+'° setting · '+(dest-12)+'° of deck tilt'};
    if(!animate||['explode','clip','profile'].includes(view)||matchMedia('(prefers-reduced-motion: reduce)').matches){pose(dest);done();return}
-   const from=replay?(dest===12?32:12):angle;
+   const from=replay?(dest<22?32:12):angle;
    const ease=t=>t*t*(3-2*t);
    const start=performance.now();
    function step(t){
@@ -174,6 +174,7 @@ window.mountModel=async function(){
      const u=ease(Math.min(f*3,(1-f)*3,1)),s=ease(Math.min(1,Math.max(0,f*3-1)));
      status.textContent=f<1/3?(lock==='pin'?'Withdraw the pin':'Unscrew the hand lock'):f<2/3?'Turn the dial':(lock==='pin'?'Insert the pin':'Seat the screw');
      pose(from+(dest-from)*s,u);
+     intro?.(status.textContent,f===1);
      if(f<1)frameId=requestAnimationFrame(step);else done();
    }
    frameId=requestAnimationFrame(step)

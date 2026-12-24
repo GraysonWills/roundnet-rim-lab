@@ -26,3 +26,12 @@ const lab=await esbuild.build({entryPoints:['soft-app.js'],nodePaths:[process.en
 fs.writeFileSync('dist/soft-lab.js',lab.outputFiles[0].text.replace(/[ \t]+$/gm,'')+'\n/*\n'+license+'\n*/\n');
 const motion=await esbuild.build({entryPoints:['motion-app.js'],nodePaths:[process.env.NODE_PATH].filter(Boolean),bundle:true,minify:true,write:false});
 fs.writeFileSync('dist/motion-lab.js',motion.outputFiles[0].text.replace(/[ \t]+$/gm,'')+'\n/*\n'+license+'\n*/\n');
+
+// Keep the opening sequence independent of the full hand editor.
+const demoWorker=await esbuild.build({entryPoints:['serve-worker.js'],format:'esm',bundle:true,minify:true,write:false});
+fs.writeFileSync('dist/serve-worker.js',demoWorker.outputFiles[0].contents);
+const clips=Object.fromEntries(fs.readdirSync('dist/serves').filter(f=>/^[PT]{2}\.bin$/.test(f)).map(f=>[f.slice(0,2),revision(fs.readFileSync('dist/serves/'+f))]));
+const demo=await esbuild.build({entryPoints:['serve-app.js'],nodePaths:[process.env.NODE_PATH].filter(Boolean),
+ define:{SERVE_FILES:JSON.stringify(clips),SERVE_WORKER:JSON.stringify(revision(demoWorker.outputFiles[0].contents))},
+ bundle:true,minify:true,write:false});
+fs.writeFileSync('dist/serve-lab.js',demo.outputFiles[0].text.replace(/[ \t]+$/gm,'')+'\n/*\n'+license+'\n*/\n');

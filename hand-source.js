@@ -229,7 +229,7 @@ function cuff(){
 // Blend the shell through the same moving phalanges as the collision pads.
 // Cache neutral-skin weights once. Far from the web, adjacent fingers can
 // flex independently. Nail beds move rigidly with the distal phalanx.
-function bindSkin(geo){
+export function bindSkin(geo){
   const p=geo.attributes.position,weights=[];
   const sorted=new Array(4),d=new Array(4);
   // Blend on either side of the physical joint center. Interpolating

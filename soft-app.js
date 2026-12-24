@@ -304,6 +304,7 @@ async function readReplay(name,controller){
 function update(){
  const pairing=q.ballId?{ballId:q.ballId}:{};
  const model='./?'+new URLSearchParams({set:q.host,angle:q.angle,...pairing});
+ $('serveHome').href='studio.html?'+new URLSearchParams({serve:['reverse','drop'].includes(id)?id:'cut',set:q.host,...pairing,hand:q.hand||'R',angle:q.angle});
  $('modelTab').href=model+'#model';$('flightTab').href=model+'#flight';$('ballTab').href=model+'#balls';
  $('moveTab').href='motion.html?'+new URLSearchParams({host:q.host,...pairing,shot:id,hand:q.hand||'R',touch:q.touch||'palm',style:q.height<400?'rally':'low',angle:q.angle,lip:+q.withLip});
  stop();

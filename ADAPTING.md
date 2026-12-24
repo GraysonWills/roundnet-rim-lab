@@ -116,6 +116,12 @@ In Shot studio, expand **Spin before contact**. The solver uses three optional r
 
 For a fixed-swing comparison, choose **Contact → Fix my position & swing freely**. With automatic aim, a change in initial spin can also move the starting point or reorient the hand. In code, call `locate` once, then override the rates on the resulting shot before calling `simulate`. See [verify-incoming.mjs](verify-incoming.mjs) for all four pairings, impulse checks and cache behavior. `spin(result.strikeStart)` measures first touch and `spin(result.handExit)` measures release.
 
+### Service-line replays
+
+The default `studio.html` entry loads [serve-app.js](serve-app.js). Use `?serve=reverse&hand=L` or `?serve=drop` for the other two demonstrations. Use `?shot=cut` for the isolated hand editor. The launch inputs and the live full-body editor share [the toss](dist/feed.js), [stroke settings](dist/serve.js) and [the player pose](dist/body-pose.js). The first pass uses wall-clock time. The slow-motion chapters are cropped at the load events in the same recording.
+
+Run `node cache-serves.mjs` after changing the serve or its underlying physics, followed by `npm run build`. Only four default right-hand 17° cuts are precomputed. The worker checks the full input key before reusing a recording. An edited serve uses a fresh solve, and the four most recent results stay in memory. Run `node verify-serves.mjs --all` to exercise both hands and the two sets. The timing of the Blender export is described in [the rig guide](BLENDER.md).
+
 ## Change the equipment
 
 Equipment construction parameters are available to scripts. The public interface keeps the set, ball and lip choices and omits the custom equipment editor.

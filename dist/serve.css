@@ -1,0 +1,52 @@
+#serveScene{height:clamp(365px,54vh,608px);position:relative;isolation:isolate;border-radius:15px 15px 0 0;background:radial-gradient(ellipse at 45% 47%,#2c5262,#0f2838 87%);color:#f8ffff;overflow:hidden}
+#serveScene canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#serveScene canvas:active{cursor:grabbing}
+.filmLabel,#homeView,#sceneInfo{position:absolute;background:#0c293be8;color:white;padding:8px 13px;border:1px solid #9dbabf4d}
+.filmLabel,#homeView{top:16px;border-radius:10px}
+.filmLabel{left:16px;display:flex;align-items:center;gap:10px;font-weight:590;font-size:.9rem;pointer-events:none}
+#scale{border-left:1px solid #547883;padding-left:10px;font-size:.8rem;color:#91ece0}
+#homeView{right:16px;font-size:1.28rem;padding:4px 10px}
+#sceneInfo{bottom:14px;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;border-radius:9px;pointer-events:none;font-size:.83rem}
+#serveScene #serveBusy{display:grid;place-items:center;position:absolute;inset:0;z-index:5;background:#102e40db;color:#f0ffff;text-align:center;padding:20px}
+#servePanel{padding:18px 22px;min-width:0}
+#servePanel h2{font-size:1.03rem;margin:20px 0 10px}
+#servePanel #cue{color:var(--muted);min-height:4.3em;margin:12px 0 16px}
+.servePick,.filmChapters,.filmTrack,.filmTools,.filmTools label,#serveSliders label span{display:flex;align-items:center;gap:6px}
+.servePick{padding:4px;background:#ecf2f2;border-radius:10px;gap:2px}
+.servePick button,.filmChapters button{flex:1;padding:9px 3px;font-size:.875rem;font-weight:620;border-radius:7px;white-space:nowrap}
+.servePick button:hover,.filmChapters button:hover{background:#deeeeb}
+.servePick button[aria-pressed=true]{color:white;background:var(--ink)}
+#kinds button[aria-pressed=true],#stops button[aria-pressed=true]{background:var(--teal)}
+.serveGear{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0 17px}
+#servePanel label,.filmTools{font-size:.87rem;font-weight:550}
+#serving select{padding:8px 6px;font-size:.85rem;min-width:0;border-radius:8px}
+.serveGear select{display:block;width:100%;margin-top:6px;font-weight:450}
+#stops{margin:8px 0 16px}
+#servePanel details,.serveStats details{border-top:1px solid var(--line);padding:15px 0;margin-top:0}
+#servePanel details:last-child,.serveStats details{padding-bottom:0}
+#serving summary{font-size:.9rem;font-weight:620}
+#serving details p{color:var(--muted);margin:11px 0}
+#serveSliders label{display:block;margin-bottom:14px}
+#serveSliders label span,.filmTools{justify-content:space-between}
+#serveSliders output{color:var(--teal)}
+#serving input[type=range]{width:100%;min-width:0;accent-color:var(--teal);margin:7px 0 0}
+.filmControls{padding:8px 18px 13px}
+.filmChapters button[aria-pressed=true]{color:#006b60;background:#def3ee}
+.filmChapters button:disabled{opacity:.42}
+.filmTrack{gap:13px;margin-top:9px}
+#toggleFilm{flex:none;background:var(--teal);color:white;border-radius:50%;width:36px;height:36px;font-size:.9rem}
+#serving #clipTime{margin:0}
+#restartFilm{color:var(--teal);font-size:.84rem;white-space:nowrap}
+.filmTools{margin-top:8px;color:var(--muted);font-weight:450}
+#serving #layer{padding:5px}
+.serveStats{margin-top:15px;padding:15px 20px}
+.serveStats .numbers{margin-bottom:12px}
+.serveStats table{width:100%;font-size:.87rem;border-collapse:collapse;margin-top:12px}
+.serveStats td,.serveStats th{padding:6px 0;border-bottom:1px solid #e4ecee;text-align:right}
+.serveStats th{font-weight:520;text-align:left;text-transform:capitalize}
+@media(max-width:920px){#serveScene{height:clamp(320px,54vw,470px)}#serving .left{position:static}#serving .layout{grid-template-columns:1fr}#servePanel #cue{min-height:0}}
+@media(max-width:600px){#serveScene{height:clamp(245px,72vw,374px)}.filmLabel,#homeView{top:10px}.filmLabel{left:10px;font-size:.78rem;padding:6px 9px}#homeView{right:10px;font-size:1rem}.filmControls{padding-inline:10px}.filmTools label{font-size:.8rem}.filmChapters{gap:2px}.filmChapters button{font-size:.8rem}.serveStats{padding:12px 14px}#servePanel{padding:15px}.servePick button{font-size:.81rem}#serving .numbers{grid-template-columns:repeat(2,1fr)}}
+
+@media(max-width:420px){.filmTools label{gap:3px;font-size:.75rem}.filmTools label span{display:none}#serving #layer{max-width:92px;font-size:.76rem}}
+
+#servePanel>a.link{display:inline-block;margin-top:16px;text-decoration:none}

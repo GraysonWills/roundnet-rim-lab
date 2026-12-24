@@ -1,9 +1,12 @@
-// Static joint fixtures only. No toss, solver, replay or contact integration.
+// Static joint fixtures and the service-line pose tracks. No shell integration.
 import assert from 'node:assert/strict';
 import {createRequire,registerHooks} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {bodyPose,chain} from './dist/body-pose.js';
 import {strike} from './dist/soft-geometry.js';
+import {properties} from './dist/soft-physics.js';
+import {kinematics} from './dist/movement.js';
+import {serveState,serveInput} from './dist/serve.js';
 
 const require=createRequire(import.meta.url);
 registerHooks({resolve(id,ctx,next){
@@ -98,4 +101,39 @@ for(const style of ['low','high','roll','rally']){
 // A collinear target and bend cue must still make a real, finite joint.
 const folded=chain([0,0,0],[0,0,0],[1,0,0],329,277,150);
 close(Math.hypot(...folded.mid),329,'Singular pole');
-console.log('Verified paired static arm, leg, foot and hand fixtures in all five anatomy layers.');
+
+for(const kind of ['cut','reverse','drop'])for(const ball of ['P','T'])for(const side of ['R','L']){
+ const args=[kind,'P',ball,side,17],s=serveState(...args),q=serveInput(...args);
+ const rig=kinematics(s,q),hand=strike(q,properties(q).R);
+ const target=side==='R'?'right':'left',support=side==='R'?'left':'right';
+ const exit=kind==='drop'?.040:.036;
+ let last;
+ for(let i=-400;i<=600;i+=5){
+   const t=i/1000,p=rig.at(t),arm=p[target],lead=p[support];
+   const label=[kind,ball,side,t].join(' ');
+   close(distance(arm.shoulder,arm.elbow),329,label+' humerus');
+   close(distance(arm.elbow,arm.wrist),277,label+' forearm');
+   close(Math.max(arm.legError,lead.legError,p.reachError,p.tossError),0,label+' reach');
+   assert(arm.grounded||lead.grounded,label+' support');
+   if(t>=-.15&&t<=.45){
+     assert(lead.grounded&&Math.hypot(...lead.toe)>=2600,label+' lead shoe');
+   }
+   if(t>=0&&t<=exit){
+     close(distance(p.palm.center,hand.pose(t).center),0,label+' solver alignment');
+     assert(p.wristBend<90,label+' wrist bend');
+   }
+   if(last){
+     assert(dot(arm.radialAxis,last[target].radialAxis)>.85,label+' forearm continuity');
+     assert(dot(p.palm.u,last.palm.u)>.85,label+' finger continuity');
+   }
+   last=p;
+ }
+ // Measure the velocity mismatch in m/s when the prescribed interval
+ // starts and ends. A continuous position alone misses direction snaps.
+ for(const edge of [0,exit]){
+   const dt=.00001,[a,b,c]=[-dt,0,dt].map(d=>rig.at(edge+d)[target].wrist);
+   const jump=Math.hypot(...a.map((x,i)=>x-2*b[i]+c[i]))/(dt*1000);
+   assert(jump<.3,kind+' wrist velocity discontinuity '+jump+' at '+edge);
+ }
+}
+console.log('Verified five anatomy layers and 12 service-line pose tracks across both hands and balls.');

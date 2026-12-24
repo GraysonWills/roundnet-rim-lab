@@ -171,11 +171,14 @@ function upperArm({loft,ring,oval},s){
     [382,1,1,0,-s*14]],(t,a,p)=>p[2]<231?navy:teal,24);
   ring(220,58,57,2.5,chalk,-2);
 }
-function forearm({loft,ring}){
+function forearm({loft,ring,tube},side){
   loft([[-12,19,26],[-3,24,30],[16,24,30],[50,26,31],[112,32,36,2],[164,41,42,4],
     [211,45,44,5],[242,44,41,3],[273,37,38,0],[299,23,29],[309,1,1]],skin);
   loft([[8,25,31],[12,26,32],[32,27,33],[43,27,33]],0x234354);
   ring(39,27,33,1.5,aqua);
+  // Two subtle seams make pronation legible on the moving wristband.
+  for(const y of [-8,1])tube([[26,y,15],[27,y+2,24],[25,y+4,34]],1.8,y<0?aqua:chalk);
+  tube([[4,30*side,47],[6,32*side,87],[11,34*side,131]],1.15,blush);
 }
 function thigh({loft,ring},s){
   loft([[-42,1,1],[-31,43,39],[-7,54,49,4],[38,55,55,2],[91,60,59,-2],
@@ -493,12 +496,31 @@ function makeRig(mode){
   if(paths)root.add(paths.mesh);
   // Store the undeformed spine once. The same lumbar bend and axial
   // twist affect the jersey, ribs, muscles and cord in each display mode.
-  const spineLayers=frames.trunk0.children.map(m=>{
+  function restSurface(m){
     const g=m.geometry;
     const position=g.attributes.position,normal=g.attributes.normal;
     m.frustumCulled=false;
     return {position,normal,base:position.array.slice(),normals:normal.array.slice()};
-  });
+  }
+  const spineLayers=frames.trunk0.children.map(restSurface);
+  const forearms=player?sides.map(side=>restSurface(frames['fore'+side].children[0])):[];
+  // The elbow frame orients the proximal ulna. Rotate progressively toward
+  // the radius at the wrist, so the hand doesn't swivel on a stationary cuff.
+  function twistSleeve(side,degrees){
+    if(!player)return;
+    const {position,normal,base,normals}=forearms[side<0?0:1];
+    const theta=side*degrees*PI/180;
+    for(let i=0;i<base.length;i+=3){
+      const x=base[i],y=base[i+1],z=base[i+2],u=max(0,min(1,(z-42)/225));
+      const angle=theta*(1-u*u*(3-2*u)),c=cos(angle),s=sin(angle);
+      const nx=normals[i],ny=normals[i+1];
+      const nz=normals[i+2]+theta*6*u*(1-u)*(x*ny-y*nx)/225;
+      const r=1/(sqrt(nx*nx+ny*ny+nz*nz)||1);
+      position.setXYZ(i/3,x*c-y*s,x*s+y*c,z);
+      normal.setXYZ(i/3,(nx*c-ny*s)*r,(nx*s+ny*c)*r,nz*r);
+    }
+    position.needsUpdate=normal.needsUpdate=true;
+  }
   function bendTrunk(p){
     const twist=p.spineTwist||0,bow=p.spineBow||0;
     for(const {position,normal,base,normals} of spineLayers){
@@ -514,7 +536,7 @@ function makeRig(mode){
     }
   }
   const cold=color(0x9e3d44),hot=color(0xff982d);
-  return {root,frames,paths,bendTrunk,tints,cold,hot,rest:color(0x48cacc),active:color(0xffd561)};
+  return {root,frames,paths,bendTrunk,twistSleeve,tints,cold,hot,rest:color(0x48cacc),active:color(0xffd561)};
 }
 
 export function makeAthlete(){
@@ -526,7 +548,7 @@ export function makeAthlete(){
       cache.set(mode,rig);group.add(rig.root);
     }
     for(const [key,rig] of cache)rig.root.visible=key===mode;
-    const {frames,paths,bendTrunk,tints,cold,hot,rest,active}=cache.get(mode),scale=p.height/1800;
+    const {frames,paths,bendTrunk,twistSleeve,tints,cold,hot,rest,active}=cache.get(mode),scale=p.height/1800;
     const pelvis=V(...p.hip),head=V(...p.head),nose=V(...p.nose),neck=V(...p.neck);
     const shoulderLine=V(...p.left.shoulder).sub(V(...p.right.shoulder));
     const hipLine=V(...p.left.hip).sub(V(...p.right.hip));
@@ -574,6 +596,7 @@ export function makeAthlete(){
       span('upper',s,elbow,shoulder,curl);
       span('fore',s,wrist,elbow,curl);
       const active=p.striking===id;
+      twistSleeve(s,active?p.forearmRotation||0:0);
       const palmAxis=active&&p.palm?.w?V(...p.palm.w).negate():active?front:Z;
       span('hand',s,wrist,hand,palmAxis).visible=p.showHand!==false;
     }

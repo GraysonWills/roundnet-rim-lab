@@ -55,7 +55,8 @@ function equipmentLinks(){
  const options='&angle='+angle+(ballId?'&ballId='+ballId:'');
  const studio='studio.html?set='+host+options;
 
- $('studioTab').href=$('flexBall').href=$('seeSoft').href=studio;
+ $('studioTab').href=studio;
+ $('flexBall').href=$('seeSoft').href=studio+'&shot=cut';
  $('swap').href=sim?'#model':'#flight';
  if(host!=='T'||(ballId||host)!=='T'||!state.showBall)state.storage=false;
 }
@@ -77,6 +78,24 @@ function rememberEquipment(){
  else url.hash='model';
  history.replaceState(history.state,'',url);
 }
+// Intro runs once per tab entry. A camera drag, a control edit or navigation
+// takes ownership immediately, including while the WebGL assets are loading.
+let opening=false,finishTour;
+function cancelTour(){
+ opening=false;clearTimeout(finishTour);$('dialStep').hidden=true;
+}
+function tourStep(label,finished){
+ if(!opening||sim||state.view!=='dial')return;
+ $('dialStep').textContent=finished?'Locked at '+state.angle+'°':label;
+ $('dialStep').hidden=false;
+ if(finished)finishTour=setTimeout(()=>{
+   if(!opening)return;
+   cancelTour();
+   state.view='full';
+   rememberEquipment();inspect();
+ },640);
+}
+for(const type of ['pointerdown','keydown','wheel','change'])document.addEventListener(type,cancelTour,{capture:true,passive:true});
 function inspect(animate=false,replay=false){
  const {view,host,lock,angle}=state;
  const ballId=state.ballId||host;
@@ -147,7 +166,10 @@ function inspect(animate=false,replay=false){
  if(full&&court){
    court.show(state,null,0,storage?'rest':'full');
    $('status').textContent=!state.addOn?'Set only · Estimated geometry':state.ring?'One dial module · 24 reference decks':'One dial module · Neighboring decks hidden';
- }else if(model)model.show(state,animate,replay);
+ }else if(model){
+   if(opening)model.show(state,true,true,tourStep);
+   else model.show(state,animate,replay);
+ }
  if(failed){$('orbitHint').textContent='Static preview';$('status').textContent='3D unavailable. Static views show a reference setting with the push-button pin.'}
 }
 function setAngle(a){
@@ -368,6 +390,7 @@ function calculate(){
  syncView()
 }
 function route(){
+ cancelTour();
  const params=new URLSearchParams(location.search);
  const host=params.get('set'),ballId=params.get('ballId');
  if(['P','T'].includes(host))state.host=host;
@@ -403,7 +426,12 @@ function route(){
    }
    state.mode='coupled';state.plot='replay';cam='auto';
  }else if(state.view==='ball'||location.hash==='#full')state.view='full';
- if(location.hash==='#model')state.view='full';
+ if(location.hash==='#model'){
+   // Keep explicit equipment selections from a shared link or prior edits.
+   if(!params.has('set')&&!params.has('ballId'))Object.assign(state,{host:'P',ballId:'T'});
+   opening=!reduced.matches&&!failed;
+   Object.assign(state,{view:opening?'dial':'full',storage:false,showBall:true,addOn:true});
+ }
  if(['#dial','#inside','#back'].includes(location.hash))state.view=location.hash.slice(1);
  if(location.hash==='#exploded')Object.assign(state,{view:'explode',sep:1});
  if(location.hash==='#titan-rest')Object.assign(state,{host:'T',view:'full',showBall:true,storage:true});
@@ -441,6 +469,9 @@ function route(){
    else if(!location.hash||location.hash==='#flight')previewRoll();
  }else inspect()
 }
+for(const id of ['modelTab','flightTab'])$(id).addEventListener('click',e=>{
+ if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&location.hash===$(id).hash){e.preventDefault();route()}
+});
 window.addEventListener('hashchange',route);route();
 function loadArchive(){
 return Promise.all(['shots.json','spin.json'].map(async name=>{
@@ -458,7 +489,7 @@ window.mountModel().then(m=>{
  if(sim){syncView();if(startPending)previewRoll()}else inspect()
 }).catch(err=>{
  console.warn('3D view unavailable',err);
- failed=true;$('ballFile').hidden=true;$('resetcam').hidden=true;$('explodeControls').hidden=true;
+ cancelTour();failed=true;$('ballFile').hidden=true;$('resetcam').hidden=true;$('explodeControls').hidden=true;
  $('stage').querySelector('canvas')?.remove();$('fallback').hidden=false;
  document.querySelector('[data-plot="replay"]').disabled=true;
  document.querySelector('[data-view="full"]').disabled=true;

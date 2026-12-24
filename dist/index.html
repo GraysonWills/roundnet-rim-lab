@@ -29,6 +29,7 @@ if(!modelRoute&&(['shot','ball','speed'].some(k=>entry.has(k))||['#build','#cont
    <section id="modelView" aria-label="Mechanical model">
    <div id="stage"><img id="fallback" alt="Clip-on ramp with a locking dial attached outside a reference rim" src="Premier.png"></div>
    <div id="netModel" hidden></div>
+   <output id="dialStep" hidden></output>
    <div id="diameterLine" hidden><span></span></div>
    <div class="toolrow"><div id="ballLabel" hidden></div><div class="seg" id="views"><button data-view="full">Full set</button><button data-view="mount">Lip</button><button data-view="dial">Dial</button><button data-view="explode">Exploded</button></div>
    <button class="icon" id="resetcam" aria-label="Reset camera" title="Reset camera"><svg viewBox="0 0 24 24"><path d="M3 5v6h6M4 10a8 8 0 1 1 1 7"/></svg></button></div>

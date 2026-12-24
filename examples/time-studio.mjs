@@ -47,7 +47,8 @@ try{
    console.log(label,shot,pair);
  }
  console.log('Chrome',browser.version(),'· shot and full comparison in ms');
- await page.goto(url);
+ const editor=new URL(url);if(!editor.searchParams.has('shot'))editor.searchParams.set('shot','cut');
+ await page.goto(editor.href);
  await measure('open');
  await page.locator('#speed').press('ArrowLeft');
  await measure('speed');

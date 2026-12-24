@@ -1,3 +1,4 @@
+import {serveState,sliders} from './dist/serve.js';
 import {makeCourt} from './motion-scene.js';
 import {styles,defaults,groups,kinematics,assess,reactionAt} from './dist/movement.js';
 import {spin,presets} from './dist/studio-inputs.js';
@@ -8,8 +9,8 @@ const params=new URLSearchParams(location.search);
 const ranges={
  apex:['throwSliders','Toss rise',5,80,' cm'],travel:['throwSliders','Horizontal travel',5,38,' cm'],
  contact:['geometrySliders','Ball center above ground',30,140,' cm'],reach:['geometrySliders','Reach past the line',15,85,' cm'],
- aim:['setSliders','Aim depth',-28,30,' cm'],across:['setSliders','Aim across',-28,28,' cm'],angle:['setSliders','Lip angle',0,32,'°'],
- height:['bodySliders','Player height',150,205,' cm'],power:['bodySliders','Swing effort',35,100,'%'],
+ aim:['setSliders','Aim depth',-28,36,' cm'],across:['setSliders','Aim across',-28,28,' cm'],angle:['setSliders','Lip angle',0,32,'°'],
+ height:['bodySliders','Player height',150,205,' cm'],power:['bodySliders','Swing effort',30,100,'%'],
  turn:['bodySliders','Torso turn',0,100,'%'],brush:['bodySliders','Wrist action',0,100,'%'],
  snap:['bodySliders','Wrist timing',-60,45,' ms'],delay:['bodySliders','Signal delay',0,60,' ms'],
  speed:['goalSliders','Target speed',5,17,' m/s',.5],spin:['goalSliders','Total spin',0,1200,' rpm',10]
@@ -17,6 +18,16 @@ const ranges={
 const selects=['shot','host','phase','touch','hand'];
 const targets={speed:12,spin:760};
 let s=defaults(Object.hasOwn(styles,params.get('style'))?params.get('style'):'low');
+const serves=['cut','reverse','drop'];
+if(serves.includes(params.get('serve'))){
+ s=serveState(params.get('serve'));
+ delete s.ballId;
+ s.variation={};
+ for(const [key,,,lo,hi] of sliders){
+   const value=params.get('motion_'+key);
+   if(value!==null&&+value>=lo&&+value<=hi)s.variation[key]=+value;
+ }
+}
 let court,r,k,worker,previous,playing=false,mode='player',t,begin,end,events,tick,animation,opening=true;
 const fmt=(x,n=1)=>Number.isFinite(x)?x.toFixed(n):'—';
 const signed=x=>Math.abs(x)<.5?'0':(x>0?'+':'')+fmt(x,0);
@@ -29,10 +40,14 @@ const tips={
  rally:'A descending feed near the no-hit zone. The lead toe stays outside the 1 m circle.'
 };
 function url(){
- const ref=defaults(s.style),p=new URLSearchParams({host:s.host});
+ const ref=s.serveKind?serveState(s.serveKind):defaults(s.style),p=new URLSearchParams({host:s.host});
  if(s.ballId)p.set('ballId',s.ballId);
  p.set('style',s.style);
- for(const key in ref)if(ref[key]!==s[key])p.set(key,key==='lip'?+s[key]:s[key]);
+ if(s.serveKind){
+   p.set('serve',s.serveKind);
+   for(const [key,v] of Object.entries(s.variation??{}))p.set('motion_'+key,v);
+ }
+ for(const key in ref)if(!['ballId','host'].includes(key)&&ref[key]!==s[key])p.set(key,key==='lip'?+s[key]:s[key]);
  return location.origin+location.pathname+'?'+p;
 }
 function invalidate(){previous=null;$('undo').hidden=true;say('suggestion','')}
@@ -40,7 +55,7 @@ function sync(){
  press('style',s.style);
  const rally=s.style==='rally';
  $('throw').hidden=rally;$('angle').disabled=!s.lip;
- say('tip',tips[s.style]);$('contact').min=rally?29:60;
+ say('tip',s.serveKind?'Service-line '+(s.serveKind==='reverse'?'reverse cut':s.serveKind)+'. The hand direction stays fixed until you edit the aim. Choose a movement to start a new swing.':tips[s.style]);$('contact').min=rally?29:60;
  for(const key of selects)$(key).value=s[key];
  $('ballId').value=s.ballId??'';
  $('lip').checked=s.lip;
@@ -53,7 +68,9 @@ function sync(){
  document.querySelector('.brand').href=$('flightTab').href;
  $('toStudio').href='studio.html?'+new URLSearchParams({...pair,shot:s.shot,hand:s.hand,touch:s.touch,
    angle:s.lip?s.angle:'bare',...(rally?{low:1}:{})});
- $('studioTab').href=$('toStudio').href;
+ const back=new URLSearchParams({...pair,serve:serves.includes(s.shot)?s.shot:'cut',hand:s.hand,angle:s.angle,lipOn:+s.lip});
+ if(s.serveKind)for(const [key,v] of Object.entries(s.variation??{}))back.set(key,v);
+ $('studioTab').href='studio.html?'+back;
  history.replaceState(null,'',url());
 }
 function setStyle(style){
@@ -91,8 +108,16 @@ for(const key of [...selects,'lip']){
  const el=$(key);
  if(key==='lip')s.lip=params.get('lip')!=='0';
  else if(Array.from(el.options).some(o=>o.value===params.get(key)))s[key]=params.get(key);
- el.onchange=()=>{s[key]=key==='lip'?el.checked:el.value;invalidate();run()};
+ el.onchange=()=>{
+   s[key]=key==='lip'?el.checked:el.value;
+   if(s.serveKind&&key==='shot'&&serves.includes(s.shot)){
+     const {host,ballId,hand,angle,lip}=s;
+     s={...serveState(s.shot,host,ballId,hand,angle,{withLip:lip}),ballId};
+   }else if(key==='touch'||key==='shot'){delete s.serveKind;delete s.variation}
+   invalidate();run();
+ };
 }
+if(s.serveKind&&(s.touch!=='palm'||s.shot!==s.serveKind))delete s.serveKind;
 $('styles').onclick=e=>{if(e.target.dataset.style)setStyle(e.target.dataset.style)};
 $('choices').onclick=e=>{
  const panel=e.target.dataset.panel;
@@ -100,7 +125,7 @@ $('choices').onclick=e=>{
  press('panel',panel);
  for(const p of document.querySelectorAll('.panel'))p.hidden=p.id!==panel;
 };
-$('reset').onclick=()=>{s={...defaults(s.style),host:s.host,ballId:s.ballId};invalidate();run()};
+$('reset').onclick=()=>{s=s.serveKind?{...serveState(s.serveKind,s.host,s.ballId,s.hand,s.angle,{withLip:s.lip}),ballId:s.ballId}:{...defaults(s.style),host:s.host,ballId:s.ballId};invalidate();run()};
 $('copy').onclick=async()=>{
  try{await navigator.clipboard.writeText(url());say('copy','Copied ✓');setTimeout(()=>say('copy','Copy swing link ↗'),1600)}
  catch{window.prompt('Copy this swing link',url())}
