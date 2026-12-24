@@ -1,0 +1,146 @@
+/* The three primary views share their landmarks at every screen size. */
+:root{--paper:#f7f9f9;--ink:#132f40;--muted:#526c7b;--teal:#00756c}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+body .shell{max-width:1344px;width:min(93%,1344px);min-width:0}
+body .mast{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:72px;gap:16px;padding:0}
+body .mast .brand{width:max-content;gap:4px;white-space:nowrap}
+body .mast nav{display:flex;position:static;transform:none;gap:clamp(15px,2.3vw,36px);align-items:stretch;justify-content:center;width:auto;height:100%;overflow:visible;white-space:nowrap;flex-wrap:nowrap}
+body .mast nav a{display:flex;align-items:center;justify-content:center;border-bottom:3px solid transparent;color:#526a77;font-weight:570;letter-spacing:-.014em;font-size:.97rem;padding:4px 2px 0;height:auto}
+body .mast nav a[aria-current=page],body .mast nav a:hover{color:var(--teal);border-color:var(--teal)}
+.mast .filesLink{display:flex;align-items:center;justify-self:end;gap:7px;font-size:.9rem;white-space:nowrap;color:var(--teal);font-weight:630}
+.mast .filesLink:hover,.modelLinks a:hover,.switcher a:hover{text-decoration:underline}
+body :is(.intro,.move-head,.heading){margin:25px 0 20px;gap:12px}
+body main :is(.intro,.move-head,.heading) h1{font-size:clamp(1.7rem,2.4vw,2.18rem);letter-spacing:-.042em;margin:0;line-height:1.15}
+#subtitle{margin-top:6px;font-size:.96rem}
+.intro .action{font-size:.91rem;background:transparent;color:var(--teal);white-space:nowrap;padding:10px 1px}
+.intro .action:hover{text-decoration:underline}
+body .fold,body .more,#spinDetails{border:0;border-top:1px solid var(--line);padding:0;margin:18px 0 0}
+body .fold summary,body .more>summary,#spinDetails>summary,.readout summary{font-weight:610;letter-spacing:-.012em;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--ink);padding:14px 0;line-height:1.4;font-size:.93rem}
+:is(.fold,.more,#spinDetails,.readout)>summary::-webkit-details-marker{display:none}
+:is(.fold,.more,#spinDetails,.readout)>summary::after{content:"+";font-size:1.28em;font-weight:480;color:var(--teal)}
+:is(.fold,.more,#spinDetails,.readout)[open]>summary::after{content:"−"}
+body .more{margin-top:12px}
+body .more>summary{font-size:1rem}
+body .more .notes{padding-top:10px}
+body .more .notes p{max-width:83ch}
+body .more+details.more{margin-top:0}
+body .more .notes h2{font-size:1.09rem}
+body .workbench{grid-template-columns:minmax(0,1fr) clamp(342px,29vw,392px);align-items:start;border-radius:19px}
+body .workbench aside{padding:24px;min-width:0;background:#fff;border:none}
+body .workbench .visual{height:100%;position:relative;background:var(--stage);border-right:1px solid var(--line)}
+body.rolling .workbench .visual{background:#102d3c}
+#modelView,#flightView{height:clamp(565px,67vh,750px);position:sticky;top:0;flex:none}
+#modelView{flex:1;max-height:820px}
+#flightView{min-height:585px}
+#hardware .seg,#angles .seg,#rollEquipment .seg{margin:8px 0 18px}
+:is(#rollEquipment,#hardware) small{font-size:.78rem}
+#rollEquipment h2,#inputs #rollAngle h2{margin:0}
+#rollEquipment .line{margin-top:0}
+#rollEquipment .seg button,.modelLinks a{font-size:.86rem}
+#rollSummary{border-top:1px solid var(--line);padding:17px 0 4px}
+.rollEffect{display:flex;flex-direction:column;gap:2px;margin-bottom:12px}
+.rollEffect strong{font-size:1.68rem;line-height:1.15;letter-spacing:-.034em;color:var(--teal)}
+.rollEffect span,#rollSummary .landingNote{font-size:.86rem;color:var(--muted)}
+#rollSummary .landingNote{margin:11px 0 0}
+#rollSummary table{width:100%;font-size:.9rem;line-height:1.35;font-variant-numeric:tabular-nums;border-collapse:collapse}
+#rollSummary th,#rollSummary td{text-align:right;padding:8px 0;border-bottom:1px solid #e8eeee}
+#rollSummary th:first-child{text-align:left}
+#rollSummary thead th{font-size:.79rem;color:var(--muted);font-weight:550}
+#rollSummary tbody th{font-weight:570}
+#rollSummary tbody th::before{content:"";display:inline-block;height:9px;width:9px;margin-right:7px;border-radius:50%;background:#3995c4}
+#rollSummary tbody tr+tr th::before{background:#e6a117}
+#rollOptions,#partOptions{margin:11px 0}
+#rollOptions[open]{padding-bottom:4px}
+#rollOptions .line{margin:12px 0 8px}
+#rollOptions .seg{margin-bottom:12px}
+#rollOptions #modes{margin-top:0}
+#rollOptions #trialAngle{width:100%}
+#rollOptions #trialAngle:disabled{opacity:.6}
+#rollOptions .seg button{white-space:normal}
+#partOptions .line{margin-block:6px}
+#partOptions #lockTitle{margin-top:15px}
+.modelLinks,.switcher{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.modelLinks a,.switcher a{font-weight:590;text-decoration:none}
+.modelLinks{margin:-4px 0 12px}
+body .switcher{font-size:.95rem;padding:0 0 14px;margin-bottom:15px;border-bottom:1px solid var(--line)}
+.switcher strong{font-weight:650}
+#settings #tabs{display:grid;grid-template-columns:1fr 1fr}
+#settings .dialBox{margin-top:16px}
+#settings #pace .line{margin-top:12px}
+#settings #advanced p{margin:8px 0}
+#settings #advanced select{max-width:100%}
+#settings #advanced .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#settings #advanced label{font-size:.86rem}
+#settings #advanced label select{display:block;margin:5px 0 9px;width:100%}
+#settings #advanced a{font-size:.87rem}
+#settings #hint{margin:9px 0 12px}
+#settings #hand summary{font-size:.9rem}
+#settings #notice{font-size:.8rem;margin:9px 0 0}
+#spinDetails{margin-top:6px}
+#spinDetails>summary{font-size:.88rem;padding-bottom:5px}
+#results p#verdict{margin-top:10px}
+.page-motion #modes{margin-top:0}
+.page-motion #modes button{padding:7px 10px}
+.page-motion .readout summary{padding:0;font-size:.95rem}
+.page-motion .readout[open] summary{margin-bottom:12px}
+.page-motion .more .notes{margin:8px 0}
+.page-motion .more:last-of-type{margin-bottom:48px}
+.page-motion #context{font-size:.91rem}
+.page-motion .display{isolation:isolate}
+body .intro a:focus-visible,summary:focus-visible{outline:3px solid #e1682a;outline-offset:3px}
+@media(max-width:965px){
+ body .mast{height:auto;grid-template-columns:1fr auto;gap:5px;padding-top:12px}
+ body .mast nav{grid-area:2/1/3/3;height:47px;justify-content:flex-start;gap:32px}
+ body .mast .filesLink{grid-area:1/2}
+ body .workbench{grid-template-columns:1fr}
+ body .workbench .visual{border-right:0;height:auto}
+ body .workbench aside{border:0;padding:18px 21px}
+ #modelView,#flightView{position:relative;min-height:0;height:clamp(435px,60vw,540px);flex:none}
+ #modelView{height:clamp(358px,67vw,550px)}
+ #arena{min-height:210px}
+ body #views{flex-wrap:nowrap;flex:0 1 auto}
+ body #views button{flex:1;padding:8px 12px}
+ .page-motion #modes button{padding-inline:7px}
+}
+@media(max-width:620px){
+ body .shell{width:94%}
+ body .mast .brand{font-size:1.05rem}
+ body .mast .brand svg{width:32px;margin-right:2px}
+ body .mast nav{gap:4px;justify-content:space-between;height:43px}
+ body .mast nav a{font-size:clamp(.79rem,3.64vw,.92rem);padding:4px 1px 0}
+ body .mast .filesLink{font-size:.83rem}
+ body :is(.intro,.move-head,.heading){margin:17px 0 14px;display:flex;flex-wrap:wrap;gap:7px}
+ body main :is(.intro,.move-head,.heading) h1{font-size:1.47rem}
+ .intro .action{font-size:.85rem;padding:4px 0}
+ body.rolling .intro .action{display:none}
+ #subtitle{font-size:.85rem;margin-top:4px}
+ body .workbench aside{padding:17px 16px}
+ body #views{flex:auto}
+ body #views button{padding:8px 4px;flex:auto;font-size:.8rem;min-width:0}
+ .toolrow{padding:10px;gap:6px}
+ #views+.icon{min-width:33px;height:36px}
+ .page-motion #modes button{font-size:clamp(.695rem,2.8vw,.83rem);padding:7px 3px}
+ .page-motion #modes{gap:1px;left:7px;right:7px}
+ .page-motion .modes{display:flex}
+ #flightView{height:485px}
+ #arena{min-height:220px}
+ #flightView .fieldhead{padding-top:12px}
+ #flightView .transport{padding:11px;gap:7px}
+ #flightView #play{white-space:nowrap;font-size:.85rem;padding:10px}
+ #flightView #speed{font-size:.8rem;max-width:88px}
+ .page-motion .readout summary{padding-block:5px}
+}
+/* Show the contact microscope on request, leaving the comparison unobstructed. */
+.page-index:not(:has(#rollOptions[open], [data-cam="rim"][aria-pressed="true"])) :is(#liveGrip,#contactZoom){display:none}
+.page-index [data-ball]{padding-inline:4px}
+@media(max-width:370px){
+ #flightView .camera button[data-cam]{padding:5px;font-size:.75rem}
+ #flightView .transport{display:grid;grid-template-columns:auto 1fr auto}
+ #flightView #time{min-width:10px}
+ #flightView #timer{display:none}
+ #views button{font-size:.72rem}
+}
+
+.page-motion #structure{position:absolute;left:50%;bottom:67px;transform:translateX(-50%);padding:6px 12px;max-width:90%;width:max-content;pointer-events:none;text-align:center;color:#b6f8ec;background:#0a2434e6;border:1px solid #94d9cf59;border-radius:9px;font-size:.82rem;font-weight:550}
+.page-motion #structure[hidden]{display:none}
+@media(max-width:640px){.page-motion #structure{bottom:56px;font-size:.73rem}}

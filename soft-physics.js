@@ -89,7 +89,7 @@ export function simulate(input={},record=true,probeReport=null){
  }
  // Centered drop test. Integrate drag analytically through the undisturbed
  // vertical approach, then switch to the resolved shell above the mesh.
- // The pre-strike flight brings a translating, initially unspun shell.
+ // Translational velocity at the beginning of shell integration.
  const incoming=q.drop?[0,0,0]:q.incoming??[0,0,0];
  let dropV=incoming[2];
  if(q.incoming&&!q.drop)for(let i=0;i<N;i++)v.set(incoming,3*i);
@@ -120,6 +120,17 @@ export function simulate(input={},record=true,probeReport=null){
  const airK=.5*1.225*PI*R*R/mass,acc=[0,0,0];
  let handFx=0,handFy=0,handFz=0;
  let fxTotal=0,fyTotal=0,fzTotal=0,jx=mass*incoming[0],jy=mass*incoming[1],jz=mass*dropV,jSpin=0,jRoll=0,jSide=0;
+ // Prescribed pre-contact rotation about the fixed court axes. Initialize
+ // velocities and momentum together. Friction determines the subsequent spin.
+ if(!q.drop&&(q.preTwist||q.preTop||q.preSide)){
+   const [ox,oy,oz]=[q.preTwist??0,q.preTop??0,q.preSide??0].map(rate=>rate*PI/30);
+   for(let i=0,j=0;i<N;i++,j+=3){
+     const a=units[j]*R,b=units[j+1]*R,c=units[j+2]*R,m=1/im[i];
+     const u=oy*c-oz*b,w=oz*a-ox*c,r=ox*b-oy*a;
+     v[j]+=u;v[j+1]+=w;v[j+2]+=r;
+     jRoll+=m*(b*r-c*w);jSpin+=m*(c*u-a*r);jSide+=m*(a*w-b*u);
+   }
+ }
  let impulseError=0,angularError=0,maxSlipWork=0,afterRelease=0;
  const instant=()=>({time,x,y,z,vx,vy,vz,wx,wy,wz:wt,spin,dent:dent*1000,
    speed:Math.hypot(vx,vy,vz),angle:Math.atan2(vz,Math.hypot(vx,vy))*180/PI});

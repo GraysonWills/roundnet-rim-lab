@@ -14,7 +14,7 @@ function ease(t,a,b){const u=clamp((t-a)/(b-a));return u*u*(3-2*u)}
 export const styles={
  low:{name:'Low toss',apex:8,contact:78,reach:39,turn:84,power:71,brush:98,aim:-21},
  high:{name:'High toss',apex:64,contact:105,reach:39,turn:65,power:71,brush:82,aim:-21},
- roll:{name:'Dooley roll',apex:23,contact:83,reach:37,turn:94,power:66,brush:95,aim:-18},
+ roll:{name:'Dooley-inspired roll',apex:23,contact:83,reach:37,turn:94,power:66,brush:95,aim:-18},
  rally:{name:'Low rally',apex:8,contact:31,reach:61,turn:48,power:59,brush:66,aim:14}
 };
 export function defaults(style='low'){
@@ -118,96 +118,11 @@ export function prepare(s){
 }
 export const solve=(s,record=true)=>simulate(locate(prepare(s)),record);
 
-// Two-link inverse kinematics. The pole sets the bend plane. An unreachable
-// endpoint is projected onto the reach sphere and its residual is reported.
-export function chain(a,goal,pole,l1,l2,limit){
- const direction=unit(minus(goal,a)),distance=norm(minus(goal,a));
- const d=clamp(distance,sqrt(l1*l1+l2*l2+2*l1*l2*cos(limit*deg)),l1+l2-.01);
- const along=(l1*l1-l2*l2+d*d)/(2*d);
- const bend=unit(plus(pole,direction,-dot(pole,direction)));
- return {end:plus(a,direction,d),mid:plus(plus(a,direction,along),bend,sqrt(max(0,l1*l1-along*along))),
-    error:abs(distance-d),angle:Math.acos(clamp((d*d-l1*l1-l2*l2)/(2*l1*l2),-1,1))/deg};
-}
+export {chain} from './body-pose.js';
+import {bodyPose} from './body-pose.js';
 export function kinematics(s,q){
- const feed=toss(s,q),size=s.height/180,sign=s.hand==='R'?1:-1;
- const roll=s.style==='roll',rally=s.style==='rally',line=rally?1030:2630;
- const hand=strike(q,properties(q).R),striking=sign===1?'right':'left';
- const scale=a=>mul(a,size),side=(v,k)=>mul(v,k*size);
- function at(t){
-   const d=t-hit,load=ease(d,-.38,-.14)-ease(d,-.14,.1);
-   const rollIn=roll?ease(d,-.27,-.018)-ease(d,.06,.37):0;
-   const plant=ease(d,-.15,.02)-ease(d,.04,.30);
-   const swing=ease(d,-.2,.14),a=drive(s,t);
-   const trunk=q.body*.22*(swing-.637),pelvis=trunk*.56;
-   const lean=((rally?67:32)+(rally?9:6)*plant+load*4+clamp((rally?310:930)-s.contact*10,-190,240)*.055)*deg;
-   const bank=(roll?-.45*rollIn:-.09*plant),co=cos(lean),si=sin(lean);
-   const axis=[si,sin(bank)*co,cos(bank)*co],lat=[0,cos(bank),-sin(bank)];
-   const forward=[co,-si*sin(bank),-si*cos(bank)];
-   const across=plus(mul(lat,cos(trunk)),forward,-sin(trunk));
-   const hip=[-line+size*(-309+100*plant),size*(roll?264:228),
-     size*((rally?600:808)-38*load+24*s.power/100*ease(d,-.09,.045))];
-   const chest=plus(hip,axis,501*size),neck=plus(chest,axis,61*size);
-   const head=plus(neck,unit(plus(axis,[.40,0,.86])),126*size);
-   const nose=plus(head,unit([1,-.40,-.38-(rally?.48:0)]),102*size);
-   const p={hip,chest,neck,head,nose,activation:a.activation,command:a.command,height:s.height*10,
-     striking,showHand:false,lean:lean/deg,rotation:trunk/deg,bank:bank/deg};
-   const raw=hand.pose(t<0?.032*Math.tanh(t/.032):min(t,.058)),palm={...raw};
-   // Work in a right-hand frame until the last reflection.
-   const reflect=v=>[v[0],sign*v[1],v[2]];
-   const u=reflect(raw.u),w=reflect(raw.w),pad=plus(mul(u,-59),w,23);
-   for(const b of [-1,1]){
-     const active=b===-1;
-     const joint=plus(hip,[-sin(pelvis),cos(pelvis),0],b*size*94);
-     const shoulder=plus(chest,across,b*size*191);
-     const kick=active?rollIn:0;
-     const foot=[-line+size*((active?-405:-190)+180*kick),hip[1]+size*(b*200+311*kick),
-       size*(75+342*kick)];
-     const leg=chain(foot,joint,[1,b*.27,0],434*size,445*size,148);
-     const ankle=foot,heel=plus(ankle,scale([-70,-b*11,-75]));
-     const toe=plus(ankle,scale([190,b*31,-75-61*kick]));
-     let goal,tip;
-     if(active){
-       const target=plus(mul(reflect(raw.center),1000),pad);
-       const back=plus(shoulder,scale([-264,-293,-116]));
-       const finish=plus(shoulder,scale([292,307,roll?314:116]));
-       goal=mix(mix(back,target,ease(t,-.215,0)),finish,ease(t,.058,.30));
-       if(!rally)goal=plus(goal,[140,-30,-110],size*sin(PI*ease(t,-.14,0)));
-       tip=mul(u,179);
-     }else{
-       const release=plus(reflect(feed.at(min(t,feed.start)).pos),[-91,48,-properties(q).R*1000-35]);
-       const balance=plus(shoulder,scale([120,405,roll?83:-181]));
-       const follow=t-feed.start;
-       const target=plus(release,reflect(feed.path[0].vel),1000*max(0,follow)*exp(-max(0,follow)/.04));
-       goal=rally?balance:mix(target,balance,ease(follow,0,min(.205,-feed.start+.005)));
-       tip=mix([158,-89,24],[117,114,-77],rally?1:ease(follow,0,.13));
-     }
-     // Bias the elbow toward a continuation of the fingers. At fixed
-     // lengths only the bend plane is free, so retain a wrist-angle check.
-     const pole=active?plus([-.95,b*1.34,-.32],u,-1.35):[-1,b,-.55];
-     const arm=chain(shoulder,goal,pole,329*size,277*size,150);
-     const wrist=arm.end,elbow=arm.mid;
-     if(active){
-       // Outside the solver contact window, relax the entire palm frame
-       // toward the forearm while preserving the wrist attachment.
-       const fore=unit(minus(wrist,elbow)),axis=unit(cross(u,fore));
-       const angle=Math.acos(clamp(dot(fore,u),-1,1));
-       const change=max(0,angle-42*deg)*(1-ease(t,-.115,0)+ease(t,.058,.22));
-       const relax=v=>change?plus(plus(mul(v,cos(change)),cross(axis,v),sin(change)),axis,dot(axis,v)*(1-cos(change))):v;
-       palm.center=mul(reflect(minus(wrist,relax(pad))),.001);
-       for(const key of ['u','v','w'])palm[key]=reflect(relax(reflect(raw[key])));
-       tip=relax(tip);
-       p.reachError=arm.error;
-       p.wristBend=(angle-change)/deg;
-     }else p.tossError=arm.error;
-     const limb={shoulder,elbow,wrist,hand:plus(wrist,tip),hip:joint,knee:leg.mid,ankle,toe,heel};
-     p[active?striking:sign===1?'left':'right']={...Object.fromEntries(Object.entries(limb).map(([k,v])=>[k,reflect(v)])),
-       kneeAngle:leg.angle,elbowAngle:arm.angle,legError:leg.error};
-   }
-   for(const k of ['hip','chest','neck','head','nose'])p[k]=reflect(p[k]);
-   p.palm=palm;
-   return p;
- }
- return {feed,at};
+ const R=properties(q).R;
+ return bodyPose(s,q,{feed:toss(s,q),hand:strike(q,R),hit,drive,R});
 }
 
 export function assess(s,r){

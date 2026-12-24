@@ -11,15 +11,16 @@
   <script>
   if(location.hash&&!['#basis','#motion','#settings','#flight','#flight/grip','#results','#inspect','#build','#contact','#spin'].includes(location.hash))location.replace('./'+location.search+location.hash);
   </script>
+<link rel="stylesheet" href="lab.css">
 </head>
-<body>
+<body class="page-studio">
 <header><div class="shell mast">
   <a class="brand" href="./"><svg viewBox="0 0 48 42" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4" d="M4 28c0-5 9-9 20-9s20 4 20 9-9 9-20 9S4 33 4 28Z"/><path fill="none" stroke="#008177" stroke-linecap="round" stroke-width="3.5" d="M6 8c3 11 9 17 17 19l13-16"/><circle fill="#ea6127" cx="39" cy="7" r="5"/></svg>Roundnet <span>Rim Lab</span></a>
-  <nav aria-label="Explore"><a href="./#model" id="modelTab">3D model</a><a href="studio.html" aria-current="page">Shot studio</a><a id="moveTab" href="motion.html">Movement lab</a><a href="#build" id="buildTab">Build a set</a><a href="./#balls" id="ballTab">Ball detail</a><a href="angles.html">Angles</a><a href="downloads.html">CAD files</a></nav>
-  <a class="manual" href="#basis">How it works ↘</a>
+  <nav aria-label="Explore"><a id="modelTab" href="./#model">3D model</a><a id="flightTab" href="./#flight">Roll simulation</a><a id="studioTab" href="studio.html" aria-current="page">Shot studio</a></nav>
+  <a class="filesLink" href="downloads.html"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>CAD files</a>
 </div></header>
 <main class="shell">
-<div class="heading"><div><h1>Shot studio</h1><span>Hand to landing</span></div>
+<div class="heading"><div><h1>Shot studio</h1></div>
 <button id="share">Copy shot link <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 15 6-6m-4-3 2-2a5 5 0 0 1 7 7l-3 3M7 10l-3 3a5 5 0 0 0 7 7l2-2"/></svg></button></div>
 <div class="layout">
 <div class="left">
@@ -42,19 +43,20 @@
  <input type="range" id="scrub" aria-label="Shot time" min="0" max="10000" value="0" step="1">
  <output id="timeLabel">0 ms</output>
  <select id="rate" aria-label="Playback speed"><option value="smart">Auto slow</option><option value=".01">1/100×</option><option value=".05">1/20×</option><option value=".25">¼×</option><option value="1">1×</option></select></div>
- <div class="under"><div><label><input type="checkbox" id="axis" checked> Spin axis</label><label><input type="checkbox" id="ghost" checked> Compare original</label></div>
+ <div class="under"><div><label><input type="checkbox" id="axis"> Spin axis</label><label><input type="checkbox" id="ghost" checked> Compare original</label></div>
  <div class="steps"><button id="prev" aria-label="Previous frame">‹</button>Frame<button id="next" aria-label="Next frame">›</button></div></div>
  </div>
 </section>
 <div id="results" class="sheet" aria-live="polite">
  <div class="numbers" id="numbers"></div>
- <div id="mix"></div>
+ <details id="spinDetails"><summary>Spin &amp; contact breakdown</summary><div id="mix"></div>
  <div id="turns"><span>Curve before net <b id="curve"></b></span><span>Side kick off set <b id="kick"></b></span></div>
- <p id="fingersUsed"></p><p id="verdict"></p><p hidden id="warning"></p>
+ <p id="fingersUsed"></p></details><p id="verdict"></p><p hidden id="warning"></p>
 </div>
 </div>
 <section id="settings" class="sheet" aria-label="Shot settings">
-<div class="pick" id="tabs"><button data-panel="spin">Spin</button><button data-panel="contact">Contact</button><button data-panel="build">Build</button></div>
+<div class="switcher"><strong>Hand contact</strong><a href="motion.html" id="moveTab">Full body →</a></div>
+<div class="pick" id="tabs"><button data-panel="spin">Spin</button><button data-panel="contact">Contact</button></div>
 <div class="equipmentRow"><span>Set</span><div role="group" aria-label="Playing set" class="pick sets"><button data-host="P">Premier Spike</button><button data-host="T">Spikeball TITAN</button></div></div>
 <label class="equipmentRow" for="ballId"><span>Ball</span><select id="ballId">
  <option value="">Match set</option><option value="P">Premier Spike Big Ball</option><option value="T">Spikeball Atlas</option>
@@ -68,10 +70,13 @@
 <option value="palm">Palm</option><option value="cup">Cupped hand</option><option value="index">Index finger</option><option value="two">Index + middle</option><option value="fingers">Lower three</option>
 </select></div>
 <button id="goLow">Low hit · 2 in above the net ↗</button>
-<div id="basics"></div>
+<div id="pace"></div>
+<details id="incomingPanel"><summary>Spin before contact</summary>
+<p>Start with a spinning ball. Read sidespin from above. Twist spins around the direction of the shot. Choose a fixed position and swing in Contact to keep your hand motion the same.</p>
+<div id="incomingSpin"></div></details>
 <details id="hand"><summary>Fine-tune the hand</summary>
 <p>Body turn swings the hand around a trunk axis. Finger flick bends the fingers during contact. Negative values open them.</p>
-<div id="technique"></div>
+<div id="basics"></div><div id="technique"></div>
 <p id="aimHelp"></p></details>
 </div>
 <div id="contact" hidden>
@@ -93,29 +98,19 @@
 </div>
 <div id="stanceBox"><h2>No-hit zone</h2><div id="foot"></div><p id="reach"></p></div>
 <p id="hitReport"></p></div>
-<div id="build" hidden>
-<div class="line"><h2>Build your own</h2><button class="link" id="resetBuild">Stock settings</button></div>
-<input id="buildName" maxlength="48" aria-label="Build name" placeholder="Name your build"><div class="line saveBuild"><button id="saveBuild" class="link">Save build</button><select id="library" aria-label="Load saved equipment"><option value="">My builds</option></select></div>
-<p id="saveStatus" role="status">Your build follows the shot link. Named builds stay in this browser.</p>
-<label>Net material<select id="netMaterial"></select></label>
-<div id="textile"></div>
-<p id="netRead"></p>
-<div class="bounce"><div class="line"><b>Center drop</b><button id="dropCheck">Test bounce</button></div>
-<p id="bounceRead">Drop from 1.5 m. Target 50 cm above the net.</p></div>
-<section id="materials"><h2>Ball &amp; lip</h2><div id="shellSize"></div>
-<div class="pair"><label>Ball material<select id="compound"></select></label><label>Printed lip<select id="lip"></select></label></div>
-<p id="ballInfo"></p>
-<div class="line"><small>Estimated wall</small><button id="match" class="link">Match 85 g</button></div>
-<div id="physical"></div>
-<label><input type="checkbox" id="pips"> Include pip grip</label>
-<div class="pair"><label>Ground<select id="base"><option value="hard">Firm floor</option><option value="grass">Soft turf</option></select></label><label>Spin in air<select id="magnus"><option value="0">Drag only</option><option value=".5">Mid lift</option><option value="1">High lift</option></select></label></div>
-<details><summary>Material properties</summary><div id="coefficients"></div><p id="materialRead"></p></details>
-</section>
-</div>
 <div class="dialBox"> <div class="line"><label for="withLip"><input type="checkbox" id="withLip"> Adjustable lip</label><output id="lockLabel"></output></div>
  <div id="dial"><div class="pick" id="locks"></div>
- <div id="trial"></div></div>
 </div>
+</div>
+<details class="fold" id="advanced"><summary>More shot settings</summary>
+ <div id="trial"></div>
+ <div class="pair"><label>Printed lip<select id="lip"></select></label><label>Ground<select id="base"><option value="hard">Firm floor</option><option value="grass">Soft turf</option></select></label></div>
+ <div id="physical"></div>
+ <label><input type="checkbox" id="pips"> Include pip grip</label>
+ <label>Spin in air<select id="magnus"><option value="0">Drag only</option><option value=".5">Mid lift</option><option value="1">High lift</option></select></label>
+ <p id="ballInfo"></p><p id="materialRead"></p>
+ <a id="ballTab" href="./#balls">Inspect the ball in 3D</a>
+</details>
 <button id="returnShot">↑ Back to replay</button>
 <p id="notice">Simulated swings. Ball walls, grip and net tension are estimates.</p>
 </section>
@@ -135,22 +130,22 @@
 <p>Watch the coaching examples for <a href="https://www.youtube.com/watch?v=d8y9ZFpKx3c&amp;t=519s">finger choice</a>, <a href="https://www.youtube.com/watch?v=nhcCC3VRSFE&amp;t=217s">fingertip release</a> and <a href="https://www.youtube.com/watch?v=N9lCGRFUtmw&amp;t=192s">reaching across the zone</a>. Finger choices set the pose and initial contact point. Every other finger remains active. The percentage beside a finger is its share of the normal impulse over the entire strike. Body turn describes a prescribed swing about a trunk axis 14 cm behind the hand and 35 cm to its side at nominal contact.</p>
 <h3>Net construction and rebound</h3>
 <p><a href="https://www.premierspike.com/products/replacement-netting">Premier lists nylon replacement netting</a>. <a href="https://www.spikeball.com/products/titan-set-net">Spikeball lists a TITAN-specific mesh</a> without specifying fiber. The nominal opening and height follow the <a href="https://www.roundnetfederation.org/s/FINAL-IRF-Rulesset_-July-2026-1.pdf#page=2">36 × 8 inch equipment reference</a>. Cord count, gauge, stretch, friction, hook positions and lacing paths are estimates. The model fixes the outer weave to the frame. The wrap between the weave and the hooks is visual. Custom settings keep the original rail and legs.</p>
-<p>The drop test uses a still ball with its underside at 1.5 m above the ground. It integrates vertical drag analytically until the last part of the descent, then simulates the deformable ball and mesh. Studio damping was fitted to the 50 cm rebound target at the default settings. This one test cannot identify actual fiber stiffness or predict every angled impact. The older angle study keeps its original assumptions.</p>
+
 <h3>What the spin numbers mean</h3>
-<p>Each pattern moves the selected hand against a ball initially at rest. Aim only moves the starting point. With a fixed hitting position and a target, trial swings adjust the palm direction before the hit. The actual contact can miss the target. The solver then runs the full strike without steering the ball. Sliding friction, local pressure and the turning wrist determine the torque on the deforming shell. Its changing shape determines how that angular momentum turns into spin. RPM measures revolutions per minute.</p>
+<p>The ball starts at rest unless you give it spin. The three incoming rates turn the shell around the court axes before the hand arrives. Its center starts stationary in this view. For a moving toss, choose Full body, which starts with zero spin. Aim only moves the starting point. With a fixed hitting position and a target, trial swings adjust the palm direction before the hit. The actual contact can miss the target. The solver then runs the full strike without steering the ball. Sliding friction, local pressure and the turning wrist determine the torque on the deforming shell. Its changing shape determines how that angular momentum turns into spin. RPM measures revolutions per minute.</p>
 <p>Viewed from the hitter, positive sidespin bends a forward shot left in still air. Positive topspin drives it down. Twist runs about the forward court axis and can change the sideways grip at the bottom of the ball. A tilted flight combines these effects. Components use fixed court axes. The three colored bars show how strongly the ball spins on each axis at hand release. Curve measures lateral departure from the release heading before the ball meets the net. Side kick is the change in sideways velocity between net entry and the final exit from the set. Total spin is the length of the three-component vector.</p>
 <p>The <a href="https://www.youtube.com/watch?v=gofmdWvum3E&amp;t=812s">2026 men’s final</a> and <a href="https://the-pocket.beehiiv.com/p/bologna-bologna">coaching discussion of mixed spin</a> inform the examples. These hand motions and RPM are estimates. The replay omits the toss, hitter stance and legality checks. The 8.5 m outer limit applies to untouched rally landings, not serves.</p>
 <p>Halving the time step for each of the twelve starting swings changed the estimated release speed of rotation by at most 12 rpm. This checks the numerical calculation. Real-world accuracy depends on measured grip, ball properties and hand motion. <a href="hand-step.csv" download>Download the spin checks ↓</a></p>
 <h3>What we know about the balls</h3>
-<p>Match set follows your choice of net. Choose either ball by name to keep it when you switch sets. Changing the ball model restores its diameter and starting wall thickness. Custom shell materials stay selected and get a new wall estimate at the reference mass.</p>
-<p><b>Neither wall thickness has been verified.</b> The starting values are equivalent uniform walls. The calculation targets about 85 g using a density of 1,220 kg/m³ and a 2 g allowance for other mass. The assumed walls are 1.92 mm for Premier and 2.03 mm for Atlas. Changing the wall or density also changes the simulated mass.</p>
+<p>Match set follows your choice of net. Choose either ball by name to keep it when you switch sets. Changing the ball model restores its diameter and starting wall thickness. Each ball uses an estimated uniform wall for its reference mass.</p>
+<p><b>Neither wall thickness has been verified.</b> The starting values are equivalent uniform walls. The calculation targets about 85 g using a density of 1,220 kg/m³ and a 2 g allowance for other mass. The assumed walls are 1.92 mm for Premier and 2.03 mm for Atlas.</p>
 <div class="sources">
 <div><h3>Premier Spike Big Ball</h3><p><a href="https://www.premierspike.com/products/ps-big-balls">Premier lists a 108 mm diameter</a>. Its <a href="https://www.sportlaedchen.de/media/5a/fd/f4/1760094316/Premier%20Spike%20Dec%20of%20Conformity_91e26c5222f54e2a68dff9b5ffb019ecc8d05387.pdf?ts=1760094316#page=1">conformity declaration</a> covers a PVC ball in an earlier kit. Flexible PVC is a hypothesis for the newer Big Ball.</p></div>
 <div><h3>Spikeball TITAN · Atlas</h3><p>The <a href="https://www.spikeball.com/products/atlas-ball-2-pack">Atlas</a> measures 4.14 in. <a href="https://spikeball-help-me.gorgias.help/en-US/what-material-are-spikeball-items-made-from-425553">Spikeball specifies non-phthalate PVC</a> for its balls. The manufacturer does not identify an Atlas-specific formulation or wall gauge here.</p></div>
 </div>
-<details open><summary>How to read the deformation</summary>
+<details><summary>How to read the deformation</summary>
 <p>The solver uses 642 moving points joined by 1,920 elastic edges with bending resistance, damping and a sealed air volume. The shell can flatten, indent and recover. The hand uses 67 contact pads across the palm, thumb and fingers. Joint angles can change during the swing. Its motion is prescribed. The default 62 tensioned cords share crossings and move vertically. Their ends load a frame supported by five compliant feet. The set can slide, pitch and move vertically. Pressure, spin and deformation change through the strike.</p>
-<p>Cutaway shows an inner skin offset by the selected wall thickness. Local thinning is unresolved. Pressure displays normal contact force divided by the local reference area. Stress displays the largest estimated axial stress magnitude on neighboring membrane edges. Both color scales emphasize small values. The transparent view includes the undeformed sphere. Rendered pips use a normal map. Their estimated local coverage changes friction, with relief below the shell mesh resolution.</p>
+<p>Cutaway shows an inner skin offset by the estimated wall thickness. Local thinning is unresolved. Pressure displays normal contact force divided by the local reference area. Stress displays the largest estimated axial stress magnitude on neighboring membrane edges. Both color scales emphasize small values. The transparent view includes the undeformed sphere. Rendered pips use a normal map. Their estimated local coverage changes friction, with relief below the shell mesh resolution.</p>
 <p>The net pattern, hand motion, grip, shell constants, loss and temperature curves are assumptions. The shell has no self-contact model. High distortion or a missed contact can make a shot unreliable. Peak forces depend on the integration step and mesh resolution. The original rim geometry is estimated. The contribution of lip flex uses a fixed-pad plate calculation with a compliant mount. Clamp retention and failure are outside this model.</p>
 </details>
 <details><summary>Pressure, temperature and printed materials</summary>
@@ -163,8 +158,9 @@
 </details>
 <h3>Flight and landing</h3>
 <p>The model holds the frame against lateral motion and yaw. It resolves fore-aft motion, pitch and vertical support. It cannot predict the full sideways load at each foot. The lip covers one short arc. A ball can pass beside it. Hand shape, joint motion and body turn are prescribed. The mesh responds to contact, but the model does not resolve tissue mechanics, muscle actuation, footwork or player balance.</p>
-<p>After contact, the solver switches to drag and spin-dependent lift with constant angular velocity once the ball clears the set or the projected descent misses it. The displayed shell relaxes to a sphere over 10 ms and the frame holds its final pose. The replay ends at first ground touch. Auto slow stretches contact time for inspection. See <a href="angles.html#method">flight assumptions</a> and the <a href="https://www.roundnetfederation.org/s/FINAL-IRF-Rulesset_-July-2026-1.pdf#page=14">IRF rally rules</a>.</p>
-<p>For fixed entry velocity, force arrows or ground compression, open the <a href="./#flight/grip">controlled bench test</a>. The <a href="angles.html">angle study</a> uses its own fixed test inputs. The current physical dial has five stops. Other angles are virtual trials.</p>
+<p>Drag opposes travel. The spin force acts perpendicular to travel, downward for topspin on a horizontal shot. The assumed air density is 1.225 kg/m³ and drag coefficient is 0.47. The high scenario sets the lift coefficient to 0.75 times the transverse spin ratio, capped at 0.30. Mid uses half that strength. These are sensitivity tests informed by <a href="https://www.physics.usyd.edu.au/~cross/PUBLICATIONS/58.%20Aerodynamics%20AJP.pdf">spinning-ball experiments</a>. Neither ball has measured coefficients here.</p>
+<p>After contact, the solver switches to drag and spin-dependent lift with constant angular velocity once the ball clears the set or the projected descent misses it. The displayed shell relaxes to a sphere over 10 ms and the frame holds its final pose. The replay ends at first ground touch. Auto slow stretches contact time for inspection. See the <a href="https://www.roundnetfederation.org/s/FINAL-IRF-Rulesset_-July-2026-1.pdf#page=14">IRF rally rules</a>.</p>
+<p>For fixed entry velocity, force arrows or ground compression, open the <a href="./#flight/grip">roll simulation</a>. The current physical dial has five stops. Other angles are virtual trials.</p>
 </details>
 </main>
 <script src="soft-lab.js" defer></script></body></html>
