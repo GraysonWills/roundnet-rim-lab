@@ -2,6 +2,13 @@
 // Patch coordinates and shoe dimensions here are in mm, unlike impact.js.
 import {balls,rowsFor,meshPitchMM,cordRadiusMM} from './ball-specs.js';
 const {PI,cos,sin,max,min,acos,atan2,ceil,floor,round,sqrt,abs}=Math;
+import {surfaces} from './sections.js';
+// Symmetric circular Premier crown, in mm. Use a point halfway down
+// the cap so rounding the contact polyline does not dominate the radius.
+const apex=surfaces.P.reduce((a,p)=>p[1]>a[1]?p:a);
+const flank=surfaces.P.find(([x,z])=>x>apex[0]&&z<=apex[1]-.005);
+const sag=apex[1]-flank[1];
+export const premierCrownMM=1000*((flank[0]-apex[0])**2+sag*sag)/(2*sag);
 const tau=2*PI;
 const cache=new Map();
 export function layout(host,diameter=balls[host].diameter){
@@ -45,7 +52,7 @@ export function patch(grid,host,name,n,angle,indent,cx,cy,collect=false){
  const lower=1-d/R, span=acos(lower), K=(rows.length-1)/PI;
  const from=max(0,ceil((theta-span)*K-1e-9)),to=min(rows.length-1,floor((theta+span)*K+1e-9));
  const onNet=name==='net',cellRadius=sqrt(cell/PI);
- const crest=name==='rim'?1/(2*(host==='T'?5.125:20)):0;
+ const crest=name==='rim'?1/(2*(host==='T'?5.125:premierCrownMM)):0;
  let load=0,background=0,count=0;
  const dots=collect?[]:null;
  for(let i=from;i<=to;i++){

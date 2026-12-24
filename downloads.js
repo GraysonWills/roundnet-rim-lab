@@ -79,7 +79,7 @@ function paint(){
    $('packZip').textContent='Collection ZIP · '+sizes(p.bytes)+' ↓';
    $('packZip').href='cad/'+p.file;$('packZip').download=p.file;
  }
- $('description').textContent=p?.note||(archived?'Retired designs for comparison. The archive ZIP includes the original frame and shared components.':'Use the shared dial and deck with the Premier P03 or TITAN T03 clamp. Check rim dimensions and cord clearance before printing.');
+ $('description').textContent=p?.note||(archived?'Retired designs for comparison. The archive ZIP includes the original frame and shared components.':'Use the shared dial and deck with the Premier P04 or TITAN T03 clamp. Check rim dimensions and cord clearance before printing.');
  const terms=normalize(query).split(' ');
  const subset=catalog.files.filter(f=>{
    if(folder.get(f.pack).archived!==archived||pack&&f.pack!==pack||format&&format!==f.format)return false;
@@ -98,8 +98,13 @@ async function openCatalog(){
  catalog=await response.json();
  $('zipSize').textContent='ZIP · '+sizes(catalog.all.bytes);
  for(const p of catalog.packs)folder.set(p.id,p);
- if(folder.has(initial.get('pack'))){
-   pack=initial.get('pack');archived=folder.get(pack).archived;
+ // Unversioned collection bookmarks follow the current model. Explicit
+ // archive links and previously downloaded ZIP URLs retain their revision.
+ const latest=new Map([['premier-net','premier-net-v2'],['sections','sections-v2'],['sources','sources-v3']]);
+ const requested=initial.get('pack');
+ const selected=archived?requested:latest.get(requested)??requested;
+ if(folder.has(selected)){
+   pack=selected;archived=folder.get(pack).archived;
  }
  $('oldZip').textContent='Download archive · '+sizes(catalog.archive.bytes)+' ↓';
  $('current').onclick=()=>change(false);

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+<title id="title">Premier Spike sidewall taper comparison</title>
+<desc id="desc">Three estimates of the 46 by 54 mm rim. The original walls lean 5.5 degrees from vertical, the intermediate 12 degrees, and the latest 16 degrees. Dashed lines show widths 30 mm above the base.</desc>
+<rect width="1200" height="720" fill="#f5f9f9"/>
+<style>
+text{font:500 20px -apple-system,Helvetica,Arial,sans-serif;fill:#153143}.title{font-size:38px;font-weight:bold;letter-spacing:-1px}
+.cap{font-weight:bold;letter-spacing:2px;font-size:15px;fill:#05796e}.name{font-size:24px;font-weight:bold}.meta{fill:#516b7b;font-size:19px}.bold{font-weight:bold;font-size:25px}
+</style>
+<text x="54" y="51" class="cap">ROUNDNET RIM LAB    /    PREMIER SPIKE</text>
+<text x="54" y="104" class="title">A narrower top on the same base</text>
+<text x="54" y="142" class="meta">All three profiles are estimates at the same scale. The angle is measured from vertical on each side.</text>
+<path d="M54 168H1146 M415 194V589 M785 194V589 M54 614H1146" fill="none" stroke="#c1d4d6" stroke-width="2"/>
+<text x="230" y="222" text-anchor="middle" class="name" style="fill:#768a98">Original · 5.5°</text>
+<path d="M115.000,515.000L130.000,360.000A94.197369 94.197369 0 0 1 230.000,270.000A94.197369 94.197369 0 0 1 330.000,360.000L345.000,515.000A25.000579 25.000579 0 0 1 320.000,540.000L140.000,540.000A25.000579 25.000579 0 0 1 115.000,515.000ZM155.000,470.000L155.000,360.000A19.973211 19.973211 0 0 1 175.000,340.000L285.000,340.000A19.973211 19.973211 0 0 1 305.000,360.000L305.000,470.000A19.973211 19.973211 0 0 1 285.000,490.000L175.000,490.000A19.973211 19.973211 0 0 1 155.000,470.000Z" fill-rule="evenodd" fill="#e8eef1" stroke="#768a98" stroke-width="3"/>
+<path d="M345.000,515.000L345.000,360.000L330.000,360.000Z" fill="#768a98" fill-opacity=".12"/>
+<path d="M345.000,515.000L345.000,360.000" fill="none" stroke="#768a98" stroke-dasharray="6 5" stroke-width="1.8"/>
+<path d="M330.000,360.000L345.000,515.000" stroke="#768a98" stroke-width="5"/>
+<path d="M127.10 390H332.90" stroke="#0d7771" stroke-width="2" stroke-dasharray="4 4"/>
+<circle cx="127.10" cy="390" r="4" fill="#0d7771"/><circle cx="332.90" cy="390" r="4" fill="#0d7771"/>
+<text x="230" y="582" text-anchor="middle" class="bold" style="fill:#768a98">41.2 mm</text>
+<text x="600" y="222" text-anchor="middle" class="name" style="fill:#48657c">First revision · 12°</text>
+<path d="M485.000,515.000A24.999995 24.999995 0 0 1 485.546,509.802L523.319,332.095A78.393935 78.393935 0 0 1 600.000,270.000A78.393935 78.393935 0 0 1 676.681,332.095L714.454,509.802A24.999995 24.999995 0 0 1 715.000,515.000A25.000000 25.000000 0 0 1 690.000,540.000L510.000,540.000A25.000000 25.000000 0 0 1 485.000,515.000ZM535.000,470.000L535.000,365.000A20.000000 20.000000 0 0 1 555.000,345.000L645.000,345.000A20.000000 20.000000 0 0 1 665.000,365.000L665.000,470.000A20.000000 20.000000 0 0 1 645.000,490.000L555.000,490.000A20.000000 20.000000 0 0 1 535.000,470.000Z" fill-rule="evenodd" fill="#e1eaf0" stroke="#48657c" stroke-width="3"/>
+<path d="M714.454,509.802L714.454,332.095L676.681,332.095Z" fill="#48657c" fill-opacity=".12"/>
+<path d="M714.454,509.802L714.454,332.095" fill="none" stroke="#48657c" stroke-dasharray="6 5" stroke-width="1.8"/>
+<path d="M676.681,332.095L714.454,509.802" stroke="#48657c" stroke-width="5"/>
+<path d="M511.01 390H688.99" stroke="#0d7771" stroke-width="2" stroke-dasharray="4 4"/>
+<circle cx="511.01" cy="390" r="4" fill="#0d7771"/><circle cx="688.99" cy="390" r="4" fill="#0d7771"/>
+<text x="600" y="582" text-anchor="middle" class="bold" style="fill:#48657c">35.6 mm</text>
+<text x="970" y="222" text-anchor="middle" class="name" style="fill:#007d71">Current trial · 16°</text>
+<path d="M855.000,515.000A25.000002 25.000002 0 0 1 855.968,508.109L911.633,313.982A60.718759 60.718759 0 0 1 970.000,270.000A60.718759 60.718759 0 0 1 1028.367,313.982L1084.032,508.109A25.000002 25.000002 0 0 1 1085.000,515.000A25.000000 25.000000 0 0 1 1060.000,540.000L880.000,540.000A25.000000 25.000000 0 0 1 855.000,515.000ZM915.000,470.000L915.000,365.000A20.000000 20.000000 0 0 1 935.000,345.000L1005.000,345.000A20.000000 20.000000 0 0 1 1025.000,365.000L1025.000,470.000A20.000000 20.000000 0 0 1 1005.000,490.000L935.000,490.000A20.000000 20.000000 0 0 1 915.000,470.000Z" fill-rule="evenodd" fill="#d6efea" stroke="#007d71" stroke-width="3"/>
+<path d="M1084.032,508.109L1084.032,313.982L1028.367,313.982Z" fill="#007d71" fill-opacity=".12"/>
+<path d="M1084.032,508.109L1084.032,313.982" fill="none" stroke="#007d71" stroke-dasharray="6 5" stroke-width="1.8"/>
+<path d="M1028.367,313.982L1084.032,508.109" stroke="#007d71" stroke-width="5"/>
+<path d="M889.84 390H1050.16" stroke="#0d7771" stroke-width="2" stroke-dasharray="4 4"/>
+<circle cx="889.84" cy="390" r="4" fill="#0d7771"/><circle cx="1050.16" cy="390" r="4" fill="#0d7771"/>
+<text x="970" y="582" text-anchor="middle" class="bold" style="fill:#007d71">32.1 mm</text>
+<text x="54" y="656" class="name">Width measured 30 mm above the base</text>
+<text x="54" y="688" class="meta">Each section is 46 mm wide and 54 mm tall. The opening is illustrative. The adjustable lip has its own angle.</text></svg>
