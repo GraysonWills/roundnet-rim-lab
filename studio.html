@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Roundnet Rim Lab · Shot studio</title>
-  <meta name="description" content="Try six hand strikes, inspect spin and deformation, and compare the original rim with an adjustable lip on two roundnet sets.">
+  <meta name="description" content="Watch a cut from toss to landing. Explore finger contact, compare rebounds and test the adjustable lip on two roundnet sets.">
   <meta name="robots" content="noindex">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
@@ -254,13 +254,23 @@
 <script>
 {
  const params=new URLSearchParams(location.search);
+ // Existing parameterized rim and editor links retain their original solver.
+ const lab=!location.hash&&(params.has('lab')||[...params.keys()].every(k=>k.startsWith('utm_')));
  const edit=!!location.hash||[...params.keys()].some(k=>!['serve','set','ballId','angle','hand','push','sweep','rise','snap','flex','lipOn','height','spanDelta','mass','mobility','capacity','across','stance','target','study'].includes(k)&&!k.startsWith('utm_'));
  const entry=document.createElement('script');
- if(!edit){
+ if(lab){
+   const host=document.createElement('div');
+   host.id='swingHost';
+   host.innerHTML='<p id="swingLoading" role="status">Loading Serve Lab…</p>';
+   document.querySelector('main').replaceWith(host);
+   document.body.classList.add('showSwing');
+   document.title='Serve Lab · Shot studio · Roundnet Rim Lab';
+   entry.onerror=()=>{host.textContent='Could not load Serve Lab. Reload the page to try again.'};
+ }else if(!edit){
    document.querySelector('main').replaceWith(document.getElementById('serveTemplate').content);
    document.body.classList.add('showServe');
  }
  document.getElementById('serveTemplate').remove();
- entry.src=edit?'soft-lab.js':'serve-lab.js';document.body.append(entry);
+ entry.src=lab?'swing-lab.js':edit?'soft-lab.js':'serve-lab.js';document.body.append(entry);
 }
 </script></body></html>
