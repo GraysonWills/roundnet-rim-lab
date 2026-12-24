@@ -1,6 +1,6 @@
 # Five ways to strike the same toss
 
-In [Shot Studio](dist/studio.html), pick **Cut** and choose **Net return**. Watch the ball leave the index and middle fingers. Switch to **Reverse cut** with the same hand and watch which way it turns. Try **Push** to see how little sideways spin remains when the palm drives through the ball.
+In [Rim & lip](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio.html?serve=cut), pick **Cut** and choose **Net return**. Watch the ball leave the index and middle fingers. Switch to **Reverse cut** with the same hand and watch which way it turns. Try **Push** to see how little sideways spin remains when the palm drives through the ball.
 
 ## What to watch
 

@@ -36,3 +36,9 @@ const demo=await esbuild.build({entryPoints:['serve-app.js'],nodePaths:[process.
  define:{COMPARISON_VERSION:JSON.stringify(solverVersion()),SERVE_FILES:JSON.stringify(clips),SERVE_WORKER:JSON.stringify(revision(demoWorker.outputFiles[0].contents))},
  bundle:true,minify:true,write:false});
 fs.writeFileSync('dist/serve-lab.js',demo.outputFiles[0].text.replace(/[ \t]+$/gm,'')+'\n/*\n'+license+'\n*/\n');
+
+// Only the small index is bundled. Rig and shot payloads use content-addressed URLs.
+const swing=await esbuild.build({entryPoints:['serve-lab/source/viewer/player.js'],
+ nodePaths:[process.env.NODE_PATH].filter(Boolean),loader:{'.html':'text'},
+ bundle:true,minify:true,write:false,legalComments:'inline',target:'es2021'});
+fs.writeFileSync('dist/swing-lab.js',swing.outputFiles[0].text.replace(/[ \t]+$/gm,'')+'\n/*\n'+license+'\n*/\n');

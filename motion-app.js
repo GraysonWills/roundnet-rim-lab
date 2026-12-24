@@ -1,3 +1,5 @@
+import {studioTabs,labLink} from './studio-tabs.js';
+const {links:tools}=studioTabs('body');
 import {names,stances,readBuild,addBuild,build,aimChanges,lead,natural} from './dist/approach.js';
 import {playerInputs,bodyReport} from './body-report.js';
 import {serveState,sliders} from './dist/serve.js';
@@ -85,7 +87,8 @@ function sync(){
    back.set('across',s.across);
    for(const id in build)if(s[id]!=null)back.set(id,s[id]);
  }
- $('studioTab').href='studio.html?'+back;
+ tools.rim.href='studio.html?'+back;
+ tools.lab.href=labLink({...pair,hand:s.hand,angle:s.angle,serve:s.serveKind||s.shot});
  history.replaceState(null,'',url());
 }
 function setStyle(style){

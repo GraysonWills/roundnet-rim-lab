@@ -2,3 +2,7 @@ node_modules/
 .DS_Store
 output/
 .env*
+serve-lab/models/
+serve-lab/source/cases/
+serve-lab/source/breaks/
+serve-lab/source/*.csv

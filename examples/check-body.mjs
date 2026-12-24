@@ -57,7 +57,7 @@ try{
  await el('#busy[hidden]').waitFor({state:'attached',timeout:60000});
  assert.equal(await el('#shot').inputValue(),'dooley');
  assert.ok((await el('#output').innerText()).includes(best[1].split(' ')[0]));
- await el('#studioTab').click();
+ await el('[data-tool=rim]').click();
  await ready();
  assert.deepEqual(await info(),best);
  await el('[data-kind=push]').click();

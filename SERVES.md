@@ -1,6 +1,6 @@
 # Three shots from the service line
 
-Open [Shot studio](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio.html). The cut and reverse cut are deliberately aimed near the far rim to study the extension. The drop shows a softer shot that can miss it completely. These are proposed technique examples. The lab does not officiate serves.
+Open [Rim & lip](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio.html?serve=cut) in Shot studio. The [Serve Lab](SERVE-LAB.md) opening replay has its own hand and net model. The settings and numbers below refer to Rim & lip. The cut and reverse cut are deliberately aimed near the far rim to study the extension. The drop shows a softer shot that can miss it completely. These are proposed technique examples. The lab does not officiate serves.
 
 ## What to watch
 

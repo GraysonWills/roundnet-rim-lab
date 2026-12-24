@@ -51,6 +51,8 @@ try {
  await click('#ballTab')
  await el('#ballLabel').waitFor()
  await click('#studioTab')
+ await el('html[data-ready=yes]').waitFor()
+ await click('[data-tool=rim]')
  await el('#serveBusy[hidden]').waitFor({state:'attached'})
  await nav('Shot studio')
  assert.equal(await el('#equip').inputValue(),'T')

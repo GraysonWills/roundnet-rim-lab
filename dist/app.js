@@ -55,7 +55,7 @@ function equipmentLinks(){
  const options='&angle='+angle+(ballId?'&ballId='+ballId:'');
  const studio='studio.html?set='+host+options;
 
- $('studioTab').href=studio;
+ $('studioTab').href=studio+'&lab=cut';
  $('flexBall').href=$('seeSoft').href=studio+'&shot=cut';
  $('swap').href=sim?'#model':'#flight';
  if(host!=='T'||(ballId||host)!=='T'||!state.showBall)state.storage=false;

@@ -1,3 +1,5 @@
+import {studioTabs,labLink} from './studio-tabs.js';
+const {links:tools}=studioTabs('rim');
 // Shared solver and body rig. All camera passes sample one immutable shot.
 import {makeCourt} from './motion-scene.js';
 import {kinematics} from './dist/movement.js';
@@ -45,6 +47,7 @@ function inputs(){return serveSetup(config)}
 function shareURL(){
  const url=new URL(location.href);
  url.search='';
+ url.searchParams.set('serve',config.serve);
  for(const [key,v] of Object.entries(config)){
    if(v===''||defaults[key]===v||v===true||build[key]?.[3]===v||key==='across'&&!v||
       key==='stance'&&v===natural(config.serve)||key==='target'&&v===usualTarget(config.serve))continue;
@@ -60,6 +63,7 @@ function links(){
  const pose=new URLSearchParams({stance:config.stance,clean:+(config.target==='net'),across:config.across,host:set,...(ballId?{ballId}:{}),hand,serve,angle,lip:+lipOn});
  for(const [key] of adjustments)if(config[key]!==defaults[key])pose.set('motion_'+key,config[key]);
  for(const id in build)if(config[id]!==build[id][3])pose.set(id,config[id]);
+ tools.lab.href=labLink(config);
  $('bodyServe').href='motion.html?'+pose;
  $('editServe').href='studio.html?'+new URLSearchParams({...pair,hand,shot:serve==='push'?'flat':serve==='dooley'?'cut':serve,angle:lipOn?angle:'bare'});
  history.replaceState(null,'',shareURL());

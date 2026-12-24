@@ -2,7 +2,7 @@
 
 [Watch a cut](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio?serve=cut&target=net&ballId=T&snap=4&study=1) · [Watch the roll](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio?serve=dooley&ballId=T&across=-6&snap=3&study=1) · [Download 264 trial summaries](dist/serve-comparisons.csv)
 
-Open **Find a better return** in Shot studio, then choose **Compare swings**. Choose **Largest turn off the net** to isolate angle, or **Lower joint demand** to see which motion asks less of this model. The balanced ranking is a preference we chose for this experiment. Changing the priority can change the winner.
+Open **Find a better return** under Rim & lip in Shot studio, then choose **Compare swings**. Choose **Largest turn off the net** to isolate angle, or **Lower joint demand** to see which motion asks less of this model. The balanced ranking is a preference we chose for this experiment. Changing the priority can change the winner.
 
 ## What drives the angle
 

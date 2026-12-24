@@ -28,6 +28,8 @@ try {
  assert.equal(await el('[data-host=P]').getAttribute('aria-pressed'),'true');
  await el('[data-ball=T][aria-pressed=true]:visible').first().waitFor();
  await el('#studioTab').click();
+ await el('html[data-ready=yes]').waitFor();
+ await el('[data-tool=rim]').click();
  await ready();
  assert.equal(await el('#equip').inputValue(),'P');
  assert.equal(await el('#sphere').inputValue(),'T');
@@ -58,7 +60,7 @@ try {
  assert.equal(await page.evaluate(()=>document.body.scrollWidth-innerWidth),0);
  console.log('Left drop, mobile',await read());
  await page.emulateMedia({reducedMotion:'reduce'});
- await page.goto(base+'studio.html');
+ await page.goto(base+'studio.html?serve=cut');
  await ready();
  assert.equal(await el('#toggleFilm').getAttribute('aria-label'),'Play sequence');
  await el('#refineServe summary').click();

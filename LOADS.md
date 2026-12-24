@@ -1,6 +1,6 @@
 # What the serve can tell us about the athlete
 
-Open [Shot studio](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio). Hold the ball, hand and aim fixed, then change the stance. Compare the shoulder path, the separation between the hips and ribs, the wrist bend and the resulting heading after the bounce. The same stroke can be easier to reach from one stance than another. In this model, “optimal” means the highest score among the tested candidates for the stated settings. Another player, court surface or goal can change that ordering.
+Open [Rim & lip](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio.html?serve=cut) in Shot studio. Hold the ball, hand and aim fixed, then change the stance. Compare the shoulder path, the separation between the hips and ribs, the wrist bend and the resulting heading after the bounce. The same stroke can be easier to reach from one stance than another. In this model, “optimal” means the highest score among the tested candidates for the stated settings. Another player, court surface or goal can change that ordering.
 
 The athlete follows a prescribed movement. The simulated hand and ball exchange forces, and the ball changes shape, speed and spin. [The body analysis](dist/body-loads.js) then estimates the **net forces and moments required to follow that movement**. The ball cannot knock the arm off its prescribed path. The pose can demand implausible accelerations. A successful ball flight alone cannot establish that a person could execute the stroke.
 

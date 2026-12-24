@@ -1,5 +1,7 @@
 # Editing the serve rig
 
+This export covers Rim & lip. For the six playback rigs in Serve Lab, see [Restoring the player data](serve-lab/README.md#restore-the-player-data).
+
 The rig uses the same [arm and stance model](MOVEMENT.md), [finger controls](HAND.md) and [serve inputs](SERVES.md) as the online player. The stock export uses a right-handed server, a Premier Spike set, a Spikeball Atlas ball and a 17° lip. The serve line is 2.6 m from center, approximately 7 ft from the playable edge.
 
 ## Use the player in Blender
