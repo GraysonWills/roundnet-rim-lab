@@ -79,11 +79,11 @@ function paint(){
    $('packZip').textContent='Collection ZIP · '+sizes(p.bytes)+' ↓';
    $('packZip').href='cad/'+p.file;$('packZip').download=p.file;
  }
- $('description').textContent=p?.note||(archived?'Retired designs for comparison. The archive ZIP includes the original frame and shared components.':'Use the shared dial and deck with the TITAN T03 or Premier R02 design. The Premier clip overlaps the revised rail profile and needs a fit correction before use.');
+ $('description').textContent=p?.note||(archived?'Retired designs for comparison. The archive ZIP includes the original frame and shared components.':'Use the shared dial and deck with the Premier P03 or TITAN T03 clamp. Check rim dimensions and cord clearance before printing.');
  const terms=normalize(query).split(' ');
  const subset=catalog.files.filter(f=>{
    if(folder.get(f.pack).archived!==archived||pack&&f.pack!==pack||format&&format!==f.format)return false;
-   const haystack=normalize([f.path,f.kind,folder.get(f.pack).title,f.pack==='premier-r02'?'Premier Spike':f.pack.includes('titan')?'Spikeball':''].join(' '));
+   const haystack=normalize([f.path,f.kind,folder.get(f.pack).title,f.pack.startsWith('premier-')?'Premier Spike':f.pack.includes('titan')?'Spikeball':''].join(' '));
    return terms.every(word=>haystack.includes(word));
  });
  $('count').textContent=subset.length+' file'+(subset.length===1?'':'s');

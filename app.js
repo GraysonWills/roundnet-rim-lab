@@ -28,14 +28,14 @@ function metrics(a){
 }
 const views={
  ball:['Ball detail','Rotate to inspect the grip.'],
- full:['Full set · 360°','Orbit the set to see the legs and rim. Turn off the attachment to inspect the original shape. The add-on is shown at its trial position.'],
+ full:['Premier Spike · Full set','Rotate the set to inspect the outside clamp. Choose Overlay for a side view or Clip to see how it grips the rim.'],
  profile:['Rim end view','Rotate the cutaway to inspect the crown and the socket. This section estimates the visible end geometry. Internal ribs and wall thickness are unknown.'],
- mount:['R02 fit conflict','The dark clip intersects this estimated rim. The pose shows where the original clip needs revision. No strap or cord clearance has been verified.'],
- explode:['Exploded assembly','Slide the parts together to see how the deck, rocker, pivot, dial and lock fit. Straps and thread details are omitted.'],
+ mount:['Premier Spike · P03 holder','The two jaws wrap under the white rim. The dial and screws sit 14 mm farther out, leaving the hollow socket clear. Choose Clip to inspect the pads.'],
+ explode:['Premier Spike · Exploded assembly','Bring the two jaws, pads, M5 bolts and dial mechanism together with the slider.'],
  dial:['Locking dial','Read the horizontal number beside the gold lock. The angle marks describe the lip slope. Ball exit angles vary.'],
- clip:['Contact pads and strap slots','Both feet must bear on structural material. The two elongated slots let the loose straps slide clear of the net cord.'],
+ clip:['Premier Spike · Clamp seat','Six teal pads touch the two sides and underside of the rail. Two M5 bolts join the jaws below it. The dial frame is hidden in this view.'],
  inside:['Drive pin and rocker','The frame and wheel are hidden here. The offset drive pin slides in the rocker slot as the dial turns.'],
- back:['Underside','The two bolts under the clip secure the frame. Check the hinge pin, rocker slot and crank retainer before each bench test.']
+ back:['Premier Spike · Underside','The two lower M5 bolts join the jaws below the rim. Staggered arms leave space for the net cords.']
 };
 const titanViews={
  mount:['TITAN · T03 holder','Two jaws close around the tapered rail. Six teal pads seat against the estimated section. The closest modeled cord gap is only 0.34 mm. Fit still needs testing.'],
@@ -69,6 +69,8 @@ function rememberEquipment(){
  if(sim)url.hash='flight';
  else if(state.view==='ball')url.hash='balls';
  else if(state.view==='profile')url.hash=state.host==='T'?'rim-titan':'rim-premier';
+ else if(state.view==='mount')url.hash=state.host==='T'?'titan':'premier';
+ else if(state.view==='clip')url.hash=state.host==='T'?'titan-clamp':'premier-clamp';
  else if(state.view==='explode')url.hash='exploded';
  else if(state.view==='full'&&state.storage)url.hash='titan-rest';
  else url.hash='model';
@@ -85,10 +87,16 @@ function inspect(animate=false,replay=false){
  $('storageNote').hidden=host!=='T'||!state.showBall||ballId==='T';
  $('storage').checked=state.storage;
  const storage=full&&state.storage;
- $('sectionView').hidden=host!=='T';
+ const section=$('sectionView'),img=section.querySelector('img');
+ const src=host==='T'?'Clamp-section.png':'Premier-section.svg';
+ if(img.getAttribute('src')!==src){
+   img.src=src;section.href=src;
+   img.alt=host==='T'?'TITAN T03 sections through the clamp and dial frame':'Premier Spike P03 sections through the jaws and frame screw. The white rail socket is empty.';
+ }
+ section.hidden=false;
  $('fitInfo').textContent=host==='T'?
  'The T03 clamp seats against this estimated profile in CAD. The smallest sampled cord clearance is only 0.34 mm at a root nut. Measure the tensioned rail and its lacing before fitting. The earlier R02 guide does not cover this clamp.':
- 'The original clip overlaps this estimated rim. Measure a tensioned rim before revising the clip. The R02 guide shows an earlier profile.';
+ 'The P03 clamp clears the modeled socket at all five dial settings. Its smallest estimated cord gap is 2.25 mm. Shifting the clamp just 5 mm along the rim reduced that gap to 0.22 mm in one test. Check both arms against the tensioned lacing.';
  $('diameterLine').hidden=true;
  $('fileStatus').textContent='';
  if(view==='ball'){
@@ -123,20 +131,20 @@ function inspect(animate=false,replay=false){
  $('explodeControls').hidden=failed||view!=='explode';
  $('sepVal').textContent=Math.round(state.sep*100)+'%';
  $('replay').hidden=failed||['full','profile','explode','clip'].includes(view);
- const description=storage?['Atlas · Storage rest','The cup sits on the ground and straps to a leg. Remove it before play. Reset the camera to see the entire set.']:(host==='T'&&!failed&&titanViews[view])||views[view];
+ const description=storage?['Atlas · Storage rest','The cup sits on the ground and straps to a leg. Remove it before play. Reset the camera to see the entire set.']:(host==='T'&&titanViews[view])||views[view];
  $('caption').textContent=description[0];
  $('explain').textContent=description[1]+(['mount','dial'].includes(view)?(lock==='pin'?' Support the deck and pull the button pin fully out to adjust.':' Support the deck and remove the hand screw to adjust.'):'');
- $('safety').textContent=(host==='P'?'The original Premier clip assumes a shallow flat seat. Keep the straps clear of cords, joints and legs. ':'The T03 clamp still needs checks for retention, pad compression, rail damage and cord clearance under load. ')+(lock==='pin'?'The compact push-button pin still needs a verified supplier.':'The M4 hand screw replaces the pin and liner. Thread retention needs testing.');
+ $('safety').textContent=(host==='P'?'The P03 clamp relies on 1.5 mm pads and two openings in the lacing. Check pad compression, cord clearance and retention on a restrained fixture. ':'The T03 clamp still needs checks for retention, pad compression, rail damage and cord clearance under load. ')+(lock==='pin'?'The compact push-button pin still needs a verified supplier.':'The M4 hand screw replaces the pin and liner. Thread retention needs testing.');
  metrics([['Lip angle',angle+'°'],['Deck tilt','+'+(angle-12)+'°'],['Peak height¹',fmt([10.890,17.517,23.93,30.07,35.905][angles.indexOf(angle)])+' mm'],['Ramp run','88 mm']]);
  const bare=view==='profile'||(full&&!state.addOn);
  if(bare)metrics([['Est. width',host==='P'?'46 mm':'44 mm'],['Est. depth',host==='P'?'54 mm':'74 mm'],['Opening¹','36 in'],['Height¹','8 in']]);
  $('safety').textContent+=bare?' ¹ Nominal playing dimensions. Width and depth are drawing assumptions.':' ¹ The height is measured above the assumed top of the rim.';
- $('fallback').src=(view==='mount'&&host==='T'?'Titan':view==='dial'&&angle===12?'Low':view==='dial'&&angle===32?'High':fallback[view].replace('_P','_'+host))+'.png';
+ $('fallback').src=(view==='explode'&&host==='P'?'P03-expanded':view==='mount'&&host==='T'?'Titan':view==='dial'&&angle===12?'Low':view==='dial'&&angle===32?'High':fallback[view].replace('_P','_'+host))+'.png';
  if(full&&court){
    court.show(state,null,0,storage?'rest':'full');
    $('status').textContent=!state.addOn?'Set only · Estimated geometry':state.ring?'One dial module · 24 reference decks':'One dial module · Neighboring decks hidden';
  }else if(model)model.show(state,animate,replay);
- if(failed){$('orbitHint').textContent='Static preview';$('status').textContent='3D unavailable. Earlier R02 profiles shown. These stills show the push-button design at reference angles only.'}
+ if(failed){$('orbitHint').textContent='Static preview';$('status').textContent='3D unavailable. Static views show a reference setting with the push-button pin.'}
 }
 function setAngle(a){
  state.angle=Number(a);toggle('a',a);$('angleNow').textContent=a+'°';
@@ -147,7 +155,7 @@ buttons('a',setAngle);
 $('trialAngle').onchange=e=>setAngle(+e.target.value);
 $('lift').onchange=e=>{state.magnus=+e.target.value;calculate()};
 for(const k of ['view','lock'])buttons(k,v=>{
- state[k]=v;inspect()
+ state[k]=v;inspect();if(k==='view')rememberEquipment()
 });
 function changeEquipment(changes){
  if(sim)chooseContact(changes);
@@ -373,6 +381,8 @@ function route(){
  }else if(state.view==='ball'||location.hash==='#full')state.view='full';
  if(location.hash==='#exploded')Object.assign(state,{view:'explode',sep:1});
  if(location.hash==='#titan-rest')Object.assign(state,{host:'T',view:'full',showBall:true,storage:true});
+ if(location.hash==='#premier-clamp')Object.assign(state,{host:'P',view:'clip'});
+ if(location.hash==='#premier')Object.assign(state,{host:'P',view:'mount'});
  if(location.hash==='#titan-clamp')Object.assign(state,{host:'T',view:'clip'});
  if(location.hash==='#titan')Object.assign(state,{host:'T',view:'mount'});
  stop();

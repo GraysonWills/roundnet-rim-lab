@@ -5,6 +5,7 @@ import {balls,ballFor,diameterOf} from './ball-specs.js';
 import {netWeave} from './net-specs.js';
 import {shell,strike,Z} from './soft-geometry.js';
 import {surfaces} from './sections.js';
+import {frameBalance} from './mounts.js';
 import {deck,feetOf} from './impact.js';
 const {min,max,abs,sqrt,PI,round,exp}=Math,clamp=(x,a,b)=>max(a,min(x,b));
 const g=9.81,atmos=101325;
@@ -90,10 +91,9 @@ export function simulate(input={},record=true){
  }
  const h=new Float64Array(points.length),hv=h.slice(),hf=h.slice();
  const skin=balls[ball],tip=skin.relief/skin.pipRadius;
- const toe=deck(q.angle)[0][0];
- const rail=closestPath(surfaces[q.host].filter(a=>a[1]>-.043)),lip=closestPath(deck(q.angle));
- const feet=feetOf(q.host),frameM=2.6+(q.withLip?(q.host==='T'?.303:.17):0);
- const xcg=q.withLip?(.17*.537+(q.host==='T'?.133*.48126:0))/frameM:0;
+ const surface=deck(q.angle,q.host),toe=surface[0][0];
+ const rail=closestPath(surfaces[q.host].filter(a=>a[1]>-.043)),lip=closestPath(surface);
+ const feet=feetOf(q.host),{mass:frameM,x:xcg}=frameBalance(q);
  const frameI=.2912+frameM*xcg*(.53-xcg),K=q.base==='grass'?19000:55000;
  const rest=feet.map(a=>frameM*g/5*(1+2*xcg*a[0]/(a[0]**2+a[1]**2)));
  const startGas=volume*comp,normalK=2900;
@@ -302,7 +302,7 @@ export function simulate(input={},record=true){
          cord(i,dx,dy,0);cord(i,dy,dx,1);
          impactUnder=min(impactUnder,p[j+2]);
        }
-       if(nearRail&&r>.453&&r<.592&&dz<.045){
+       if(nearRail&&r>.453&&r<.606&&dz<.045){
          for(let k=2;k<=(q.withLip?3:2);k++){
            if(k===2&&(r>.509||dz>.001||dz<-.037))continue;
            if(k===3&&(dx<=0||r<.471||abs(dy)>.122*r))continue;

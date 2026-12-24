@@ -20,7 +20,7 @@ if(!modelRoute&&(['shot','set','angle','ball','speed'].some(k=>entry.has(k))||['
   <a class="manual" href="Rim-guide.pdf" title="Original R02 guide with earlier rim assumptions" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M3 5q5-2 9 0 4-2 9 0v15q-5-2-9 0-4-2-9 0zM12 5v15"/></svg>R02 guide <span>PDF</span></a>
 </div></header>
 <main class="shell">
- <div class="intro"><div><div class="eyebrow">R02 + T03 &nbsp; / &nbsp; Bench prototype</div>
+ <div class="intro"><div><div class="eyebrow">P03 + T03 &nbsp; / &nbsp; Bench prototype</div>
  <h1 id="heading">Adjustable rim extension</h1>
  <p id="subtitle">One curved ramp, five settings. The original net, hooks and legs stay in place.</p></div>
  <a class="action" id="swap" href="studio.html">Simulate a shot</a></div>
@@ -111,7 +111,7 @@ if(!modelRoute&&(['shot','set','angle','ball','speed'].some(k=>entry.has(k))||['
      <div id="forceStats"></div>
      <a id="inspectBall" href="#balls"></a><a id="seeSoft" href="./">Launch from the hand in Shot studio</a>
     </div>
-    <div id="sweepControls" hidden><p class="fine">This earlier sweep uses a fixed 105.04 mm smooth ball. Choose Impact &amp; loads to test the Big Ball or Atlas.</p><div class="seg" id="presets"><button data-preset="roll">Roll</button><button data-preset="low">Level</button><button data-preset="fast">Fast</button><button data-preset="edge">Near line</button></div>
+    <div id="sweepControls" hidden><p class="fine">This earlier sweep uses the archived R02 position and a 105.04 mm smooth ball. Choose Impact &amp; loads for the current mounts.</p><div class="seg" id="presets"><button data-preset="roll">Roll</button><button data-preset="low">Level</button><button data-preset="fast">Fast</button><button data-preset="edge">Near line</button></div>
     <div id="selectors"></div></div>
     <div class="line"><h2>Outer radius</h2><output id="feet"></output></div>
     <div class="seg" id="boundaries"><button data-boundary="irf">IRF · 8.5 m</button><button data-boundary="custom">Custom</button></div>
@@ -132,7 +132,7 @@ if(!modelRoute&&(['shot','set','angle','ball','speed'].some(k=>entry.has(k))||['
   <p id="fitInfo"></p>
   <a id="sectionView" href="Clamp-section.png" target="_blank" rel="noopener" hidden><img loading="lazy" src="Clamp-section.png" alt="TITAN T03 cross sections at the clamping bolt and the dial frame seat"></a>
  </section>
- <div id="modelNotes" class="notes"><h2>Before fitting a clip</h2><p id="safety"></p><p>Both sets are schematic. The feet, cord paths and hooks illustrate the mounting area. Neither trial clip has been verified against a measured rim. Check a fit sample on a restrained fixture before testing. The dial hub or clip may take damage before the wear liner.</p></div>
+ <div id="modelNotes" class="notes"><h2>Before fitting a clip</h2><p id="safety"></p><p>Both sets are schematic. The feet, cord paths and hooks illustrate the mounting area. Neither clamp has been verified against a measured rim. Check a fit sample on a restrained fixture before testing. The dial hub or clip may take damage before the wear liner.</p></div>
  <section id="flightNotes" hidden>
   <div class="notes" id="courtRules">
    <h2>Where the ball lands</h2>
@@ -174,7 +174,7 @@ if(!modelRoute&&(['shot','set','angle','ball','speed'].some(k=>entry.has(k))||['
     <p>The ball compresses the net and can strike the rim and lip together. The frame can move and tip. Each of the five supports can unload. Foot readings show the upward reaction from the ground. Peak loads occur at different times. Adding the peaks would overstate the load.</p>
     <p>We tuned net damping to the <a href="https://www.roundnetfederation.org/s/FINAL-IRF-Rulesset_-July-2026-1.pdf#page=2" target="_blank" rel="noopener">July 2026 IRF drop test</a>. A 1.50 m drop measured from the floor should rebound 0.50 m above the net, measured to the bottom of the ball. This single vertical check cannot validate moving shots or local stresses.</p>
     <details><summary>Model assumptions and limitations</summary>
-      <p>Each comparison starts with the same strike. Both shots include the existing rim. The lip run assumes a perfectly attached module weighing 170 g for Premier or 303 g for TITAN. The 133 g difference estimates the T03 hardware change from solid volumes. Actual printed mass and retention are unknown. In the comparison, the net and frame follow the lip run. Forces isolates the selected run. The rings mark first ground contact. Each ball moves through compression until first separation.</p>
+      <p>Each comparison starts with the same strike. Both shots include the existing rim. The lip run assumes a perfectly attached module weighing 318 g for Premier or 303 g for TITAN. These estimates add the change in solid volume and fastener mass to the original 170 g module. Actual printed mass and retention are unknown. In the comparison, the net and frame follow the lip run. Forces isolates the selected run. The rings mark first ground contact. Each ball moves through compression until first separation.</p>
       <p>Both frames use an assumed 2.6 kg mass and a nominal 914.4 mm opening at 203.2 mm above ground. A nonlinear, massless net transmits force to a rigid frame with five spring and damper supports. The visible mesh illustrates sag. The calculation omits individual cord waves, latch release, bending of the rim and detailed soil deformation. The center response passes through 19.62 N at 60 mm sag, a reference from <a href="https://coopercole.ca/assets/Spikeball_Project_Report.pdf#page=7" target="_blank" rel="noopener">an independent test on other equipment</a>. Each leg uses 64 kN/m in series with the ground, assumed at 400 kN/m on the floor and 27 kN/m on turf. Foot friction is velocity dependent and capped. A zero reading means a support has unloaded.</p>
       <p>Ball mass is 85 g and pressure is 2.75 kPa. The nominal diameters are 108 mm for <a href="https://www.premierspike.com/products/ps-big-balls">Premier’s Big Ball</a> and 105.16 mm for <a href="https://www.spikeball.com/pages/titan-by-spikeball-built-tough-for-every-game-ca">TITAN’s Atlas</a>. The shots travel radially across the center of one ramp. Drag uses an assumed coefficient of 0.47. Impact loads are estimates, with no hardware-specific force measurements.</p>
     </details>
