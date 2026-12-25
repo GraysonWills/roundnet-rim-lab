@@ -7,7 +7,9 @@ const result=await esbuild.build({entryPoints:['model-source.js'],nodePaths:[pro
 const license=fs.readFileSync(new URL('../LICENSE',new URL('file://'+require.resolve('three'))),'utf-8');
 fs.writeFileSync('dist/model.js',result.outputFiles[0].text.replace(/[ \t]+$/gm,'')+'\n/*\n'+license+'\n*/\n');
 // Export exactly the sampled outside contours used for 3D drawing to the contact solver.
-const converter=await esbuild.build({stdin:{contents:`import {profiles,contour} from './rail.js';export const surfaces=Object.fromEntries(['P','T'].map(k=>[k,contour(profiles[k].outer).map(v=>v.toArray().map(x=>Math.round(x*1e4)/1e7))]));`,resolveDir:process.cwd()},nodePaths:[process.env.NODE_PATH].filter(Boolean),platform:'node',bundle:true,write:false,format:'cjs'});
+// Preserve the Premier crown tangency when deriving the contact normals.
+// Keep the existing TITAN samples unchanged for its cached simulations.
+const converter=await esbuild.build({stdin:{contents:`import {profiles,contour} from './rail.js';export const surfaces=Object.fromEntries(['P','T'].map(k=>[k,contour(profiles[k].outer).map(v=>v.toArray().map(x=>k==='P'?Math.round(x*1e6)/1e9:Math.round(x*1e4)/1e7))]));`,resolveDir:process.cwd()},nodePaths:[process.env.NODE_PATH].filter(Boolean),platform:'node',bundle:true,write:false,format:'cjs'});
 const output={exports:{}};
 new Function('module','require',converter.outputFiles[0].text)(output,require);
 fs.writeFileSync('dist/sections.js','// Generated from profiles.json and rail.js in meters.\nexport const surfaces='+JSON.stringify(output.exports.surfaces)+';\n');

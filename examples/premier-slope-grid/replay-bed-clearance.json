@@ -1,0 +1,314 @@
+[
+  {
+    "file": "P-cut-T.bin",
+    "angle": 17,
+    "steps": 270,
+    "worst": [
+      -54,
+      -57.775001525878906,
+      -11.09224575880871,
+      0.1695
+    ],
+    "vertical_gap_mm": 10.9078,
+    "lip_shift_min_mm": -1.6471
+  },
+  {
+    "file": "P-cut-low-L-T.bin",
+    "angle": 17,
+    "steps": 220,
+    "worst": [
+      -54,
+      -57.775001525878906,
+      -7.203600163848803,
+      0.0858
+    ],
+    "vertical_gap_mm": 14.7964,
+    "lip_shift_min_mm": -2.2814
+  },
+  {
+    "file": "P-cut-low-L.bin",
+    "angle": 17,
+    "steps": 222,
+    "worst": [
+      -54,
+      -57.775001525878906,
+      -7.290026044061274,
+      0.08635000000000001
+    ],
+    "vertical_gap_mm": 14.71,
+    "lip_shift_min_mm": -2.0906
+  },
+  {
+    "file": "P-cut-low-R-T.bin",
+    "angle": 17,
+    "steps": 220,
+    "worst": [
+      -54,
+      -57.775001525878906,
+      -6.539760407844264,
+      0.0847
+    ],
+    "vertical_gap_mm": 15.4602,
+    "lip_shift_min_mm": -2.2772
+  },
+  {
+    "file": "P-cut-low-R.bin",
+    "angle": 17,
+    "steps": 221,
+    "worst": [
+      -54,
+      -57.775001525878906,
+      -6.4975389540531285,
+      0.08415
+    ],
+    "vertical_gap_mm": 15.5025,
+    "lip_shift_min_mm": -2.0986
+  },
+  {
+    "file": "P-cut.bin",
+    "angle": 17,
+    "steps": 270,
+    "worst": [
+      -54,
+      -57.775001525878906,
+      -10.848044076097995,
+      0.1691
+    ],
+    "vertical_gap_mm": 11.152,
+    "lip_shift_min_mm": -1.6427
+  },
+  {
+    "file": "P-drop-T.bin",
+    "angle": 17,
+    "steps": 312,
+    "worst": [
+      -54,
+      -57.775001525878906,
+      -10.029266233414171,
+      0.19467500000000001
+    ],
+    "vertical_gap_mm": 11.9707,
+    "lip_shift_min_mm": 0
+  },
+  {
+    "file": "P-drop.bin",
+    "angle": 17,
+    "steps": 315,
+    "worst": [
+      -54,
+      -57.775001525878906,
+      -9.880416595371095,
+      0.19625
+    ],
+    "vertical_gap_mm": 12.1196,
+    "lip_shift_min_mm": 0
+  },
+  {
+    "file": "P-flat-T.bin",
+    "angle": 17,
+    "steps": 269,
+    "worst": [
+      -54,
+      -57.775001525878906,
+      -11.689981493180902,
+      0.16255
+    ],
+    "vertical_gap_mm": 10.31,
+    "lip_shift_min_mm": -0.0568
+  },
+  {
+    "file": "P-flat.bin",
+    "angle": 17,
+    "steps": 267,
+    "worst": [
+      -54,
+      -57.775001525878906,
+      -11.819981796787795,
+      0.16160000000000002
+    ],
+    "vertical_gap_mm": 10.18,
+    "lip_shift_min_mm": -0.057
+  },
+  {
+    "file": "P-reverse-T.bin",
+    "angle": 17,
+    "steps": 262,
+    "worst": [
+      -54,
+      -57.775001525878906,
+      -10.371816616554224,
+      0.15995
+    ],
+    "vertical_gap_mm": 11.6282,
+    "lip_shift_min_mm": -1.5124
+  },
+  {
+    "file": "P-reverse.bin",
+    "angle": 17,
+    "steps": 263,
+    "worst": [
+      -54,
+      -57.775001525878906,
+      -10.710021014132776,
+      0.159
+    ],
+    "vertical_gap_mm": 11.29,
+    "lip_shift_min_mm": -1.3845
+  },
+  {
+    "file": "P-side-T.bin",
+    "angle": 17,
+    "steps": 261,
+    "worst": [
+      -54,
+      -57.775001525878906,
+      -8.86508723530016,
+      0.158825
+    ],
+    "vertical_gap_mm": 13.1349,
+    "lip_shift_min_mm": -1.6185
+  },
+  {
+    "file": "P-side.bin",
+    "angle": 17,
+    "steps": 264,
+    "worst": [
+      -54,
+      -57.775001525878906,
+      -9.063833944328774,
+      0.15845
+    ],
+    "vertical_gap_mm": 12.9362,
+    "lip_shift_min_mm": -1.5277
+  },
+  {
+    "file": "P-top-T.bin",
+    "angle": 17,
+    "steps": 296,
+    "worst": [
+      -54,
+      -57.775001525878906,
+      -10.211609701189117,
+      0.20090000000000002
+    ],
+    "vertical_gap_mm": 11.7884,
+    "lip_shift_min_mm": -0.2946
+  },
+  {
+    "file": "P-top.bin",
+    "angle": 17,
+    "steps": 295,
+    "worst": [
+      -54,
+      -57.775001525878906,
+      -10.369180224460981,
+      0.1995
+    ],
+    "vertical_gap_mm": 11.6308,
+    "lip_shift_min_mm": -0.4194
+  },
+  {
+    "file": "move-P-high-T.bin",
+    "angle": 17,
+    "steps": 399,
+    "worst": [
+      -54,
+      -57.775001525878906,
+      -4.775649307463102,
+      0.265
+    ],
+    "vertical_gap_mm": 17.2244,
+    "lip_shift_min_mm": 0
+  },
+  {
+    "file": "move-P-high.bin",
+    "angle": 17,
+    "steps": 401,
+    "worst": [
+      -54,
+      -57.775001525878906,
+      -4.6831032778552535,
+      0.2665
+    ],
+    "vertical_gap_mm": 17.3169,
+    "lip_shift_min_mm": 0
+  },
+  {
+    "file": "move-P-low-T.bin",
+    "angle": 17,
+    "steps": 391,
+    "worst": [
+      -54,
+      -57.775001525878906,
+      -5.3755405667652205,
+      0.24965
+    ],
+    "vertical_gap_mm": 16.6245,
+    "lip_shift_min_mm": 0
+  },
+  {
+    "file": "move-P-low.bin",
+    "angle": 17,
+    "steps": 396,
+    "worst": [
+      -54,
+      -57.775001525878906,
+      -5.1428750824305265,
+      0.25005
+    ],
+    "vertical_gap_mm": 16.8571,
+    "lip_shift_min_mm": 0
+  },
+  {
+    "file": "move-P-rally-T.bin",
+    "angle": 17,
+    "steps": 271,
+    "worst": [
+      -54,
+      -57.775001525878906,
+      -6.165973972306479,
+      0.10725000000000001
+    ],
+    "vertical_gap_mm": 15.834,
+    "lip_shift_min_mm": -1.0065
+  },
+  {
+    "file": "move-P-rally.bin",
+    "angle": 17,
+    "steps": 272,
+    "worst": [
+      -54,
+      -57.775001525878906,
+      -5.923797411914061,
+      0.1078
+    ],
+    "vertical_gap_mm": 16.0762,
+    "lip_shift_min_mm": -1.0002
+  },
+  {
+    "file": "move-P-roll-T.bin",
+    "angle": 17,
+    "steps": 381,
+    "worst": [
+      -54,
+      -57.775001525878906,
+      -5.944019170515951,
+      0.24880000000000002
+    ],
+    "vertical_gap_mm": 16.056,
+    "lip_shift_min_mm": 0
+  },
+  {
+    "file": "move-P-roll.bin",
+    "angle": 17,
+    "steps": 384,
+    "worst": [
+      -54,
+      -57.775001525878906,
+      -5.7022461320576365,
+      0.2492
+    ],
+    "vertical_gap_mm": 16.2978,
+    "lip_shift_min_mm": 0
+  }
+]

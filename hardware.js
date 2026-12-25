@@ -20,7 +20,7 @@ export async function loadHardware(){
   return new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json();
  };
  const [cad,titan,premier]=await Promise.all(['solids.bin','titan.bin','premier.bin'].map(load));
- // Do not silently draw the legacy clip if the P06 asset is incomplete.
+ // Do not silently draw the legacy clip if the P07 asset is incomplete.
  if(!premier.CarrierP||!premier.PremierJaw)throw Error('Missing Premier parts');
  return {...cad,...titan,...premier};
 }

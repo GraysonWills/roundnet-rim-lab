@@ -1,6 +1,6 @@
 # Earlier centered Premier Spike comparison · P04
 
-See the [earlier P05 offset study](../premier-offset/README.md) and the [corrected P06 analysis](../premier-inner/README.md) for the current profile.
+See the [earlier P05 offset study](../premier-offset/README.md) and the [corrected P06 analysis](../premier-inner/README.md) for earlier estimates. The [six-view fit](../premier-slope-grid/README.md) describes the current P07 profile.
 
 The [manufacturer’s assembly clip](https://www.premierspike.com/cdn/shop/videos/c/vp/0c0b4bd6685847be809723fe87f1d72c/0c0b4bd6685847be809723fe87f1d72c.HD-1080p-7.2Mbps-31711345.mp4?v=0#t=7.85) shows the rim upside down at 7.85 seconds and upright at 8.85 seconds. Each view is uncalibrated. The 16° and 19° shapes fit too similarly to identify the commercial part's angle. These are plausibility checks. Do not infer clamp fit, strength, tolerances or a measured section from these comparisons.
 

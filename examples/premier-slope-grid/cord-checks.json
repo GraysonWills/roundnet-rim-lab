@@ -1,0 +1,226 @@
+{
+  "datum_mm": 498.2,
+  "spacing_mm": 0.08,
+  "samples": 15859,
+  "hook_envelope": {
+    "PremierFrame": {
+      "gap_mm": 8.4851,
+      "overlap_mm3": 0.0
+    },
+    "PremierJaw": {
+      "gap_mm": 7.6234,
+      "overlap_mm3": 0.0
+    },
+    "PremierPads": {
+      "gap_mm": 7.6071,
+      "overlap_mm3": 0.0
+    },
+    "CarrierP": {
+      "gap_mm": 5.1272,
+      "overlap_mm3": 0.0
+    },
+    "PremierNuts": {
+      "gap_mm": 48.4186,
+      "overlap_mm3": 0.0
+    },
+    "PremierFrame_M4": {
+      "gap_mm": 8.4851,
+      "overlap_mm3": 0.0
+    },
+    "PremierBolts": {
+      "gap_mm": 13.9272,
+      "overlap_mm3": 0.0
+    }
+  },
+  "lacing": {
+    "Deck_12": {
+      "min_gap_mm": 22.6636,
+      "worst_axis_xyz_mm": [
+        -13.3429,
+        31.7634,
+        -14.2765
+      ],
+      "samples_inside": 0
+    },
+    "Deck_17": {
+      "min_gap_mm": 21.2971,
+      "worst_axis_xyz_mm": [
+        -13.7201,
+        31.0035,
+        -13.5456
+      ],
+      "samples_inside": 0
+    },
+    "Deck_22": {
+      "min_gap_mm": 19.9757,
+      "worst_axis_xyz_mm": [
+        -13.5045,
+        31.4377,
+        -13.9633
+      ],
+      "samples_inside": 0
+    },
+    "Deck_27": {
+      "min_gap_mm": 18.6936,
+      "worst_axis_xyz_mm": [
+        -13.2621,
+        31.9262,
+        -14.4331
+      ],
+      "samples_inside": 0
+    },
+    "Deck_32": {
+      "min_gap_mm": 17.4607,
+      "worst_axis_xyz_mm": [
+        -12.9388,
+        32.5776,
+        -15.0596
+      ],
+      "samples_inside": 0
+    },
+    "Rocker_12": {
+      "min_gap_mm": 17.4956,
+      "worst_axis_xyz_mm": [
+        -4.9935,
+        -6.9332,
+        -26.8531
+      ],
+      "samples_inside": 0
+    },
+    "Rocker_17": {
+      "min_gap_mm": 17.4943,
+      "worst_axis_xyz_mm": [
+        -4.9935,
+        -6.9332,
+        -26.8531
+      ],
+      "samples_inside": 0
+    },
+    "Rocker_22": {
+      "min_gap_mm": 17.4932,
+      "worst_axis_xyz_mm": [
+        -5.0241,
+        -6.9871,
+        -26.8036
+      ],
+      "samples_inside": 0
+    },
+    "Rocker_27": {
+      "min_gap_mm": 17.4925,
+      "worst_axis_xyz_mm": [
+        -5.0547,
+        -7.041,
+        -26.7542
+      ],
+      "samples_inside": 0
+    },
+    "Rocker_32": {
+      "min_gap_mm": 17.492,
+      "worst_axis_xyz_mm": [
+        -5.0853,
+        -7.0949,
+        -26.7047
+      ],
+      "samples_inside": 0
+    },
+    "RootScrew0": {
+      "min_gap_mm": 11.0886,
+      "worst_axis_xyz_mm": [
+        6.6087,
+        -10.8932,
+        -58.0085
+      ],
+      "samples_inside": 0
+    },
+    "RootNut0": {
+      "min_gap_mm": 9.9772,
+      "worst_axis_xyz_mm": [
+        6.4783,
+        -12.8256,
+        -57.7223
+      ],
+      "samples_inside": 0
+    },
+    "RootScrew1": {
+      "min_gap_mm": 6.5199,
+      "worst_axis_xyz_mm": [
+        7.2588,
+        9.3314,
+        -49.2838
+      ],
+      "samples_inside": 0
+    },
+    "RootNut1": {
+      "min_gap_mm": 4.9989,
+      "worst_axis_xyz_mm": [
+        7.2588,
+        9.3314,
+        -49.2838
+      ],
+      "samples_inside": 0
+    },
+    "Pivot": {
+      "min_gap_mm": 21.354,
+      "worst_axis_xyz_mm": [
+        -5.7856,
+        31.3026,
+        -28.5808
+      ],
+      "samples_inside": 0
+    },
+    "CarrierP": {
+      "min_gap_mm": 5.094,
+      "worst_axis_xyz_mm": [
+        -6.36,
+        -55.4083,
+        -29.8179
+      ],
+      "samples_inside": 0
+    },
+    "PremierJaw": {
+      "min_gap_mm": 13.443,
+      "worst_axis_xyz_mm": [
+        1.4572,
+        -70.6216,
+        -56.988
+      ],
+      "samples_inside": 0
+    },
+    "PremierPads": {
+      "min_gap_mm": 4.9235,
+      "worst_axis_xyz_mm": [
+        -6.7095,
+        -55.9406,
+        -29.3489
+      ],
+      "samples_inside": 0
+    },
+    "PremierBolts": {
+      "min_gap_mm": 11.6829,
+      "worst_axis_xyz_mm": [
+        3.5473,
+        -58.2801,
+        -58.6637
+      ],
+      "samples_inside": 0
+    },
+    "PremierFrame": {
+      "min_gap_mm": 2.9038,
+      "worst_axis_xyz_mm": [
+        5.9755,
+        12.6627,
+        -45.0282
+      ],
+      "samples_inside": 0
+    },
+    "PremierFrame_M4": {
+      "min_gap_mm": 2.9038,
+      "worst_axis_xyz_mm": [
+        5.9755,
+        12.6627,
+        -45.0282
+      ],
+      "samples_inside": 0
+    }
+  }
+}

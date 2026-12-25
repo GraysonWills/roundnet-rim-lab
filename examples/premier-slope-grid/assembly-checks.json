@@ -1,0 +1,142 @@
+[
+  {
+    "lock": "Pin",
+    "lip_degrees": 12,
+    "positive_volume_clashes": [],
+    "occupied_mm3": {
+      "solid rail": 0.0,
+      "socket": 0.0,
+      "hook envelope": 0.0
+    },
+    "lock_withdrawal_clashes_against_new_mount": 0,
+    "step_bodies_verified": 38,
+    "deck_to_reference_mm": 26.1716,
+    "file": "Premier_P07_Pin_12.step"
+  },
+  {
+    "lock": "Pin",
+    "lip_degrees": 32,
+    "positive_volume_clashes": [],
+    "occupied_mm3": {
+      "solid rail": 0.0,
+      "socket": 0.0,
+      "hook envelope": 0.0
+    },
+    "lock_withdrawal_clashes_against_new_mount": 0,
+    "step_bodies_verified": 38,
+    "deck_to_reference_mm": 21.0104,
+    "file": "Premier_P07_Pin_32.step"
+  },
+  {
+    "lock": "Pin",
+    "lip_degrees": 17,
+    "positive_volume_clashes": [],
+    "occupied_mm3": {
+      "solid rail": 0.0,
+      "socket": 0.0,
+      "hook envelope": 0.0
+    },
+    "lock_withdrawal_clashes_against_new_mount": 0,
+    "step_bodies_verified": 38,
+    "deck_to_reference_mm": 24.826,
+    "file": "Premier_P07_Pin_17.step"
+  },
+  {
+    "lock": "Pin",
+    "lip_degrees": 22,
+    "positive_volume_clashes": [],
+    "occupied_mm3": {
+      "solid rail": 0.0,
+      "socket": 0.0,
+      "hook envelope": 0.0
+    },
+    "lock_withdrawal_clashes_against_new_mount": 0,
+    "step_bodies_verified": 38,
+    "deck_to_reference_mm": 23.5106,
+    "file": "Premier_P07_Pin_22.step"
+  },
+  {
+    "lock": "Pin",
+    "lip_degrees": 27,
+    "positive_volume_clashes": [],
+    "occupied_mm3": {
+      "solid rail": 0.0,
+      "socket": 0.0,
+      "hook envelope": 0.0
+    },
+    "lock_withdrawal_clashes_against_new_mount": 0,
+    "step_bodies_verified": 38,
+    "deck_to_reference_mm": 22.2355,
+    "file": "Premier_P07_Pin_27.step"
+  },
+  {
+    "lock": "M4",
+    "lip_degrees": 12,
+    "positive_volume_clashes": [],
+    "occupied_mm3": {
+      "solid rail": 0.0,
+      "socket": 0.0,
+      "hook envelope": 0.0
+    },
+    "lock_withdrawal_clashes_against_new_mount": 0,
+    "step_bodies_verified": 39,
+    "deck_to_reference_mm": 26.1716,
+    "file": "Premier_P07_M4_12.step"
+  },
+  {
+    "lock": "M4",
+    "lip_degrees": 32,
+    "positive_volume_clashes": [],
+    "occupied_mm3": {
+      "solid rail": 0.0,
+      "socket": 0.0,
+      "hook envelope": 0.0
+    },
+    "lock_withdrawal_clashes_against_new_mount": 0,
+    "step_bodies_verified": 39,
+    "deck_to_reference_mm": 21.0104,
+    "file": "Premier_P07_M4_32.step"
+  },
+  {
+    "lock": "M4",
+    "lip_degrees": 17,
+    "positive_volume_clashes": [],
+    "occupied_mm3": {
+      "solid rail": 0.0,
+      "socket": 0.0,
+      "hook envelope": 0.0
+    },
+    "lock_withdrawal_clashes_against_new_mount": 0,
+    "step_bodies_verified": 39,
+    "deck_to_reference_mm": 24.826,
+    "file": "Premier_P07_M4_17.step"
+  },
+  {
+    "lock": "M4",
+    "lip_degrees": 22,
+    "positive_volume_clashes": [],
+    "occupied_mm3": {
+      "solid rail": 0.0,
+      "socket": 0.0,
+      "hook envelope": 0.0
+    },
+    "lock_withdrawal_clashes_against_new_mount": 0,
+    "step_bodies_verified": 39,
+    "deck_to_reference_mm": 23.5106,
+    "file": "Premier_P07_M4_22.step"
+  },
+  {
+    "lock": "M4",
+    "lip_degrees": 27,
+    "positive_volume_clashes": [],
+    "occupied_mm3": {
+      "solid rail": 0.0,
+      "socket": 0.0,
+      "hook envelope": 0.0
+    },
+    "lock_withdrawal_clashes_against_new_mount": 0,
+    "step_bodies_verified": 39,
+    "deck_to_reference_mm": 22.2355,
+    "file": "Premier_P07_M4_27.step"
+  }
+]

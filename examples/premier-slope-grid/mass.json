@@ -1,0 +1,82 @@
+{
+  "PremierFrame": {
+    "assumed_g_cm3": 1.27,
+    "signed_mass_g": 45.9709,
+    "cg_xyz_mm": [
+      36.5828,
+      7.4184,
+      -41.7112
+    ]
+  },
+  "PremierJaw": {
+    "assumed_g_cm3": 1.27,
+    "signed_mass_g": 67.0532,
+    "cg_xyz_mm": [
+      -39.7204,
+      -8.213,
+      -63.4969
+    ]
+  },
+  "PremierPads": {
+    "assumed_g_cm3": 1.1,
+    "signed_mass_g": 2.054,
+    "cg_xyz_mm": [
+      -30.6064,
+      -9.6255,
+      -41.9828
+    ]
+  },
+  "CarrierP": {
+    "assumed_g_cm3": 1.27,
+    "signed_mass_g": 69.501,
+    "cg_xyz_mm": [
+      14.9555,
+      -9.8916,
+      -51.0107
+    ]
+  },
+  "PremierNuts": {
+    "assumed_g_cm3": 7.8,
+    "signed_mass_g": 3.4048,
+    "cg_xyz_mm": [
+      -56.7352,
+      -9.0,
+      -74.0
+    ]
+  },
+  "PremierBolts": {
+    "assumed_g_cm3": 7.8,
+    "signed_mass_g": 32.8615,
+    "cg_xyz_mm": [
+      -8.4269,
+      -9.0,
+      -74.0
+    ]
+  },
+  "old_frame": {
+    "assumed_g_cm3": 1.27,
+    "signed_mass_g": -45.9709,
+    "cg_xyz_mm": [
+      36.5828,
+      7.4184,
+      -41.7112
+    ]
+  },
+  "old_carrier": {
+    "assumed_g_cm3": 1.27,
+    "signed_mass_g": -23.6255,
+    "cg_xyz_mm": [
+      7.5599,
+      0.0,
+      -29.4898
+    ]
+  },
+  "delta": {
+    "mass_g": 151.2491,
+    "cg_xyz_mm": [
+      -15.4416,
+      -10.4751,
+      -65.2976
+    ]
+  }
+}

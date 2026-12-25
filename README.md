@@ -10,11 +10,17 @@ This browser-based prototype models a clip-on, adjustable ramp for existing Prem
 
 [Current CAD and print files](https://graysonwills.github.io/roundnet-rim-lab/downloads.html) · [Older designs](https://graysonwills.github.io/roundnet-rim-lab/downloads.html?view=archive) · [Rebuild the net assemblies](CAD.md)
 
-[Check the inner wall](examples/premier-inner/README.md) · [Compare the Premier profiles](dist/Premier-profile.svg) · [Inspect Premier P06](https://graysonwills.github.io/roundnet-rim-lab/#premier) · [Clamp seat](https://graysonwills.github.io/roundnet-rim-lab/#premier-clamp) · [Fit checks and parts](PREMIER.md)
+[See the six-view fit](examples/premier-slope-grid/README.md) · [Check the inner wall](examples/premier-inner/README.md) · [Compare the Premier profiles](dist/Premier-profile.svg) · [Inspect Premier P07](https://graysonwills.github.io/roundnet-rim-lab/#premier) · [Clamp seat](https://graysonwills.github.io/roundnet-rim-lab/#premier-clamp) · [Fit checks and parts](PREMIER.md)
 
 [Compare 264 swings](COMPARISONS.md) · [Stances](STANCES.md) · [Push and Dooley](TECHNIQUES.md) · [Forces and anatomy](LOADS.md)
 
 [Compare the rim and lip](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio.html?serve=cut) · [Serve techniques and tests](SERVES.md) · [Editable Blender scene and player](https://graysonwills.github.io/roundnet-rim-lab/downloads.html#rig) · [Editing the rig](BLENDER.md)
+
+## Premier Spike P07
+
+The clamp follows a 7° inside and 31° outside wall measured from vertical. Both slopes come from photo fitting. The assumed socket leaves only 0.98 mm of wall in the model. Start with the [inside](dist/Premier-inner-tools.zip) and [outside](dist/Premier-slope-tools.zip) gauges. Use both P07 jaws and the six matching pads. The lip still has five separate settings.
+
+In the [17° right-handed cut example](ADAPTING.md), the modeled peak rose from 1.310 m to 1.799 m. The projected landing distance from center changed from 3.985 m to 3.885 m. This is one shot with a matched Premier ball. [Contact assumptions](REPLAY.md#premier-rail-revision) can change which angle performs best. The earlier Serve Lab rig and Blender scene keep their original geometry.
 
 ## Try it
 

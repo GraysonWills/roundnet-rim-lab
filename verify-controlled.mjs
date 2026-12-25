@@ -67,10 +67,10 @@ for(const host of ['P','T'])for(const vx of [6,10,14])for(const spin of [-.5,0,.
   report.groups++;
   if(!wins(group))report.noEligible++;
   if(wins(group)!==wins(fine))report.unstableWinners++;
-  // The two closest P06 drag-only comparisons both favor 10° at both
+  // The two closest P07 drag-only comparisons both favor 10° at both
   // time steps. Their small differences are numerical regression checks.
   if(host==='P'&&vx===10&&(spin===-.5||spin===0)){
-    const gaps=spin===0?[.02432,.01942]:[.02564,.02180];
+    const gaps=spin===0?[.02106,.01777]:[.02120,.01792];
     for(const [i,trial] of [group,fine].entries()){
       const [nine,ten]=trial.filter(r=>r.angle===9||r.angle===10);
       assert(nine.status==='in'&&ten.status==='in'&&wins(trial)==='10');

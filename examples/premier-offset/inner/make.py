@@ -48,7 +48,7 @@ if __name__ == "__main__":
     here = Path(__file__).resolve().parent
     with TemporaryDirectory() as folder:
         work = Path(folder)
-        for angle in (0, 4, 8, 12, 16, 20):
+        for angle in (0, 4, 7, 8, 12, 16, 20):
             make(angle, work)
         with ZipFile(Path.cwd() / "Premier-inner-tools.zip", "w", ZIP_DEFLATED) as z:
             for path in sorted(work.iterdir()) + [here / "README.md", here / "make.py"]:

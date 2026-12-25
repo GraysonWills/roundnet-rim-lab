@@ -19,21 +19,37 @@ assert.equal(radius,498.2);
 assert.equal(mounts.T.radius,484.2);
 const points=surfaces.P.map(([x,z])=>[x*1000,z*1000]);
 // Keep the collision hull, rendered section, pip curvature and jaw faces in sync.
-assert.equal(mounts.P.id,'P06');
+assert.equal(mounts.P.id,'P07');
 const rendered=contour(profiles.P.outer);
 assert.equal(rendered.length,points.length);
 for(const [i,[r,z]] of points.entries()){
  assert(Math.hypot(rendered[i].x-r,rendered[i].y-z)<.0001);
 }
-assert(Math.abs(premierCrownMM-7.305539)<.0001);
+assert(Math.abs(premierCrownMM-7.867713)<.0001);
 const outer=profiles.P.outer;
 const crest=rendered.reduce((a,b)=>a.y>b.y?a:b);
-assert(Math.abs(crest.x-profiles.R-16.2194774)<1e-6);
+assert(Math.abs(crest.x-profiles.R-12.93965882)<1e-6);
 const socket=contour(profiles.P.socket).map(p=>p.x-profiles.R);
 assert(Math.abs((Math.min(...socket)+Math.max(...socket))/2-19)<1e-6);
-for(const [angle,a,b] of [[12,outer[1].slice(2),outer[2]],[-28,outer[4].slice(2),outer[5]]]){
+for(const [angle,a,b] of [[7,outer[1].slice(2),outer[2]],[-31,outer[4].slice(2),outer[5]]]){
  const slope=(b[0]-a[0])/(b[1]-a[1]);
  assert(Math.abs(Math.atan(slope)*180/Math.PI-angle)<1e-6);
+}
+// The upper outside corner of the provisional socket (radius 4 mm)
+// lies just under 1 mm from the 31° tangent. Guard against breakthrough.
+const normal=31*Math.PI/180, corner=profiles.P.socket[3];
+const margin=(outer[5][0]-corner[0])*Math.cos(normal)
+             +(outer[5][1]-corner[1]+4)*Math.sin(normal)-4;
+assert(Math.abs(margin-.98155764)<1e-6);
+// A 7°/31° jaw at the previous height barely cleared the web. Verify
+// that both outer bearing patches actually moved down in the CAD asset.
+const pads=cad.PremierPads[0];
+for(const y of [-64,38.75]){
+ const zs=[];
+ for(let i=0;i<pads.length;i+=3){
+   if(pads[i]>-16&&Math.abs(pads[i+1]-y)<4.01)zs.push(pads[i+2]);
+ }
+ assert.deepEqual([Math.min(...zs),Math.max(...zs)],[-44,-34]);
 }
 // Use finite segments for the sampled curved rail.
 const edges=points.slice(1).map(([x,z],i)=>{

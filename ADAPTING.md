@@ -22,10 +22,10 @@ These are reference outputs from Node 23.9. Values are rounded. The apex measure
 
 | Host | Release | Bare apex | Lip apex | Bare landing | Lip landing | Peak lip load |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `P` Premier Spike | 657 rpm | 1.409 m | 1.883 m | 3.938 m | 3.782 m | 23.8 N |
+| `P` Premier Spike | 657 rpm | 1.310 m | 1.799 m | 3.985 m | 3.885 m | 27.7 N |
 | `T` Spikeball TITAN | 664 rpm | 1.496 m | 2.216 m | 3.761 m | 3.255 m | 38.2 N |
 
-For this cut, both modeled shots went higher and landed closer to center with the extension. Expect about 650–670 rpm off the hand and 38–42 N of peak lip load in these two runs. A different shot can clear the lip entirely. Check the load column before attributing a change to contact.
+For this cut, both modeled shots went higher and landed closer to center with the extension. Expect about 650–670 rpm off the hand and 27.7–38.2 N of peak lip load in these two runs. A different shot can clear the lip entirely. Check the load column before attributing a change to contact.
 
 The optional arguments are host, angle in degrees, preset and striking hand. Try a left-handed topspin shot at 12°.
 
@@ -33,7 +33,7 @@ The optional arguments are host, angle in degrees, preset and striking hand. Try
 node examples/compare-lip.mjs P 12 top L
 ~~~
 
-The available swing keys are `cut`, `reverse`, `top`, `side`, `drop` and `flat`. The command above produced about 433 rpm at release and 18.5 N of peak lip load.
+The available swing keys are `cut`, `reverse`, `top`, `side`, `drop` and `flat`. The command above produced about 433 rpm at release and 8.3 N of peak lip load.
 
 ### How does cord count change a rebound?
 

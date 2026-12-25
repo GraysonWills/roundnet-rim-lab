@@ -1,0 +1,26 @@
+{
+  "inside_-60": {
+    "points": 35,
+    "max_error_mm": 0.0
+  },
+  "inside_42": {
+    "points": 35,
+    "max_error_mm": 0.0
+  },
+  "outside_-64": {
+    "points": 35,
+    "max_error_mm": 0.0
+  },
+  "outside_38.75": {
+    "points": 35,
+    "max_error_mm": 0.0
+  },
+  "under_-60": {
+    "points": 35,
+    "max_error_mm": 0.0
+  },
+  "under_42": {
+    "points": 35,
+    "max_error_mm": 0.0
+  }
+}

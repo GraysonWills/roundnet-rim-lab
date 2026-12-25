@@ -24,7 +24,7 @@ Every step, normal pressure and sliding friction produce forces on the deforming
 
 | Shot | Release speed | Top rpm | Side rpm | Twist rpm | Landing from center |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Cut | 13.01 m/s | +224 | +389 | −436 | 5.48 m |
+| Cut | 13.01 m/s | +224 | +389 | −436 | 5.52 m |
 | Reverse cut | 12.51 m/s | +35 | −390 | +390 | 4.96 m |
 | Drop | 5.25 m/s | +128 | −37 | +8 | 1.74 m |
 

@@ -22,10 +22,10 @@ import {surfaces} from './dist/sections.js';
 {
   const at=railContact('P'),cap=surfaces.P.filter(p=>p[1]>-.043);
   const [crest,height]=cap.reduce((a,b)=>a[1]>b[1]?a:b);
-  assert(Math.abs(crest-.47341948)<1e-7&&height===0);
-  assert(Math.abs(premierCrownMM-7.30554)<.0001);
+  assert(Math.abs(crest-.47013966)<1e-7&&height===0);
+  assert(Math.abs(premierCrownMM-7.867713)<.0001);
   assert(cap.at(-1)[1]>-.005);
-  for(const [sign,angle,[x,z]] of [[-1,12,cap[0]],[1,28,cap.at(-1)]]){
+  for(const [sign,angle,[x,z]] of [[-1,7,cap[0]],[1,31,cap.at(-1)]]){
     const theta=angle*Math.PI/180,nx=sign*Math.cos(theta),nz=Math.sin(theta);
     for(const dz of [0,-.015,-.025])for(const gap of [-.001,0,.001]){
       const [u,v,d]=at(x-dz*nz/nx+gap*nx,z+dz+gap*nz);
@@ -33,7 +33,7 @@ import {surfaces} from './dist/sections.js';
     }
   }
   const R=premierCrownMM/1000;
-  for(let angle=-78;angle<=62;angle+=.5){
+  for(let angle=-83;angle<=59;angle+=.5){
     const a=angle*Math.PI/180,nx=Math.sin(a),nz=Math.cos(a);
     const [u,v,d]=at(crest+R*nx,R*(nz-1));
     assert(Math.hypot(u-nx,v-nz)<1e-5&&Math.abs(d)<2e-7);

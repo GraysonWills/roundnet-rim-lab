@@ -13,8 +13,10 @@ def make(angle, work):
     # The underside of the rail sits at y = 0. At y = 10 the face crosses x = 0.
     t = tan(radians(angle))
     dx = 20 * t
+    # Clear the extended straight edge all the way to the foot at 31 degrees.
+    relief = max(6, 10*t + .5)
     outline = [(-16, -4), (22, -4), (22, 32), (2.5-dx, 32),
-               (-dx, 30), (0, 10), (3, 8), (6, 8), (6, 0), (-16, 0)]
+               (-dx, 30), (0, 10), (3, 8), (relief, 8), (relief, 0), (-16, 0)]
     blank = cq.Workplane("XY").polyline(outline).close().extrude(4)
     label = cq.Workplane("XY").text(str(angle), 10, 1, font="Arial", kind="bold")
     part = blank.cut(label.translate((10, 20, 3.4))).val()
@@ -47,7 +49,7 @@ if __name__ == "__main__":
     here = Path(__file__).resolve().parent
     with TemporaryDirectory() as folder:
         work = Path(folder)
-        for angle in (20, 24, 28):
+        for angle in (20, 24, 28, 31):
             make(angle, work)
         with ZipFile(Path.cwd() / "Premier-slope-tools.zip", "w", ZIP_DEFLATED) as z:
             for path in sorted(work.iterdir()) + [here / "README.md", here / "make.py"]:

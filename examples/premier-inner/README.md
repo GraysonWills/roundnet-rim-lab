@@ -1,8 +1,10 @@
-# Premier Spike white rim photo checks
+# P06 white rim photo checks
+
+The [P07 six-view comparison](../premier-slope-grid/README.md) supersedes this earlier fit. The original measurement data below are preserved for comparison.
 
 This folder contains numerical image measurements and reproducible tests. The 12° inner and 28° outer angles are **model assumptions** measured from vertical. No production drawing or caliper reading established those angles. All image coordinates are in source pixels. No video or image is included.
 
-![Four heights on the mesh-facing wall](../../dist/Premier-inner.svg)
+[Current P07 measurement diagram](../../dist/Premier-inner.svg)
 
 [Inside gauges](../../dist/Premier-inner-tools.zip) · [Outside gauges](../../dist/Premier-slope-tools.zip) · [Clamp and fit instructions](../../PREMIER.md)
 

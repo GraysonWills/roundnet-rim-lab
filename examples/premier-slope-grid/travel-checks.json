@@ -1,0 +1,42 @@
+{
+  "Deck": [
+    9.279761579875318,
+    "CarrierP",
+    12
+  ],
+  "Dial": [
+    4.203310905568607,
+    "CarrierP",
+    12
+  ],
+  "Rocker": [
+    1.2215655439854232,
+    "PremierBolts",
+    12
+  ],
+  "Drive": [
+    29.38003369604233,
+    "PremierBolts",
+    12
+  ],
+  "DeckBolt0": [
+    39.959986978231484,
+    "CarrierP",
+    12
+  ],
+  "DeckBolt1": [
+    39.959986978231484,
+    "CarrierP",
+    12
+  ],
+  "DeckInsert0": [
+    42.85190216310366,
+    "CarrierP",
+    12
+  ],
+  "DeckInsert1": [
+    42.85190216310366,
+    "CarrierP",
+    12
+  ]
+}
