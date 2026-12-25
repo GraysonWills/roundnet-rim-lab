@@ -6,6 +6,7 @@ import {balls,ballFor,diameterOf} from './ball-specs.js';
 import {netWeave} from './net-specs.js';
 import {shell,strike,Z} from './soft-geometry.js';
 import {surfaces} from './sections.js';
+import {premierCrownMM} from './grip.js';
 import {frameBalance} from './mounts.js';
 import {deck,feetOf} from './impact.js';
 const {min,max,abs,sqrt,PI,round,exp}=Math,clamp=(x,a,b)=>max(a,min(x,b));
@@ -68,8 +69,7 @@ export function railContact(host){
  const segmented=()=>closestPath(path.slice(max(0,first-1),last+2));
  if(first<1||last+1>=path.length||top.length<3)return segmented();
  const [cx,cz]=top.reduce((a,b)=>a[1]>b[1]?a:b);
- const edge=([x,z])=>((x-cx)**2+(z-cz)**2)/(2*(cz-z));
- const radius=(edge(top[0])+edge(top.at(-1)))/2;
+ const radius=premierCrownMM/1000;
  const centerZ=cz-radius;
  const normal=([x,z],[u,v])=>{
    const n=Math.hypot(x-u,z-v);
