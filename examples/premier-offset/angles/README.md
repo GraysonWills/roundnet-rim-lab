@@ -1,6 +1,6 @@
 # Checking the outside slope
 
-These three tools compare only the straight outside face of a detached Premier Spike rim. The 20° gauge matches the current P05 estimate. The 24° and 28° gauges test steeper alternatives. The numbers measure degrees from vertical, independent of the ramp dial.
+These three tools compare only the straight outside face of a detached Premier Spike rim. The 28° gauge matches the P06 estimate. Compare 20° and 24° as well. The numbers measure degrees from vertical, independent of the ramp dial.
 
 1. Print the three STL files on their broad backs with the numbers facing up. Use 100% scale in millimeters and no supports. For a Bambu printer try PLA, a 0.4 mm nozzle and 0.2 mm layers. Each part should measure 38 × 36 × 4 mm after cooling. Check the first layer for a flared edge.
 2. Choose a bare section away from hooks, legs and seams. Face the rail end with the net side to your left. With the number upright, put the short foot under the flat underside. Keep the gauge square across the rim. Slide toward the rail gently while keeping the foot flat.

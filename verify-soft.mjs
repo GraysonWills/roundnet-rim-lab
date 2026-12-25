@@ -4,16 +4,28 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {compounds,decks,options,properties,railContact,simulate,weave} from './dist/soft-physics.js';
 import {shell} from './dist/soft-geometry.js';
-import {layout,premierCrownMM} from './dist/grip.js';
+import {fitCrownMM,layout,premierCrownMM} from './dist/grip.js';
 import {surfaces} from './dist/sections.js';
 
-// The P05 rail has an off-center crest and different wall inclinations.
+// A narrow crown can reach its outer tangent before dropping 5 mm.
+{
+  const cap=[-78,-55,-30,0,20,40,62].map(angle=>{
+    const theta=angle*Math.PI/180;
+    return [.474+.007*Math.sin(theta),.007*(Math.cos(theta)-1)];
+  });
+  assert(Math.abs(fitCrownMM(cap)-7)<1e-10);
+  assert.equal(fitCrownMM([[0,0],[1,0]]),Infinity);
+}
+
+// The Premier rail has an off-center crest and different wall inclinations.
 // Check both sides at depth, at tangency, and across the crown.
 {
   const at=railContact('P'),cap=surfaces.P.filter(p=>p[1]>-.043);
   const [crest,height]=cap.reduce((a,b)=>a[1]>b[1]?a:b);
-  assert(Math.abs(crest-.4772547)<1e-7&&height===0);
-  for(const [sign,angle,[x,z]] of [[-1,12,cap[0]],[1,20,cap.at(-1)]]){
+  assert(Math.abs(crest-.47341948)<1e-7&&height===0);
+  assert(Math.abs(premierCrownMM-7.30554)<.0001);
+  assert(cap.at(-1)[1]>-.005);
+  for(const [sign,angle,[x,z]] of [[-1,12,cap[0]],[1,28,cap.at(-1)]]){
     const theta=angle*Math.PI/180,nx=sign*Math.cos(theta),nz=Math.sin(theta);
     for(const dz of [0,-.015,-.025])for(const gap of [-.001,0,.001]){
       const [u,v,d]=at(x-dz*nz/nx+gap*nx,z+dz+gap*nz);
@@ -21,7 +33,7 @@ import {surfaces} from './dist/sections.js';
     }
   }
   const R=premierCrownMM/1000;
-  for(let angle=-78;angle<=70;angle+=.5){
+  for(let angle=-78;angle<=62;angle+=.5){
     const a=angle*Math.PI/180,nx=Math.sin(a),nz=Math.cos(a);
     const [u,v,d]=at(crest+R*nx,R*(nz-1));
     assert(Math.hypot(u-nx,v-nz)<1e-5&&Math.abs(d)<2e-7);

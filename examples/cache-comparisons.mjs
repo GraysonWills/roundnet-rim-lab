@@ -9,7 +9,7 @@ import {names} from '../dist/approach.js';
 
 export function solverVersion(){
  const hash=createHash('sha256');
- for(const file of ['compare','approach','movement','body-pose','body-loads','serve','feed','hand-pads','soft-geometry','soft-physics','air','ball-specs','net-specs','studio-inputs','sections','mounts','impact'].sort()){
+ for(const file of ['compare','approach','movement','body-pose','body-loads','serve','feed','hand-pads','soft-geometry','soft-physics','air','ball-specs','net-specs','studio-inputs','sections','mounts','impact','grip'].sort()){
    hash.update(readFileSync('dist/'+file+'.js'));
  }
  return hash.digest('hex').slice(0,16);

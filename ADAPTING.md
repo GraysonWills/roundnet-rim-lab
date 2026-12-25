@@ -22,7 +22,7 @@ These are reference outputs from Node 23.9. Values are rounded. The apex measure
 
 | Host | Release | Bare apex | Lip apex | Bare landing | Lip landing | Peak lip load |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `P` Premier Spike | 657 rpm | 1.571 m | 1.973 m | 3.917 m | 3.744 m | 29.2 N |
+| `P` Premier Spike | 657 rpm | 1.409 m | 1.883 m | 3.938 m | 3.782 m | 23.8 N |
 | `T` Spikeball TITAN | 664 rpm | 1.496 m | 2.216 m | 3.761 m | 3.255 m | 38.2 N |
 
 For this cut, both modeled shots went higher and landed closer to center with the extension. Expect about 650–670 rpm off the hand and 38–42 N of peak lip load in these two runs. A different shot can clear the lip entirely. Check the load column before attributing a change to contact.

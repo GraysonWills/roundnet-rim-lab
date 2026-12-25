@@ -24,8 +24,8 @@ Every step, normal pressure and sliding friction produce forces on the deforming
 
 | Shot | Release speed | Top rpm | Side rpm | Twist rpm | Landing from center |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Cut | 13.01 m/s | +224 | +389 | −436 | 5.68 m |
-| Reverse cut | 12.51 m/s | +35 | −390 | +390 | 5.21 m |
+| Cut | 13.01 m/s | +224 | +389 | −436 | 5.48 m |
+| Reverse cut | 12.51 m/s | +35 | −390 | +390 | 4.96 m |
 | Drop | 5.25 m/s | +128 | −37 | +8 | 1.74 m |
 
 The court axes point forward toward the net (+X), to the player's left (+Y) and upward (+Z). Top, side and twist are the signed rotations around Y, Z and X respectively. Negative twist appears counterclockwise to a server looking down +X. Mirroring the stroke reverses side and twist while preserving the topspin direction. The simulated pip pattern introduces small asymmetries. These axes stay fixed to the court through the shot.

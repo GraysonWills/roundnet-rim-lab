@@ -1,40 +1,40 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 683" width="1160" height="683" role="img" aria-labelledby="t d">
-<title id="t">Premier Spike rim slope</title><desc id="d">The previous centered profile at left and the current offset at right. The mesh is on the left of each section. The outer side slopes more on the right example.</desc>
+<title id="t">Premier Spike rim slope</title><desc id="d">The previous offset profile at left and the current offset at right. The mesh is on the left of each section. The outer side slopes more on the right example.</desc>
 <rect width="1160" height="683" fill="#f6f9fa"/>
 <style>text{font:500 19px -apple-system,Helvetica,Arial,sans-serif;fill:#193749}.cap{fill:#007668;font-weight:700;letter-spacing:1.8px;font-size:15px}.h{font-size:36px;font-weight:700;letter-spacing:-.9px}.sub{fill:#4a6577;font-size:20px}.name{font-size:24px;font-weight:650}.dim{font-size:17px;fill:#4a6577}.num{font-size:26px;font-weight:bold}</style>
 <text x="42" y="41" class="cap">PREMIER SPIKE    /    END VIEW</text>
-<text x="42" y="92" class="h">How the outside face slopes toward the net</text>
-<text x="42" y="128" class="sub">Both examples have a rounded top. The dashed line goes through the center of the base.</text>
+<text x="42" y="92" class="h">Where the clamp meets the rim</text>
+<text x="42" y="128" class="sub">The net is on the left of each section. The dashed line marks the center of the 46 mm base.</text>
 <path d="M42 154H1118M580 183V552M42 584H1118" stroke="#c3d4d8" stroke-width="2"/>
 
-<text x="300" y="200" class="name" text-anchor="middle" style="fill:#536e80">Previous model · P04</text>
- <path d="M130 550H470" stroke="#9ab0ba" stroke-width="1.4" />
- <path d="M174.650 522.050A27.2500 27.2500 0 0 1 175.706 514.539L236.380 302.941A66.1834 66.1834 0 0 1 300.000 255.000A66.1834 66.1834 0 0 1 363.620 302.941L424.294 514.539A27.2500 27.2500 0 0 1 425.350 522.050A27.2500 27.2500 0 0 1 398.100 549.300L201.900 549.300A27.2500 27.2500 0 0 1 174.650 522.050ZM240.050 473.000L240.050 358.550A21.8000 21.8000 0 0 1 261.850 336.750L338.150 336.750A21.8000 21.8000 0 0 1 359.950 358.550L359.950 473.000A21.8000 21.8000 0 0 1 338.150 494.800L261.850 494.800A21.8000 21.8000 0 0 1 240.050 473.000Z" fill="#e5edf2" fill-rule="evenodd" stroke="#536e80" stroke-width="3.4"/>
- <path d="M300 233V557" stroke="#7994a2" stroke-width="1.8" stroke-dasharray="5 6"/>
- <path d="M65 246H300.0" stroke="#304955" stroke-width="3"/>
- <path d="M68 240l-8 6 8 6" fill="none" stroke="#304955" stroke-width="3"/>
- <text x="90" y="277" class="dim">Net</text>
- <circle cx="300.0" cy="255" r="6" fill="#536e80" stroke="white" stroke-width="1.8"/>
-<path d="M206.043 408.740 H135" stroke="#536e80" fill="none" stroke-width="2"/>
-  <text text-anchor="middle" x="98" y="416.73984926975" class="num" style="fill:#536e80">16°</text>
-  <text text-anchor="middle" x="98" y="442.73984926975" class="dim">Inside</text>
-<path d="M393.957 408.740 H465" stroke="#536e80" fill="none" stroke-width="2"/>
-  <text text-anchor="middle" x="502" y="416.73984926975" class="num" style="fill:#536e80">16°</text>
-  <text text-anchor="middle" x="502" y="442.73984926975" class="dim">Outside</text>
-<text x="860" y="200" class="name" text-anchor="middle" style="fill:#007a70">Current model · P05</text>
- <path d="M690 550H1030" stroke="#9ab0ba" stroke-width="1.4" />
- <path d="M734.650 522.050A27.2500 27.2500 0 0 1 735.245 516.384L779.755 306.982A65.6270 65.6270 0 0 1 843.948 255.000A65.6270 65.6270 0 0 1 905.617 298.181L983.707 512.730A27.2500 27.2500 0 0 1 985.350 522.050A27.2500 27.2500 0 0 1 958.100 549.300L761.900 549.300A27.2500 27.2500 0 0 1 734.650 522.050ZM787.788 473.000L787.788 358.550A21.8000 21.8000 0 0 1 809.587 336.750L885.888 336.750A21.8000 21.8000 0 0 1 907.688 358.550L907.688 473.000A21.8000 21.8000 0 0 1 885.888 494.800L809.587 494.800A21.8000 21.8000 0 0 1 787.788 473.000Z" fill="#d6efe9" fill-rule="evenodd" stroke="#007a70" stroke-width="3.4"/>
- <path d="M860 233V557" stroke="#7994a2" stroke-width="1.8" stroke-dasharray="5 6"/>
- <path d="M625 246H843.9" stroke="#304955" stroke-width="3"/>
- <path d="M628 240l-8 6 8 6" fill="none" stroke="#304955" stroke-width="3"/>
- <text x="650" y="277" class="dim">Net</text>
- <circle cx="843.9" cy="255" r="6" fill="#007a70" stroke="white" stroke-width="1.8"/>
-<path d="M905.617 298.181L983.707 512.730" fill="none" stroke="#007a70" stroke-width="7" stroke-linecap="round"/>
-<path d="M757.500 411.683 H695" stroke="#007a70" fill="none" stroke-width="2"/>
-  <text text-anchor="middle" x="658" y="419.683374023" class="num" style="fill:#007a70">12°</text>
-  <text text-anchor="middle" x="658" y="445.683374023" class="dim">Inside</text>
-<path d="M944.662 405.456 H1025" stroke="#007a70" fill="none" stroke-width="2"/>
-  <text text-anchor="middle" x="1062" y="413.45558182375" class="num" style="fill:#007a70">20°</text>
-  <text text-anchor="middle" x="1062" y="439.45558182375" class="dim">Outside</text>
-<text x="42" y="623" class="name">The offset moves the high point about 3 mm toward the mesh.</text>
-<text x="42" y="657" class="dim">Angles are from vertical. Both sections assume a 46 × 54 mm rail. Use P05 with the offset rim. Both shapes are estimates.</text></svg>
+
+<text x="300" y="200" class="name" text-anchor="middle" style="fill:#536e80">Previous model · P05</text>
+<path d="M130 550h340" stroke="#9ab0ba" stroke-width="1.4"/>
+<path d="M174.650 522.050A27.25000 27.25000 0 0 1 175.245 516.384L219.755 306.982A65.62695 65.62695 0 0 1 283.948 255.000A65.62695 65.62695 0 0 1 345.617 298.181L423.707 512.730A27.25000 27.25000 0 0 1 425.350 522.050A27.25000 27.25000 0 0 1 398.100 549.300L201.900 549.300A27.25000 27.25000 0 0 1 174.650 522.050ZM227.787 473.000L227.787 358.550A21.80000 21.80000 0 0 1 249.588 336.750L325.887 336.750A21.80000 21.80000 0 0 1 347.688 358.550L347.688 473.000A21.80000 21.80000 0 0 1 325.887 494.800L249.588 494.800A21.80000 21.80000 0 0 1 227.787 473.000Z" fill-rule="evenodd" fill="#e5edf2" stroke="#536e80" stroke-width="3.4"/>
+<path d="M300 230V557" stroke="#7994a2" stroke-width="1.8" stroke-dasharray="5 6"/>
+<path d="M283.9 244H74l8 -6m-8 6l8 6" fill="none" stroke="#304955" stroke-width="3"/>
+<text x="82" y="272" class="dim">Net</text>
+<circle cx="283.9" cy="255" r="6" fill="#536e80" stroke="white" stroke-width="2"/>
+<path d="M193.73 429.40H137" stroke="#536e80" stroke-width="2"/>
+<text x="97" y="434.4" class="num" style="fill:#536e80" text-anchor="middle">12°</text>
+<text x="97" y="461.4" class="dim" text-anchor="middle">Inside</text>
+<path d="M393.38 429.40H463" stroke="#536e80" stroke-width="2"/>
+<text x="503" y="434.4" class="num" style="fill:#536e80" text-anchor="middle">20°</text>
+<text x="503" y="461.4" class="dim" text-anchor="middle">Outside</text>
+<text x="860" y="200" class="name" text-anchor="middle" style="fill:#00776e">Current model · P06</text>
+<path d="M690 550h340" stroke="#9ab0ba" stroke-width="1.4"/>
+<path d="M734.650 522.050A27.25000 27.25000 0 0 1 735.245 516.384L784.101 286.537A39.81519 39.81519 0 0 1 823.046 255.000A39.81519 39.81519 0 0 1 858.201 276.123L982.160 509.257A27.25000 27.25000 0 0 1 985.350 522.050A27.25000 27.25000 0 0 1 958.100 549.300L761.900 549.300A27.25000 27.25000 0 0 1 734.650 522.050ZM778.250 500.250L778.250 385.800A21.80000 21.80000 0 0 1 800.050 364.000L876.350 364.000A21.80000 21.80000 0 0 1 898.150 385.800L898.150 500.250A21.80000 21.80000 0 0 1 876.350 522.050L800.050 522.050A21.80000 21.80000 0 0 1 778.250 500.250Z" fill-rule="evenodd" fill="#d7f2ed" stroke="#00776e" stroke-width="3.4"/>
+<path d="M860 230V557" stroke="#7994a2" stroke-width="1.8" stroke-dasharray="5 6"/>
+<path d="M823.0 244H634l8 -6m-8 6l8 6" fill="none" stroke="#304955" stroke-width="3"/>
+<text x="642" y="272" class="dim">Net</text>
+<circle cx="823.0" cy="255" r="6" fill="#00776e" stroke="white" stroke-width="2"/>
+<path d="M738.67 500.25L763.00 385.80" stroke="#00776e" stroke-linecap="round" stroke-width="8"/>
+<path d="M753.73 429.40H697" stroke="#00776e" stroke-width="2"/>
+<text x="657" y="434.4" class="num" style="fill:#00776e" text-anchor="middle">12°</text>
+<text x="657" y="461.4" class="dim" text-anchor="middle">Inside</text>
+<path d="M957.09 462.10L928.11 407.60" stroke="#00776e" stroke-linecap="round" stroke-width="8"/>
+<path d="M939.70 429.40H1023" stroke="#00776e" stroke-width="2"/>
+<text x="1063" y="434.4" class="num" style="fill:#00776e" text-anchor="middle">28°</text>
+<text x="1063" y="461.4" class="dim" text-anchor="middle">Outside</text>
+<text x="42" y="623" class="name">The heavier lines show where the two side pads sit. A third pad supports the base.</text>
+<text x="42" y="657" class="sub">Both wall angles are estimates from vertical. The P06 crest sits 6.78 mm toward the net from the base center.</text></svg>

@@ -1,4 +1,6 @@
-# Premier Spike rim slope check
+# Earlier P05 study · Premier Spike rim slope check
+
+**Superseded.** The initial outdoor trace missed shadowed plastic and blue lettering in the lower right. See the [corrected P06 measurements](../../premier-inner/README.md) before interpreting the older estimates below.
 
 **Keep 12° inside and 20° outside as the working profile.** It moves the rounded crest 2.95 mm toward the mesh. The footage supports a greater slope on the outside and gives reason to check an even steeper face. We could not identify an exact production angle, product revision or cross section from the images. These wall angles are measured from vertical and are independent of the adjustable lip.
 

@@ -66,16 +66,16 @@ for(const host of ['P','T'])for(const vx of [6,10,14])for(const spin of [-.5,0,.
   const wins=g=>g.filter(r=>r.best).map(r=>r.angle).join('/');
   report.groups++;
   if(!wins(group))report.noEligible++;
-  if(wins(group)!==wins(fine)){
-    // The P05 drag-only peaks cross at one input. Check the signed
-    // differences to 0.001 mm so any other near tie still fails the test.
-    assert.deepEqual([host,vx,spin,wins(group),wins(fine)],['P',10,.5,'6','5']);
-    for(const [trial,gapMM] of [[group,.03117],[fine,-.01071]]){
-      const [five,six]=trial.filter(r=>r.angle===5||r.angle===6);
-      assert(five.status==='in'&&six.status==='in');
-      assert(Math.abs(1000*(six.apex_m-five.apex_m)-gapMM)<.001);
+  if(wins(group)!==wins(fine))report.unstableWinners++;
+  // The two closest P06 drag-only comparisons both favor 10° at both
+  // time steps. Their small differences are numerical regression checks.
+  if(host==='P'&&vx===10&&(spin===-.5||spin===0)){
+    const gaps=spin===0?[.02432,.01942]:[.02564,.02180];
+    for(const [i,trial] of [group,fine].entries()){
+      const [nine,ten]=trial.filter(r=>r.angle===9||r.angle===10);
+      assert(nine.status==='in'&&ten.status==='in'&&wins(trial)==='10');
+      assert(Math.abs(1000*(ten.apex_m-nine.apex_m)-gaps[i])<.001);
     }
-    report.unstableWinners++;
   }
   for(const [i,row] of group.entries()){
     const other=fine[i];
@@ -97,7 +97,7 @@ console.log(report);
 // Numerical regression limits for this specific grid. Physical uncertainty
 // includes the estimated friction, aerodynamic and frame parameters.
 assert.equal(report.changedStatus,0);
-assert.equal(report.unstableWinners,1);
+assert.equal(report.unstableWinners,0);
 assert(report.maxApexDiff_m<.002&&report.maxRangeDiff_m<.01);
 const lines=[Object.keys(rows[0]).join(','),...rows.map(row=>Object.values(row)
   .map(x=>typeof x==='number'?+x.toFixed(10):x).join(','))];

@@ -1,4 +1,6 @@
-# Does the Premier Spike rail lean?
+# Earlier P05 study · Does the Premier Spike rail lean?
+
+**Superseded.** The initial outdoor trace missed shadowed plastic and blue lettering in the lower right. See the [corrected P06 measurements](../premier-inner/README.md) before interpreting the older estimates below.
 
 The [assembly footage](https://www.premierspike.com/cdn/shop/videos/c/vp/0c0b4bd6685847be809723fe87f1d72c/0c0b4bd6685847be809723fe87f1d72c.HD-1080p-7.2Mbps-31711345.mp4?v=0#t=7.85) favors the crown leaning toward the mesh. A **12° inside / 20° outside** section fits five of six comparisons better than the centered 16°/16° section. Its robust cost decreases by 2.7–8.7% in those five comparisons and increases by 0.5% in the sixth. The mirror-image 20°/12° variant fits worse than 16°/16° in all six comparisons. Larger inward shifts improve several fits and worsen others. These two uncalibrated views suggest a direction for the lean but do not establish dimensions, exact angles or a physical fit.
 

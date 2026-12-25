@@ -10,13 +10,13 @@ const read=name=>{
 const controlled=read('controlled'),soft=read('hand'),summary=read('best'),fine=read('refinement');
 assert.equal(controlled.length,456);assert.equal(soft.length,1026);
 assert(controlled.every(r=>r.status===r.half_status));
-const changed=controlled.filter(r=>r.best!==r.half_best);
-assert.deepEqual(changed.map(r=>[r.host,r.vx,r.spin,r.angle,r.best,r.half_best]),
- [['P',10,.5,5,0,1],['P',10,.5,6,1,0]]);
-const [five,six]=changed;
-assert(five.status==='in'&&six.status==='in');
-assert(Math.abs(1000*(six.apex_m-five.apex_m)-.03117)<.001);
-assert(Math.abs(1000*(five.half_apex_m-six.half_apex_m)-.01071)<.001);
+assert(controlled.every(r=>r.best===r.half_best));
+for(const [spin,lead,halfLead] of [[-.5,.02564,.02180],[0,.02432,.01942]]){
+ const [nine,ten]=controlled.filter(r=>r.host==='P'&&r.vx===10&&r.spin===spin&&(r.angle===9||r.angle===10));
+ assert(nine.status==='in'&&ten.status==='in'&&ten.best===1);
+ assert(Math.abs(1000*(ten.apex_m-nine.apex_m)-lead)<.001);
+ assert(Math.abs(1000*(ten.half_apex_m-nine.half_apex_m)-halfLead)<.001);
+}
 const angleTable=[];
 for(const host of ['P','T'])for(const vx of [6,10,14])for(const spin of [-.5,0,.5,1]){
  const subset=controlled.filter(r=>r.host===host&&r.vx===vx&&r.spin===spin);
@@ -47,14 +47,15 @@ if(process.argv.includes('--write'))fs.writeFileSync('dist/choices.csv',csv);
 else assert.equal(fs.readFileSync('dist/choices.csv','utf8'),csv);
 const limit=controlled.filter(r=>r.angle===12).flatMap(r=>[r.range_m,r.mid_range_m,r.full_range_m]);
 assert(Math.min(...limit)>1&&Math.max(...limit)<=8.5);
-assert.equal(summary.length,54);assert.equal(summary.filter(r=>r.best_deg===17).length,44);
+assert.equal(summary.length,54);assert.equal(summary.filter(r=>r.best_deg===17).length,45);
 assert.deepEqual(summary.filter(r=>r.detent===null).map(r=>[r.host,r.compound,r.speed,r.brush]),[['P','tpe',4.3,-.5]]);
-assert.equal(summary.filter(r=>r.detent===17).length,53);
+assert.equal(summary.filter(r=>r.detent===17).length,52);
+assert.deepEqual(summary.filter(r=>r.detent===12).map(r=>[r.host,r.compound,r.speed,r.brush]),[['P','rubber',4.3,.5]]);
 for(const w of summary){
  const rows=soft.filter(r=>r.host===w.host&&r.compound===w.compound&&r.speed===w.speed&&r.brush===w.brush);
  assert.equal(rows.length,19);assert.equal(rows[0].status,'bare');
  const sorted=rows.filter(r=>r.status==='in').sort((a,b)=>b.apex_m-a.apex_m);
- // One complete stroke group clears the P05 lip.
+ // One complete stroke group clears the P06 lip.
  if(w.detent===null){
    assert.equal(w.best_deg,null);assert.equal(sorted.length,0);
    assert(rows.slice(1).every(r=>r.status==='miss'&&r.lip_Ns===0));
@@ -65,15 +66,21 @@ for(const w of summary){
  assert.equal(sorted.find(r=>r.angle===12||r.angle===17).angle,w.detent);
  const gap=w.apex_m-rows.at(-1).apex_m;
  const group=rows[0].group;
- if(group===18||group===19){
-   // The lip-end normal cutoff changes the active contact at 15°. Record
-   // the jump explicitly so changes to this limitation trigger review.
-   const [brush,gapMM,jumpMM]=group===18?[-.5,23.373,35.855]:[.5,19.492,43.825];
-   assert.deepEqual([w.host,w.compound,w.speed,w.brush,w.best_deg,w.detent],['P','rubber',4.3,brush,15,17]);
+ if(group!==42)assert(gap<.012);
+ // Track the change in contact at the lip-end normal cutoff. In P06 the
+ // TPE case is more sensitive to that change than the two rubber cases.
+ const expected={
+   18:['rubber',4.3,-.5,17,17,0,6.529],
+   19:['rubber',4.3,.5,10,12,8.562,5.488],
+   42:['tpe',6,-.5,15,17,17.091,183.973],
+ }[group];
+ if(expected){
+   const [compound,speed,brush,best,detent,gapMM,jumpMM]=expected;
+   assert.deepEqual([w.host,w.compound,w.speed,w.brush,w.best_deg,w.detent],['P',compound,speed,brush,best,detent]);
    assert(Math.abs(1000*gap-gapMM)<.001);
    const [before,after]=rows.filter(r=>r.angle===14||r.angle===15);
    assert(Math.abs(1000*(after.apex_m-before.apex_m)-jumpMM)<.001);
- }else assert(gap<.012);
+ }
 }
 const switches=[];
 assert.equal(fine.length,24);
@@ -83,12 +90,12 @@ for(const g of new Set(fine.map(r=>r.group))){
  const coarse=sub.sort((a,b)=>b.mm-a.mm)[0],small=sub.sort((a,b)=>b.mm+b.peak_mm_delta-a.mm-a.peak_mm_delta)[0];
  if(coarse.angle!==small.angle){
    const lead=coarse.mm-small.mm,halfLead=small.mm+small.peak_mm_delta-coarse.mm-coarse.peak_mm_delta;
-   const [baseMM,halfMM]=g===0?[.123,.813]:[.711,.119];
+   const [baseMM,halfMM]=g===0?[9.448,2.482]:[.711,.119];
    assert(Math.abs(lead-baseMM)<.001&&Math.abs(halfLead-halfMM)<.001);
    switches.push([g,coarse.angle,small.angle]);
  }
 }
-assert.deepEqual(switches,[[0,16,15],[3,16,15]]);
+assert.deepEqual(switches,[[0,16,17],[3,16,15]]);
 console.log('Controlled and hand tables validated. 12 deg maximum',Math.max(...limit),'m. Half-step order changes',switches);
 for(const host of ['P','T'])for(const vx of [6,10,14]){
  const trial=({6:'six',10:'ten',14:'line'})[vx];

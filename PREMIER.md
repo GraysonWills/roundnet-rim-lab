@@ -1,14 +1,14 @@
-# Premier Spike P05 external holder
+# Premier Spike P06 external holder
 
-[Download the P05 assembly files](dist/cad/roundnet-premier-p05.zip) · [Shared parts](dist/cad/roundnet-shared.zip) · [Source](dist/cad/roundnet-sources-v4.zip)
+[Download the P06 assembly files](dist/cad/roundnet-premier-p06.zip) · [Shared parts](dist/cad/roundnet-shared.zip) · [Source](dist/cad/roundnet-sources-v5.zip)
 
-[Taper comparison](dist/Premier-profile.svg) · [Fit gauges](dist/cad/roundnet-sections-v3.zip) · [Full net STEP and GLB](dist/cad/roundnet-premier-net-v3.zip)
+[Taper comparison](dist/Premier-profile.svg) · [Fit gauges](dist/cad/roundnet-sections-v4.zip) · [Full net STEP and GLB](dist/cad/roundnet-premier-net-v4.zip)
 
 ![Section through clamp and frame](dist/Premier-section.svg)
 
-Open **assemblies/Premier_P05_Pin_17.step** to inspect one assembled module. The white reference rail is an estimate from the viewer. Do not print it with the mount. STEP files hold editable solid bodies in millimeters without native feature history or assembly mates.
+Open **assemblies/Premier_P06_Pin_17.step** to inspect one assembled module. The white reference rail is an estimate from the viewer. Do not print it with the mount. STEP files hold editable solid bodies in millimeters without native feature history or assembly mates.
 
-P05 replaces the P04 jaws and pad shapes. The dial and deck keep their P04 datums. The clamp spans a wider section of the rail to clear the webbing. Do not mix the two holders. Against the revised rail, the old inner jaw intersects by 27.0 mm³ and the old pads by 616.2 mm³ at the design station. Two jaws meet below the hem. The outer jaw supports the dial, and the inner jaw reaches around the bottom of the rail. Six 1.5 mm pads contact the outside surfaces of the molding. The entire mechanism moves 14 mm radially outward, with no change in height, so the original pivot, root fasteners and deck clear the rail. The local origin is at radius 498.2 mm and at crest height. Positive X points outward, Y runs tangent to the rim, and Z points up.
+P06 retains the P05 dial, deck and 12° mesh-side seat. The outside seat follows a 28° wall. Its two pads move along the rim to clear the estimated cord path. Keep the P06 jaws and pads together. Against the revised outside wall, the P05 outer pads leave an estimated 1.33 mm gap. Two jaws meet below the hem. The outer jaw supports the dial, and the inner jaw reaches around the bottom of the rail. Six 1.5 mm pads contact the outside surfaces of the molding. The entire mechanism moves 14 mm radially outward, with no change in height, so the original pivot, root fasteners and deck clear the rail. The local origin is at radius 498.2 mm and at crest height. Positive X points outward, Y runs tangent to the rim, and Z points up.
 
 ## How to check the slope
 
@@ -16,19 +16,19 @@ The [replacement rim photos](https://www.premierspike.com/products/replacement-r
 
 In the manufacturer’s [setup video](https://www.premierspike.com/cdn/shop/videos/c/vp/0c0b4bd6685847be809723fe87f1d72c/0c0b4bd6685847be809723fe87f1d72c.HD-1080p-7.2Mbps-31711345.mp4#t=3.9), the exposed end rotates past the camera at about 4 seconds. The rectangular plug slides into it at 5–6 seconds. The legs attach underneath, near the center of each arc. The webbing then folds over the crown and down to the lower hooks, as seen in the [assembled close-up](https://www.premierspike.com/cdn/shop/files/premier-spike-replacement-leg-539962.jpg?v=1750660419). The [second setup clip](https://www.premierspike.com/cdn/shop/videos/c/vp/8b246bed2bff40d68f06ae752f53376a/8b246bed2bff40d68f06ae752f53376a.HD-1080p-2.5Mbps-31711277.mp4#t=13.6) shows the same joint from above. Neither view is square to the end. The connector alone cannot tell us the wall angle.
 
-P05 uses **12° on the mesh side and 20° on the outside**, measured from vertical. This taper is independent of the dial setting. The crest shifts 2.95 mm toward the mesh. The 46 × 54 mm envelope has a 12.04 mm crown radius and 5 mm bottom corners. A trial 22 × 29 mm opening and mating insert shift 2.25 mm toward the mesh. The opening does not establish wall thickness.
+P06 uses **12° on the mesh side and 28° on the outside** from vertical. The dial angle is independent. The 46 × 54 mm section has 5 mm lower radii and a tangent crown of radius 7.31 mm. Its high point is 16.22 mm from the inside base edge, or 6.78 mm toward the net from center. To clear both slopes, the assumed 22 × 29 mm socket moves to 4 mm toward the net from center and 5 mm above the underside. Rounded upper corners leave 2.65 mm to the inside and 2.51 mm to the outside in CAD. A swept socket is a clearance approximation. Rib layout, actual wall thickness and the extent of the socket are unknown.
 
-The offset shape fits the projected outline better than the centered 16°/16° trial in five of six comparisons across two frames and three assumed focal lengths. See the [fit data and reproduction script](examples/premier-offset/README.md). A [second view of the bare ring](https://www.premierspike.com/cdn/shop/videos/c/vp/8b246bed2bff40d68f06ae752f53376a/8b246bed2bff40d68f06ae752f53376a.HD-1080p-2.5Mbps-31711277.mp4?v=0#t=25.2) supports testing a steeper outside face. The assumed envelope and camera calibration affect the result.
+The first color threshold in the [outdoor footage](https://www.premierspike.com/cdn/shop/videos/c/vp/8b246bed2bff40d68f06ae752f53376a/8b246bed2bff40d68f06ae752f53376a.HD-1080p-2.5Mbps-31711277.mp4?v=0#t=25.2) stopped at shadow and blue ink. The revised lower-right points shifted outward by a median 46 and 54 pixels in the two frames. Dropping the whole quadrant kept the same preferred inside angle at each assumed focal length. The two frames favor 20°, 12° and 4° inside as the assumed lens changes. A 1.5 mm bow barely affects the outline but can change whether the pad touches. A real rim measurement is still needed.
 
-On a detached segment, mark 10 mm and 30 mm above the flat underside, away from the hooks, joint and leg. Measure the horizontal change on each side separately using a square against the base. P05 narrows from 43.55 to 32.02 mm. The mesh side moves 4.25 mm and the outside moves 7.28 mm over that 20 mm rise. An outside change of 8.90 mm suggests 24°, and 10.63 mm suggests 28°. Calculate each angle as arctan(horizontal change / 20 mm). A square-on end photo with a ruler in the same plane helps check the crown and both sides.
+On a detached segment, hold a square against the innermost point of the lower corner. Measure the horizontal distance to the inner wall at 10, 20, 30 and 40 mm above the flat underside. P06 predicts 0.95, 3.08, 5.20 and 7.33 mm. Unequal changes suggest a curve or a change of slope. From 10 to 30 mm, the opposite face moves 10.63 mm toward the net. Across the same interval the width falls from 43.05 to 28.17 mm. Check multiple spots clear of tabs and joints. Photograph the end square-on with a ruler in its plane.
 
-[Download the outside gauges for 20°, 24° and 28°](dist/Premier-slope-tools.zip) · [Printing and measurement instructions](examples/premier-offset/angles/README.md) · [Additional views and numerical comparisons](examples/premier-offset/views/README.md)
+[Corrected photo analysis and fit data](examples/premier-inner/README.md) · [Inside measurement drawing](dist/Premier-inner.svg) · [Inside gauges](dist/Premier-inner-tools.zip) · [Outside gauges](dist/Premier-slope-tools.zip)
 
 ## Parts for one prototype
 
 | Part | Quantity | Details |
 |---|---:|---|
-| CarrierP and PremierJaw | 1 each | Outer and inner jaws, 118 mm across. Bolts and inner and bottom bearings sit at Y −60 and +42 mm. Outer pads sit at Y −63 and +39 mm to clear the lacing. |
+| CarrierP and PremierJaw | 1 each | Outer and inner jaws, 118 mm across. Bolts and inner and bottom bearings sit at Y −60 and +42 mm. Outer pads sit at Y −64 and +38.75 mm to clear the lacing. |
 | PremierFrame or PremierFrame_M4 | 1 | Use the version for your lock. These match the R02 frame solids. |
 | M5 × 90 hardware | 2 bolts, 4 washers, 2 nuts | Modeled Ø5.6 mm through holes, Ø8.5 × 5 mm heads, Ø10 × Ø5.4 × 1 mm washers and nuts 8 mm across flats and 5 mm thick. Verify actual threads and engagement. |
 | PremierPads | 6 | Patterns for compliant material including adhesive. Each bearing has an outer, inner and underside pad. |
@@ -45,26 +45,27 @@ For a Bambu fit sample, import the single-part STL or 3MF files at 100% scale in
 
 ## Verification and limits
 
-- The archived clip occupied 5,909.4 mm³ of the modeled wall and 6,311.1 mm³ of the hollow. At the P05 stations the two rigid jaws stand 1.5 mm clear of the rail and the pads touch the mating surfaces.
-- The ten STEP assemblies cover both locks and five settings. Checks use the entire filled rail envelope, the hollow separately, bounding boxes for hook stems and tips, pairwise component overlaps and lock withdrawal. The interference threshold is 0.0001 mm³. Deck clearance to the rail is smallest at 32°, about 13.97 mm.
+- The archived clip occupied 4,474.8 mm³ of the modeled wall and 5,536.1 mm³ of the hollow. At the P06 stations the two rigid jaws stand 1.5 mm clear of the rail and the pads touch the mating surfaces. The assembly test checks 35 points on each pad across the inside, outside and bottom seats, for 210 locations. It checks both the pad-to-rail and pad-to-jaw interfaces at each point.
+- The ten STEP assemblies cover both locks and five settings. Checks use the entire filled rail envelope, the hollow separately, bounding boxes for hook stems and tips, pairwise component overlaps and lock withdrawal. The interference threshold is 0.0001 mm³. Deck clearance to the rail is smallest at 32°, about 19.18 mm.
 - The moving parts were checked against the new clamp at one-degree intervals with an allowance for movement between samples. The smallest conservative lower bound is 1.22 mm at the rocker.
-- The default 2.5 mm lacing was sampled at 0.08 mm spacing. Smallest sampled gaps were 2.42 mm to the frame, 4.98 mm to the outer pad, 5.22 mm to the carrier and 10.09 mm to the deck. In the placement study, a +2 mm shift along the rim left 3.54 mm to the pad. A +6 mm shift left 0.65 mm and at +7 mm the pad overlapped a strand by 0.07 mm. Positive travel follows local +Y. Hook envelopes stayed clear at each 1 mm step from −8 to +8 mm. Lacing phase, tension and movement can erase these clearances. Only one nominal station was checked. Neighboring holders and leg clearance need separate checks.
-- Assuming the complete prior module translates outward 14 mm first, exchanging the old carrier and frame for P05 adds an estimated 152.19 g at local (−15.71, −10.44, −64.96) mm. The estimate uses solid densities of 1.27 g/cm³ for the printed parts, 1.10 for pads and 7.8 for metal. Weigh the actual assembly before using its mass for load calculations.
+- The default 2.5 mm lacing was sampled at 0.08 mm spacing. Smallest sampled gaps were 1.94 mm at the outer pad, 1.98 mm at the carrier, 2.92 mm at the frame and 15.78 mm at the deck. A +2 mm placement shift left 0.60 mm at the pad. At +3 mm the pad overlapped a strand by about 0.07 mm. A −3 mm shift left only 0.23 mm. Positive travel follows local +Y. Hook envelopes stayed clear at each 1 mm step from −8 to +8 mm. Lacing phase, tension and movement can erase these clearances. Only one nominal station was checked. Neighboring holders and leg clearance need separate checks.
+- Assuming the complete prior module translates outward 14 mm first, exchanging the old carrier and frame for P06 adds an estimated 152.68 g at local (−15.68, −10.47, −64.85) mm. The estimate uses solid densities of 1.27 g/cm³ for the printed parts, 1.10 for pads and 7.8 for metal. Weigh the actual assembly before using its mass for load calculations.
 
 ## Regenerate
 
-In the extracted design source collection, run `python -B rebuild.py dial sections premier` from the sources folder to prepare the inputs and build the assemblies. To repeat individual steps, run the commands below in P05 after preparing its inputs. The standalone CAD scripts use CadQuery 2.6.1, NumPy and trimesh. The webbing result is a separate sample from the viewer. Update it when changing the webbing or mount.
+In the extracted design source collection, run `python -B rebuild.py dial sections premier` from the sources folder to prepare the inputs and build the assemblies. To repeat individual steps, run the commands below in P06 after preparing its inputs. The standalone CAD scripts use CadQuery 2.6.1, NumPy and trimesh. The webbing result is a separate sample from the viewer. Update it when changing the webbing or mount.
 
     python -B build.py
     python -B assembled.py
     python -B compare.py
     python -B travel.py
     python -B mass.py
+    python -B section.py
 
 The archived Clip_P input is retained for the comparison. The generated viewer.json uses the same local coordinates as the assembled STEP parts.
 
 ## Viewer and simulation
 
-After rebuilding the models, run `node premier-assets.mjs /path/to/P05/viewer.json` in the app checkout. Run `npm ci`, `npm run build` and `npm test`. Both designs use the same clocked root nuts. Preserve the two separate radial datums in `dist/mounts.js` and rerun the angle tables and replays if a physical parameter changes.
+After rebuilding the models, run `node premier-assets.mjs /path/to/P06/viewer.json` in the app checkout. Run `npm ci`, `npm run build` and `npm test`. Both designs use the same clocked root nuts. Preserve the two separate radial datums in `dist/mounts.js` and rerun the angle tables and replays if a physical parameter changes.
 
 The regression in `verify-mount.mjs` treats the entire outer rail profile as filled. It checks sampled mesh vertices, pad seating, jaw clearance and the contact offset at all five settings. The CAD generator separately checks solid intersections against the rail, hollow and hook envelopes. The smaller frame and the six pads allow the lacing to pass at the modeled station. Moving the inner jaw to a different opening requires a new clearance check.

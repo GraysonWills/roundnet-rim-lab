@@ -19,19 +19,19 @@ assert.equal(radius,498.2);
 assert.equal(mounts.T.radius,484.2);
 const points=surfaces.P.map(([x,z])=>[x*1000,z*1000]);
 // Keep the collision hull, rendered section, pip curvature and jaw faces in sync.
-assert.equal(mounts.P.id,'P05');
+assert.equal(mounts.P.id,'P06');
 const rendered=contour(profiles.P.outer);
 assert.equal(rendered.length,points.length);
 for(const [i,[r,z]] of points.entries()){
  assert(Math.hypot(rendered[i].x-r,rendered[i].y-z)<.0001);
 }
-assert(Math.abs(premierCrownMM-12.041643)<.0001);
+assert(Math.abs(premierCrownMM-7.305539)<.0001);
 const outer=profiles.P.outer;
 const crest=rendered.reduce((a,b)=>a.y>b.y?a:b);
-assert(Math.abs(crest.x-profiles.R-20.05469846)<1e-6);
+assert(Math.abs(crest.x-profiles.R-16.2194774)<1e-6);
 const socket=contour(profiles.P.socket).map(p=>p.x-profiles.R);
-assert(Math.abs((Math.min(...socket)+Math.max(...socket))/2-20.75)<1e-6);
-for(const [angle,a,b] of [[12,outer[1].slice(2),outer[2]],[-20,outer[4].slice(2),outer[5]]]){
+assert(Math.abs((Math.min(...socket)+Math.max(...socket))/2-19)<1e-6);
+for(const [angle,a,b] of [[12,outer[1].slice(2),outer[2]],[-28,outer[4].slice(2),outer[5]]]){
  const slope=(b[0]-a[0])/(b[1]-a[1]);
  assert(Math.abs(Math.atan(slope)*180/Math.PI-angle)<1e-6);
 }

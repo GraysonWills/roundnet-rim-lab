@@ -3,12 +3,21 @@
 import {balls,rowsFor,meshPitchMM,cordRadiusMM} from './ball-specs.js';
 const {PI,cos,sin,max,min,acos,atan2,ceil,floor,round,sqrt,abs}=Math;
 import {surfaces} from './sections.js';
-// Offset circular Premier crown in mm. Use the actual apex and a point on
-// the cap so rounding the contact polyline does not dominate the radius.
-const apex=surfaces.P.reduce((a,p)=>p[1]>a[1]?p:a);
-const flank=surfaces.P.find(([x,z])=>x>apex[0]&&z<=apex[1]-.005);
-const sag=apex[1]-flank[1];
-export const premierCrownMM=1000*((flank[0]-apex[0])**2+sag*sag)/(2*sag);
+// Fit dx² + sag² = 2 R sag on both sides of the actual crest. A fixed
+// 5 mm drop may already be on the straight outer wall of a steep rail.
+// Use the same upper arc samples as the deformable rail contact model.
+export function fitCrownMM(cap){
+ const [cx,cz]=cap.reduce((a,b)=>a[1]>b[1]?a:b);
+ let numerator=0,denominator=0;
+ for(const [x,z] of cap){
+   const sag=cz-z;
+   numerator+=sag*((x-cx)**2+sag*sag);
+   denominator+=2*sag*sag;
+ }
+ // An entirely flat top contributes no curvature to the grip patch.
+ return denominator?1000*numerator/denominator:Infinity;
+}
+export const premierCrownMM=fitCrownMM(surfaces.P.filter(p=>p[1]>-.043));
 const tau=2*PI;
 const cache=new Map();
 export function layout(host,diameter=balls[host].diameter){

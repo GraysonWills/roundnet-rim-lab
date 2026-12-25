@@ -26,7 +26,7 @@ These are the best balanced trials for the 180 cm, 75 kg right-handed example on
 
 For a pure angle comparison, [aiming the cut 9 cm right](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio?ballId=T&target=net&across=-9) produced 5.4°. The reference player's largest net moment exceeded its illustrative comparison scale on every passing cut, reverse and Dooley trial with this pairing. **Stay within both body references** therefore returns no matches for those three serves. None of the preset loads are measured capacity, safety limits or training instructions. A different build or a measured swing can change the ranking.
 
-The four equipment combinations each have 16 cut, 16 reverse, 12 push, 12 drop and 10 Dooley cases. Across all 264 right-handed trials, 205 met the default screens. The frame profiles and supports differ. The two net presets share assumed stretch, damping, mass and friction until measured independently, which explains the very similar results on clean contacts. Ball models use the best available dimensions and estimated material properties. Tests of both hands are described in [TECHNIQUES.md](TECHNIQUES.md).
+The four equipment combinations each have 16 cut, 16 reverse, 12 push, 12 drop and 10 Dooley cases. Across all 264 right-handed trials, 196 met the default screens. The frame profiles and supports differ. The two net presets share assumed stretch, damping, mass and friction until measured independently, which explains the very similar results on clean contacts. Ball models use the best available dimensions and estimated material properties. Tests of both hands are described in [TECHNIQUES.md](TECHNIQUES.md).
 
 ## How the model works
 
