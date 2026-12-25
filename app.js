@@ -31,7 +31,7 @@ const views={
  ball:['Ball detail','Rotate to inspect the grip.'],
  full:['Premier Spike · Full set','Rotate the set to inspect the outside clamp. Choose Lip for a side view or Clip to see how it grips the rim.'],
  profile:['Rim end view','Rotate the cutaway to inspect the crown and the socket. This section estimates the visible end geometry. Internal ribs and wall thickness are unknown.'],
- mount:['Premier Spike · P06 holder','The two jaws wrap under the white rim. The dial and screws sit 14 mm farther out, leaving the hollow socket clear. Choose Clip to inspect the pads.'],
+ mount:['Premier Spike · P07 holder','The two jaws wrap under the white rim. The dial and screws sit 14 mm farther out, leaving the hollow socket clear. Choose Clip to inspect the pads.'],
  explode:['Premier Spike · Exploded assembly','Bring the two jaws, pads, M5 bolts and dial mechanism together with the slider.'],
  dial:['Locking dial','Read the horizontal number beside the gold lock. The angle marks describe the lip slope. Ball exit angles vary.'],
  clip:['Premier Spike · Clamp seat','Six teal pads touch the two sides and underside of the rail. Two M5 bolts join the jaws below it. The dial frame is hidden in this view.'],
@@ -118,12 +118,12 @@ function inspect(animate=false,replay=false){
  const src=host==='T'?'Clamp-section.png':'Premier-section.svg';
  if(img.getAttribute('src')!==src){
    img.src=src;section.href=src;
-   img.alt=host==='T'?'TITAN T03 sections through the clamp and dial frame':'Premier Spike P06 sections through the jaws and frame screw. The white rail socket is empty.';
+   img.alt=host==='T'?'TITAN T03 sections through the clamp and dial frame':'Premier Spike P07 sections through the jaws and frame screw. The white rail socket is empty.';
  }
  section.hidden=false;
  $('fitInfo').textContent=host==='T'?
  'The T03 clamp seats against this estimated profile in CAD. The smallest sampled cord clearance is only 0.34 mm at a root nut. Measure the tensioned rail and its lacing before fitting. The earlier R02 guide does not cover this clamp.':
- 'The P06 pads match the two different slopes. The closest net cord sits 1.94 mm from an outer pad in this model. Check the hooks and both openings in the lacing before a bench test.';
+ 'The P07 pads match the two different slopes. The nearest cord is 2.90 mm from the frame in the nominal model. Check the hooks and both openings in the lacing before a bench test.';
  $('diameterLine').hidden=true;
  $('fileStatus').textContent='';
  if(view==='ball'){
@@ -144,12 +144,12 @@ function inspect(animate=false,replay=false){
    }else model?.show(state);
    return;
  }
- $('fallback').alt=view==='profile'?'Estimated Premier Spike rim with its crown toward the mesh, a 12° inner wall and 28° outer wall':'Clip-on ramp with a locking dial attached outside a reference rim';
+ $('fallback').alt=view==='profile'?'Estimated Premier Spike rim with its crown toward the mesh, a 7° inner wall and 31° outer wall':'Clip-on ramp with a locking dial attached outside a reference rim';
  $('repeatRow').hidden=!state.addOn;
  $('addOn').checked=state.addOn;
  $('ring').checked=state.ring;
  $('referenceInfo').innerHTML=host==='P'?
- 'The current <a href="https://www.premierspike.com/products/replacement-rim">Premier Spike rim</a> has a rounded crown and lower tabs. The <a href="https://www.premierspike.com/cdn/shop/files/replacement-rims-620718.jpg?v=1718816978">joint photo</a> shows the rectangular socket. The <a href="https://roundnetmarketplace.com/en/blogs/news/premier-spike-vs-spikeball-pro">leg positions</a> fall between the joints. The <a href="https://www.premierspike.com/cdn/shop/videos/c/vp/0c0b4bd6685847be809723fe87f1d72c/0c0b4bd6685847be809723fe87f1d72c.HD-1080p-7.2Mbps-31711345.mp4#t=3.9">setup video</a> shows the exposed end, then the net fitted over the rail. On this 46 × 54 mm trial, the crown sits 6.78 mm toward the mesh. The inner face moves 4.25 mm over a 20 mm rise. A corrected trace follows the blue shadow and lettering on the lower right of the <a href="https://www.premierspike.com/cdn/shop/videos/c/vp/8b246bed2bff40d68f06ae752f53376a/8b246bed2bff40d68f06ae752f53376a.HD-1080p-2.5Mbps-31711277.mp4?v=0#t=25.2">bare rim</a>. <a href="https://github.com/GraysonWills/roundnet-rim-lab/tree/main/examples/premier-inner">Photo checks</a> still leave both angles, the socket and any bow in the wall uncertain. <a href="Premier-profile.svg" target="_blank" rel="noopener">Compare the profiles</a>, <a href="Premier-inner.svg" target="_blank" rel="noopener">measure the inside wall</a>, <a href="downloads.html?pack=sections-v4">check the full section</a>, <a href="Premier-inner-tools.zip" download>print inside gauges from 0° to 20°</a> or <a href="Premier-slope-tools.zip" download>print outside gauges for 20°, 24° and 28°</a>.':
+ 'The current <a href="https://www.premierspike.com/products/replacement-rim">Premier Spike rim</a> has a rounded crown and lower tabs. The <a href="https://www.premierspike.com/cdn/shop/files/replacement-rims-620718.jpg?v=1718816978">joint photo</a> shows the rectangular socket. The <a href="https://roundnetmarketplace.com/en/blogs/news/premier-spike-vs-spikeball-pro">leg positions</a> fall between the joints. The <a href="https://www.premierspike.com/cdn/shop/videos/c/vp/0c0b4bd6685847be809723fe87f1d72c/0c0b4bd6685847be809723fe87f1d72c.HD-1080p-7.2Mbps-31711345.mp4#t=3.9">setup video</a> shows the exposed end, then the net fitted over the rail. On this 46 × 54 mm trial, the crown sits 10.06 mm toward the mesh. The inside face moves 2.46 mm over a 20 mm rise. The assumed socket leaves just 0.98 mm at its thinnest corner. A corrected trace follows the blue shadow and lettering on the lower right of the <a href="https://www.premierspike.com/cdn/shop/videos/c/vp/8b246bed2bff40d68f06ae752f53376a/8b246bed2bff40d68f06ae752f53376a.HD-1080p-2.5Mbps-31711277.mp4?v=0#t=25.2">bare rim</a>. <a href="https://github.com/GraysonWills/roundnet-rim-lab/tree/main/examples/premier-slope-grid">Six-view photo checks</a> still leave both angles, the socket and any bow in the wall uncertain. <a href="Premier-profile.svg" target="_blank" rel="noopener">Compare the profiles</a>, <a href="Premier-inner.svg" target="_blank" rel="noopener">measure the inside wall</a>, <a href="downloads.html?pack=sections-v5">check the full section</a>, <a href="Premier-inner-tools.zip" download>print inside gauges including 7°</a> or <a href="Premier-slope-tools.zip" download>print outside gauges for 20°, 24°, 28° and 31°</a>.':
  'The current <a href="https://www.spikeball.com/products/titan-set">TITAN</a> has a <a href="https://www.spikeball.com/cdn/shop/files/media_c7861311-6433-49c3-9b67-b7fb6e0a390f.jpg?v=1798010609">rounded triangular end</a> with a hollow socket and <a href="https://www.spikeball.com/products/titan-set-leg">wide folding legs</a>. The 44 × 74 mm section is an estimate. The Pro uses a different rim.';
  $('key').style.visibility=view==='profile'||(full&&!state.addOn)?'hidden':'visible';
  $('netModel').hidden=!full||!court;
@@ -158,16 +158,16 @@ function inspect(animate=false,replay=false){
  $('explodeControls').hidden=failed||view!=='explode';
  $('sepVal').textContent=Math.round(state.sep*100)+'%';
  $('replay').hidden=failed;
- const description=host==='P'&&view==='profile'?['Premier Spike · Rim section','The mesh side slopes 12° and the outside slopes 28° from vertical in this estimate. Rotate to inspect the rounded top, socket and hooks.']:storage?['Atlas · Storage rest','The cup sits on the ground and straps to a leg. Remove it before play. Reset the camera to see the entire set.']:(host==='T'&&titanViews[view])||views[view];
+ const description=host==='P'&&view==='profile'?['Premier Spike · Rim section','The mesh side slopes 7° and the outside slopes 31° from vertical in this estimate. Rotate to inspect the rounded top, socket and hooks.']:storage?['Atlas · Storage rest','The cup sits on the ground and straps to a leg. Remove it before play. Reset the camera to see the entire set.']:(host==='T'&&titanViews[view])||views[view];
  $('caption').textContent=description[0];
  $('explain').textContent=description[1]+(['mount','dial'].includes(view)?(lock==='pin'?' Support the deck and pull the button pin fully out to adjust.':' Support the deck and remove the hand screw to adjust.'):'');
- $('safety').textContent=(host==='P'?'The P06 clamp relies on 1.5 mm pads and two openings in the lacing. Check pad compression, cord clearance and retention on a restrained fixture. ':'The T03 clamp still needs checks for retention, pad compression, rail damage and cord clearance under load. ')+(lock==='pin'?'The compact push-button pin still needs a verified supplier.':'The M4 hand screw replaces the pin and liner. Thread retention needs testing.');
+ $('safety').textContent=(host==='P'?'The P07 clamp relies on 1.5 mm pads and two openings in the lacing. Check pad compression, cord clearance and retention on a restrained fixture. ':'The T03 clamp still needs checks for retention, pad compression, rail damage and cord clearance under load. ')+(lock==='pin'?'The compact push-button pin still needs a verified supplier.':'The M4 hand screw replaces the pin and liner. Thread retention needs testing.');
  metrics([['Lip angle',angle+'°'],['Deck tilt','+'+(angle-12)+'°'],['Peak height¹',fmt([10.890,17.517,23.93,30.07,35.905][angles.indexOf(angle)])+' mm'],['Ramp run','88 mm']]);
  const bare=view==='profile'||(full&&!state.addOn);
- if(view==='profile'&&host==='P')metrics([['Inside slope','12°'],['Outside slope','28°'],['Crown shift','6.78 mm'],['Crown radius','7.31 mm']]);
+ if(view==='profile'&&host==='P')metrics([['Inside slope','7°'],['Outside slope','31°'],['Crown shift','10.06 mm'],['Crown radius','7.87 mm']]);
  else if(bare)metrics([['Est. width',host==='P'?'46 mm':'44 mm'],['Est. depth',host==='P'?'54 mm':'74 mm'],['Opening¹','36 in'],['Height¹','8 in']]);
  $('safety').textContent+=view==='profile'&&host==='P'?' Both slopes are estimates. Check the gauge on a bare rim before printing the clamp.':bare?' ¹ Nominal playing dimensions. Width and depth are drawing assumptions.':' ¹ The height is measured above the assumed top of the rim.';
- $('fallback').src=(view==='profile'&&host==='P'?'P06-profile':view==='explode'&&host==='P'?'P06-expanded':view==='mount'&&host==='T'?'Titan':view==='dial'&&angle===12?'Low':view==='dial'&&angle===32?'High':fallback[view].replace('_P','_'+host))+'.png';
+ $('fallback').src=(view==='profile'&&host==='P'?'P07-profile':view==='explode'&&host==='P'?'P07-expanded':view==='mount'&&host==='T'?'Titan':view==='dial'&&angle===12?'Low':view==='dial'&&angle===32?'High':fallback[view].replace('_P','_'+host))+'.png';
  if(full&&court){
    court.show(state,null,0,storage?'rest':'full');
    $('status').textContent=!state.addOn?'Set only · Estimated geometry':state.ring?'One dial module · 24 reference decks':'One dial module · Neighboring decks hidden';

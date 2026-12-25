@@ -2,7 +2,7 @@
 // Clamp entries are net changes from the original 170 g dial module at
 // full nominal density, with the old Premier assembly translated first.
 export const mounts={
- P:{id:'P06',radius:498.2,addonX:.551,clampMass:.1526848,clampX:.4825236,clampY:-.0104695,clampZ:.1383456},
+ P:{id:'P07',radius:498.2,addonX:.551,clampMass:.1512491,clampX:.4827584,clampY:-.0104751,clampZ:.1379024},
  T:{id:'T03',radius:484.2,addonX:.537,clampMass:.133,clampX:.48126,clampY:0,clampZ:.12344}
 };
 export function frameBalance({host,withLip}){
