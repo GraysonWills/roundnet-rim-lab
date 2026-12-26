@@ -1,10 +1,13 @@
 // Split a Serve Lab review package into independently cacheable web replays.
 // Usage: node pack-data.mjs <Swing-lab directory> <output directory>
 import assert from 'node:assert/strict'
+import {checkHardware} from './source/hardware.mjs'
 import {createHash} from 'node:crypto'
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {gzipSync} from 'node:zlib'
+import {recordSurface} from './record-surface.mjs'
+import {grip} from './source/profiles.mjs'
 
 const [source,output]=process.argv.slice(2)
 assert(source&&output,'Usage: node pack-data.mjs <Swing-lab directory> <output directory>')
@@ -33,9 +36,9 @@ function checkContact(c,clip,ball,finish){
   assert.equal(Buffer.from(c.xyz,'base64').length,c.hist.length*642*3*2)
 }
 
-function checkFlight({shot}){
-  assert(shot.frames.length&&shot.frames.every(row=>row.every(Number.isFinite)))
-  assert.equal(shot.railTouch,shot.range===null)
+function checkFlight({shot,controls}){
+  checkHardware(shot)
+  for(const comparison of Object.values(controls))checkHardware(comparison)
 }
 
 for(const key of ['R','L','DR','DL','BR','BL']){
@@ -57,10 +60,15 @@ for(const key of ['R','L','DR','DL','BR','BL']){
       assert.equal(run.id,id)
       checkContact(run.c,clip,ball,finish)
       checkFlight(run)
+      recordSurface(run.shot,run.c,grip[0])
       if(take<2){
         run.extra=json('source','breaks',id+'.json')
         checkContact(run.extra.c,clip,ball,finish)
-        for(const profile of ['ref','high','oldHigh'])checkFlight(run.extra[profile])
+        for(const profile of ['ref','high','oldHigh']){
+          const study=run.extra[profile]
+          checkFlight(study)
+          recordSurface(study.shot,profile==='oldHigh'?run.c:run.extra.c,grip[profile==='ref'?0:1])
+        }
       }
       index.study[id]=save('case-'+id,run)
     }

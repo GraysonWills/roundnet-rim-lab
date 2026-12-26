@@ -25,6 +25,9 @@ for(const [id,file] of Object.entries(index.sets)){
 }
 for(const [id,file] of Object.entries(index.study)){
  const {extra,...baseTrial}=JSON.parse(load(file))
+ // Close-up samples are added by the packer from the solved hand release.
+ // Restore the original solver JSON so rebuilding does not require deletion.
+ for(const study of [baseTrial,extra?.high,extra?.ref,extra?.oldHigh].filter(Boolean))delete study.shot.surface
  write('source/cases',id+'.json',JSON.stringify(baseTrial))
  if(extra)write('source/breaks',id+'.json',JSON.stringify(extra))
 }

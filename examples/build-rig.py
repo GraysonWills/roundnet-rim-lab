@@ -42,6 +42,15 @@ def link(group, name, data):
 
 character = collection("Player")
 court = collection("Court references")
+mount = doc["mount"]
+hardware = collection(f"{mount['id']} | {mount['angle']}° mounted set")
+support = link(hardware, "Set " + mount["id"], None)
+deck = link(hardware, "Lip response", None)
+deck.parent = support
+for key, value in mount.items():
+    support[key] = value
+for obj in [support, deck]:
+    obj.empty_display_size = .04
 studio = collection("View and lighting")
 rig = link(character, "Serve controls", bpy.data.armatures.new("Roundnet athlete"))
 rig.data.display_type = "STICK"
@@ -108,9 +117,10 @@ for part in doc["meshes"]:
         _, idx, inv = np.unique(np.column_stack((verts, cols)), axis=0,
                                 return_index=True, return_inverse=True)
         verts, cols, faces = verts[idx], cols[idx], inv.ravel()[faces]
-    obj = mesh(character if joint else court, part["name"], verts.tolist(),
+    obj = mesh(character if joint else hardware, part["name"], verts.tolist(),
                faces.tolist(), surface, cols)
     if not joint:
+        obj.parent = deck if part["name"].startswith(("Deck", "Rocker")) else support
         continue
     if "weights" in part:
         groups = {}
@@ -144,6 +154,13 @@ scene.frame_end = len(frames)
 scene.frame_set(1)
 previous = {}
 for i, sample in enumerate(frames, 1):
+    state = sample["support"]
+    support.location = state["position"]
+    support.rotation_euler.y = state["tilt"]
+    deck.location.z = state["lipZ"]
+    support.keyframe_insert("location", frame=i)
+    support.keyframe_insert("rotation_euler", index=1, frame=i)
+    deck.keyframe_insert("location", index=2, frame=i)
     matrices = {}
     for b in doc["bones"]:
         name, parent = b["name"], b["parent"]
@@ -165,6 +182,8 @@ for i, sample in enumerate(frames, 1):
         pose.keyframe_insert("location", frame=i, group=name)
         pose.keyframe_insert("rotation_quaternion", frame=i, group=name)
 rig.animation_data.action.name = "Service motions"
+support.animation_data.action.name = mount["id"] + " support motion"
+deck.animation_data.action.name = "Lip compliance"
 
 # The colored stripe is attached to material vertices so spin is observable.
 sphere = doc["sphere"]
@@ -175,26 +194,20 @@ tint[(abs(units[:, 1]) < .105) | (units[:, 0] > .94)] = (.015, .055, .1)
 ball = mesh(court, "Ball | material tracking stripe", points.tolist(),
             np.array(sphere["indices"]).reshape(-1, 3).tolist(), surface, tint)
 
-# Four vertices at each net station describe the cord in a vertical section.
+# Use the web viewer's actual over/under weave and pinned cord ends.
+# Each station's ring tips with the deformed tangent in its own run.
+bed = doc["restNet"]
+stations = [(p, row[max(0,j-1)], row[min(len(row)-1,j+1)], int(i >= len(doc["runs"])//2))
+            for i, row in enumerate(doc["runs"]) for j, p in enumerate(row)]
+net_map, before, after, along = np.array(stations).T
 xy = np.array(doc["points"])[:, :2]
-r = .00125
-offsets = [[r,0,0],[0,0,r],[-r,0,0],[0,0,-r]]
-base = np.column_stack((xy, np.full(len(xy), .2032)))
-verts, indices, net_map = [], [], []
-for j, row in enumerate(doc["runs"]):
-    for k, point in enumerate(row):
-        n = len(verts)
-        for m, (x, y, z) in enumerate(offsets):
-            if j < len(doc["runs"])//2:
-                x, y = -y, x
-            verts.append(base[point]+[x, y, z])
-            net_map.append(point)
-            if k:
-                a, b = n+m, n+(m+1)%4
-                indices.append([a-4, b-4, b, a])
-verts = np.array(verts)
-net = mesh(court, "Net | vertical deflection", verts.tolist(), indices, material("Cord", (.025, .05, .08)))
-net_map = np.array(net_map)
+span = xy[after, along] - xy[before, along]
+verts = np.asarray(bed["vertices"]).reshape(len(stations), -1, 3)
+height = verts[:, :, 2].mean(axis=1, keepdims=True)
+dz = verts[:, :, 2] - height
+net = mesh(hardware, "Net | vertical deflection", verts.reshape(-1, 3).tolist(),
+           np.array(bed["indices"]).reshape(-1, 3).tolist(), material("Cord", bed["colors"][:3]))
+net.parent = support
 for obj, path in [(ball, "shell"), (net, "net")]:
     # Absolute shape keys preserve material vertex identity and avoid applying
     # a linear interpolation across the contact to unrelated phases.
@@ -204,11 +217,14 @@ for obj, path in [(ball, "shell"), (net, "net")]:
     for t, f in enumerate(frames, 1):
         xyz = np.asarray(f[path], dtype="f")
         if path == "net":
-            if np.max(np.abs(xyz)) < .00001 and t > 1 and np.max(np.abs(frames[t-2][path])) < .00001:
+            if not xyz.any() and t > 1 and not any(frames[t-2][path]):
                 keys.keyframe_insert("eval_time", frame=t)
                 continue
+            slope = ((xyz[after] - xyz[before])/span)[:, None]
+            vertical = dz / np.sqrt(1+slope*slope)
             coords = verts.copy()
-            coords[:, 2] += xyz[net_map]
+            coords[:, :, 2] = height + xyz[net_map, None] + vertical
+            coords[np.arange(len(stations)), :, along] -= slope*vertical
             xyz = coords.astype("f").ravel()
         key = obj.shape_key_add(name=f"{path} f{t}", from_mix=False)
         key.interpolation = "KEY_LINEAR"
@@ -263,5 +279,12 @@ for f in sorted(set([1, scene.frame_end] + [m.frame for m in scene.timeline_mark
 print("Peak marker fingertip error (mm)", error*1000)
 assert error < .0001
 scene.frame_set(contact)
-bpy.ops.wm.save_as_mainfile(filepath=str(dest.absolute()), compress=True)
+scene.render.filepath = "//renders/"
+for screen in bpy.data.screens:
+    for area in screen.areas:
+        for space in area.spaces:
+            if space.type == "FILE_BROWSER" and space.params:
+                space.params.directory = b"/" * 256
+                space.params.directory = b"//"
+bpy.ops.wm.save_as_mainfile(filepath=str(dest.absolute()), compress=True, relative_remap=False)
 print("Saved", dest, len(rig.pose.bones), "bones,", scene.frame_end, "frames")

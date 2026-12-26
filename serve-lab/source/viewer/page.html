@@ -170,6 +170,13 @@ a.brand:hover{text-decoration:underline}
 main{width:min(93%,1344px);max-width:none;padding:16px 0 42px}
 .title h1{font-size:clamp(1.65rem,2.35vw,2.12rem)}
 .title p{color:var(--muted);font-size:.9rem;margin-top:4px}
+#edgeView h3{font-size:1.08rem;letter-spacing:-.02em;margin:0 0 6px}
+#edgeView .force{font-variant-numeric:tabular-nums}
+#edgeView button,#tryEdge{margin:9px 0 5px;background:#e1f4f0;color:#006059}
+#edgeView button[aria-pressed=true]{background:#eae5ff;color:#5134a8}
+#edgeView .force b{font-size:.88rem}
+#impactInfo{font-size:.87rem}
+#impactInfo a{display:inline-block;margin-top:8px}
 .resources{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:14px}
 #retry{position:absolute;top:60%;left:50%;translate:-50%;background:var(--ink);color:white}
 #notice{background:#fffffff5;padding:12px;z-index:4}
@@ -204,7 +211,7 @@ main{width:min(93%,1344px);max-width:none;padding:16px 0 42px}
 <main>
 <header>
 <div class="title"><h1>Serve Lab</h1>
-<p>Premier Spike net · No lip</p></div>
+<p>Premier Spike · P07 · 17° lip</p></div>
 <div class="pick"><div class="switch handed" role="group" aria-label="Hitting hand"><button data-hand="R" aria-pressed="true">Right hand</button><button data-hand="L" aria-pressed="false">Left hand</button></div>
 <div role="group" aria-label="Serve" class="serve switch">
 <button data-take="0" aria-pressed="true">Cut</button>
@@ -265,6 +272,14 @@ main{width:min(93%,1344px);max-width:none;padding:16px 0 42px}
 </div>
 </section>
 <aside class="panel" id="comparison">
+ <section id="edgeView" hidden>
+  <h3>Same cut, with and without the lip</h3>
+  <p>A right-handed Atlas cut aimed at the far edge. The orange path includes the 17° lip. The dotted purple path shows the same release on the bare rim.</p>
+  <button id="showBare" type="button" aria-pressed="true">Bare rim path</button>
+  <div id="pairResults"></div>
+  <p>Distances are from the center of the set. Height is measured to the bottom of the ball after rebound. Both shots touch the rim.</p>
+  <a href="serve-data/edge.csv" download>Download paired results ↓</a>
+ </section>
  <section id="experiment">
  <div class="subtle">Swing</div>
  <div class="switch dual" role="group" aria-label="Swing profile">
@@ -273,13 +288,13 @@ main{width:min(93%,1344px);max-width:none;padding:16px 0 42px}
  <div class="switch dual" role="group" aria-label="Assumed mesh grip">
  <button data-grip="1">Higher</button><button data-grip="0">Original</button></div>
  <p id="matchNote"></p></section>
- <div class="subtle">Arm, wrist &amp; fingers</div>
+ <div id="strokeControls"><div class="subtle">Arm, wrist &amp; fingers</div>
  <div class="switch" id="variations" aria-label="Stroke variation">
  <button data-var="0">Full motion</button><button data-var="1">Slower arm</button>
  <button data-var="2">Less wrist</button><button data-var="3">No curl</button></div>
  <div class="subtle">Active finger curl</div>
  <div class="switch" id="digits" aria-label="Active fingers"><button data-count="1">Index</button><button data-count="2">Two</button><button data-count="3">Three</button></div>
- <p id="why"></p>
+ <p id="why"></p></div>
  <div class="readouts"><div><b id="releaseSpin"><span class="spinDetail" id="releaseArrow"></span><span id="releaseRate"></span></b><small id="axis"></small></div><div><b id="deflection"></b><small id="sideName">Turn at the net</small></div></div>
  <div id="pressure">
  <div class="flex"><h3>From palm to fingers</h3><span id="instant"></span></div>
@@ -289,6 +304,7 @@ main{width:min(93%,1344px);max-width:none;padding:16px 0 42px}
  <div id="ground">
  <div class="spinDetail"><div class="subtle">At net entry · seen from above</div>
  <div id="clock"></div><div id="forces"></div></div><p id="result"></p></div>
+ <div id="impactInfo"><button type="button" id="tryEdge">Watch a lip hit →</button><p id="hardwareReadout"></p></div>
  <p class="spinDetail" id="compare"></p><div id="matches" hidden><h3>Same approach, different spin</h3><div id="matched"></div>
  <small>Select a test for its purple path. The approach matches until the ball is 38 cm above ground.<span class="spinDetail"> The green arrow tracks the original spin.</span></small></div>
 </aside>
@@ -308,8 +324,10 @@ main{width:min(93%,1344px);max-width:none;padding:16px 0 42px}
 <details class="panel"><summary>Motion, materials and limits</summary><div class="columns">@@LIMITS@@</div></details>
 <details class="panel"><summary>Technique references</summary><div class="columns">@@NOTES@@</div></details>
 <details class="panel"><summary>Results and documentation</summary>
-<div class="detailbox"><p>These replays keep the original Premier Spike reference net. For the revised tapered rim, either set and a choice of lip angles, use Rim &amp; lip above. Shared links save your shot settings. Spin direction starts off each time.</p>
+<div class="detailbox"><p>All replays use one P07 clamp at 17° on the far side of the Premier Spike set. The rim slopes 7° toward the mesh on the inner wall and 31° on the outer wall, measured from vertical. For either set and other angles, use Rim &amp; lip above. Shared links save your shot settings. Spin direction starts off each time.</p>
 <div class="resources"><a href="https://github.com/GraysonWills/roundnet-rim-lab/blob/main/SERVE-LAB.md" target="_blank" rel="noopener">Serve Lab guide</a>
+<a href="./#premier">Inspect P07 in 3D</a>
+<a href="downloads.html#rig">Download Blender rigs</a>
 <a href="serve-data/breaks.csv" download>Cut and reverse results</a>
 <a href="serve-data/sensitivity.csv" download>Grip tests</a>
 <a href="serve-data/original-trials.csv" download>Original swings</a>

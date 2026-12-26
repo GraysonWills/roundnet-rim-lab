@@ -29,6 +29,7 @@ async function attachment(parent,hardware=loadHardware()){
    geom.setIndex(t);geom.computeVertexNormals();
    if(group!==root)geom.translate(-group.position.x,0,-group.position.z);
    objects[name]=mesh(group,geom,standard(colors[name]??0xa7bac6,{side:T.DoubleSide}));
+   objects[name].name=name;
  }
  return (q,f,see)=>{
     root.position.x=mounts[q.host].radius;root.visible=q.withLip;

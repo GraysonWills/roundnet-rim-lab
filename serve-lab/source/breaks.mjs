@@ -4,7 +4,7 @@ import {sharp,grip} from './profiles.mjs'
 import {makeMotion} from './motion.js'
 import {rigFor} from './load.mjs'
 import {strike} from './contact.mjs'
-import {settings,run} from './model.mjs'
+import {settings,run,thin,control} from './model.mjs'
 const worker=Number(process.argv[2]||0),jobs=Number(process.argv[3]||1)
 const encode=x=>JSON.stringify(x,(k,v)=>typeof v==='number'?+v.toFixed(9):v)
 const folder='breaks'
@@ -28,10 +28,7 @@ for(const [i,name] of names.entries()){
  function flight(h,mu,omit){
    const s=run(h.pos,h.vel,h.spin,{...settings(ball),origin:h.origin,meshMu:mu,omit})
    assert(s.impulseError<1e-7&&s.angularError<1e-7)
-   s.frames=s.frames.filter((r,i,A)=>i===A.length-1||r[0]===s.handoff||i%3===0||r[7]>.0002&&i%2===0)
-   s.range=Math.hypot(...s.land.slice(0,2))
-   s.kind=s.railTouch?'Rim':!s.entry?'Miss':!s.exit?'On net':'Net'
-   if(s.railTouch){s.land=null;s.range=null}
+   thin(s)
    return s
  }
  function trial(h,mu){
@@ -40,8 +37,7 @@ for(const [i,name] of names.entries()){
      assert(shot.net)
      for(const k of ['all','vertical','roll','flipvertical','fliproll']){
        const r=flight(h,mu,k)
-       const path=r.frames.filter(p=>p[0]>=r.handoff).map(p=>p.slice(0,4))
-       controls[k]={path,net:r.net,entry:r.entry,exit:r.exit,at1:r.at1,kind:r.kind,range:r.range}
+       controls[k]=control(r)
      }
    }
    return {shot,controls}

@@ -79,7 +79,7 @@ function makeMaps(host,diameter){
 // containing geodesic face. Solve [A B C] w = direction, without normalizing
 // sum(w). This exactly reproduces the reference radius under rigid motion.
 let surfaceMap;
-function shellLookup(){
+export function shellLookup(){
   if(surfaceMap)return surfaceMap;
   // Both host balls use identical 642-vertex material topology.
   const {units, faces}=shell('T',3);

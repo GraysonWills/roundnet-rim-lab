@@ -28,7 +28,7 @@ Place the Premier v5 gauge with its clipped corner facing the net center, on the
 
 The net STEP files share the viewer’s [profiles](profiles.json), overall opening, five sectors, support placement, hook layout and cord spacing. Rounded features, cavities and feet are approximations. The STEP bed uses two tangent cord layers, straight perimeter ties and a circular hem. The GLBs follow the detailed lacing in [net-host.js](net-host.js) and omit hidden sockets. Use the STEP files to inspect the hollow sections. The Premier rail and its five seams use the same offset opening, swept along the rim. The continuous opening models clearance only. Actual connector depth and wall thickness remain unknown. The STEP assemblies include overlapping reference envelopes at some attachments. Their mass, fasteners and motion are unsuitable for structural calculations without measured corrections.
 
-The [Blender serve scene](BLENDER.md) retains the earlier Premier reference. For P07, use the new net assembly and matching gauge above.
+The [five-serve Blender scene](BLENDER.md) and [six Serve Lab rigs](serve-lab/rigs/README.md) use P07 at 17°. [Download the animation files](https://github.com/GraysonWills/roundnet-rim-lab/releases/tag/p07-serve-lab) separately from the CAD collections. The STEP assemblies and gauges above are the fit references.
 
 ## Rebuild or modify the nets
 

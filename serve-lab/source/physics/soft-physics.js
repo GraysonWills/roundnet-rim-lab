@@ -5,7 +5,7 @@ import {air,flight} from './air.js';
 import {balls,ballFor,diameterOf} from './ball-specs.js';
 import {netWeave} from './net-specs.js';
 import {shell,strike,Z} from './soft-geometry.js';
-import {surfaces} from './sections.js';
+import {railContact} from '../../../dist/soft-physics.js';
 import {frameBalance} from './mounts.js';
 import {deck,feetOf} from './impact.js';
 const {min,max,abs,sqrt,PI,round,exp}=Math,clamp=(x,a,b)=>max(a,min(x,b));
@@ -99,27 +99,25 @@ export function simulate(input={},record=true,probeReport=null){
    for(let i=0;i<N;i++)v[3*i+2]=dropV;
  }
  const h=new Float64Array(points.length),hv=h.slice(),hf=h.slice();
- // Stop at first shell node entering the closed rim profile, including
- // its vertical wall. This study only models clean mesh rebounds.
- const section=surfaces[q.host]
- let railTouch=false
- function inside(r,z){
-   let hit=false
-   for(let i=1;i<section.length;i++){
-     const a=section[i-1],b=section[i]
-     if((a[1]>z)!==(b[1]>z)&&r<a[0]+(z-a[1])*(b[0]-a[0])/(b[1]-a[1]))hit=!hit
-   }
-   return hit
- }
  const measure={j:[0,0,0],friction:[0,0,0],normal:[0,0,0],slip:[0,0,0],rotation:[0,0,0],weight:0}
  const skin=balls[ball],tip=skin.relief/skin.pipRadius;
  const surface=deck(q.angle,q.host),toe=surface[0][0];
- const rail=closestPath(surfaces[q.host].filter(a=>a[1]>-.043)),lip=closestPath(surface);
+ const rail=railContact(q.host),lip=closestPath(surface);
+ // A single 14.16° sector. The original 484.2 mm deck radius is translated
+ // by the 14 mm Premier offset and 8 mm from mount origin to ramp toe.
+ // Test the actual sector in the untilted deck frame. Retain the common
+ // solver's conservative transverse limit and meridional contact law.
+ const angle=(q.angle-12)*PI/180,ca=Math.cos(angle),sa=Math.sin(angle);
+ const pivot=.5152,halfSpan=Math.tan((360/25-.24)*PI/360);
+ function onDeck(dx,dy,dz){
+   const localX=pivot+(dx-pivot)*ca+(dz+.013)*sa-.022;
+   return localX>0&&abs(dy)<=localX*halfSpan;
+ }
  const feet=feetOf(q.host),{mass:frameM,x:xcg}=frameBalance(q);
  const frameI=.2912+frameM*xcg*(.53-xcg),K=q.base==='grass'?19000:55000;
  const rest=feet.map(a=>frameM*g/5*(1+2*xcg*a[0]/(a[0]**2+a[1]**2)));
  const startGas=volume*comp,normalK=2900;
- const frames=[],contactPeaks=[],stats=['hand','net','rim','lip'].map(name=>({name,peak:0,time:0,start:null,end:null,impulse:0,shear:0,slip:0,delta:0,rollImpulse:0,sideImpulse:0}));
+ const frames=[],contactPeaks=[],contactEnds=[],stats=['hand','net','rim','lip'].map(name=>({name,peak:0,time:0,start:null,end:null,windows:[],impulse:0,shear:0,slip:0,delta:0,rollImpulse:0,sideImpulse:0}));
  const used=new Set(),parts={};
  let strikeStart=null,netSpot=null,hitX=0,hitY=0,handClear=Infinity;
  let x=0,y=0,z=0,vx=0,vy=0,vz=0,spin=0,wt=0,wy=0,wx=0;
@@ -245,15 +243,14 @@ export function simulate(input={},record=true,probeReport=null){
      }
      if(nearNet||nearRail){
        const dx=p[j]-X,dy=p[j+1],r=sqrt(dx*dx+dy*dy),dz=p[j+2]-Z-H+tilt*(dx-xcg);
-       if(q.stopAtRim&&nearRail&&r>.451&&r<.51&&dz<.001&&dz>-.075&&inside(r,dz)){railTouch=true;return}
        if(nearNet&&dz<.003&&r<L&&(z>Z+H-.003||netMoving)){
          cord(i,dx,dy,0);cord(i,dy,dx,1);
          impactUnder=min(impactUnder,p[j+2]);
        }
-       if(!q.stopAtRim&&nearRail&&r>.453&&r<.606&&dz<.045){
+       if(nearRail&&r>.453&&r<.606&&dz<.045){
          for(let k=2;k<=(q.withLip?3:2);k++){
            if(k===2&&(r>.509||dz>.001||dz<-.037))continue;
-           if(k===3&&(dx<=0||r<.471||abs(dy)>.122*r))continue;
+           if(k===3&&(dx<=0||r<.471||abs(dy)>.122*r||!onDeck(dx,dy,dz-lipZ)))continue;
            const n=k===2?rail(r,dz):lip(r,dz-lipZ);
            if(n[2]>=0||n[2]<-.013||n[1]<=.03)continue;
            const vel=W-rate*(dx-xcg)+(k===3?lipVel:0);
@@ -342,6 +339,10 @@ export function simulate(input={},record=true,probeReport=null){
      a.rollImpulse+=rollTorque[k]*dt;a.sideImpulse+=sideTorque[k]*dt;
      jRoll+=rollTorque[k]*dt;jSide+=sideTorque[k]*dt;
      if(n>.05){
+       // Retain separate intervals even for two touches on the same
+       // surface. Each pair bounds consecutive loaded solver samples.
+       if(a.end===null||time-a.end>1.5*dt)a.windows.push([time,time]);
+       else a.windows.at(-1)[1]=time;
        a.start??=time;a.end=time;
        if(n>a.peak){a.peak=n;a.time=time}
      }
@@ -370,14 +371,19 @@ export function simulate(input={},record=true,probeReport=null){
      const forecast=flight(instant(),R,mass,q.cd,q.magnus,.0005,true);
      departed=q.drop||forecast.path.every(([a,b,c])=>c>.33||a*a+b*b>.66**2);
    }
-   const done=railTouch||departed||(x>.68&&time>.075)||z<R||(!aimed&&x<-.25&&vx<0&&time>.03)||time+dt>duration;
-   const event=record&&(done||strikeStart?.time===time||handExit?.time===time||entry?.time===time||latest?.time===time);
+   const done=departed||(x>.68&&time>.075&&vx>0)||z<R||(!aimed&&x<-.25&&vx<0&&time>.03)||time+dt>duration;
+   const event=record&&(done||stats.some(a=>a.start===time)||strikeStart?.time===time||handExit?.time===time||entry?.time===time||latest?.time===time);
+   const pathSample=()=>({time,x,y,z,wx,wy,wz:wt,sag,dent,X,H,tilt,lipZ});
+   if(record==='path'&&onSet){
+     const sample=pathSample();
+     for(let k=1;k<4;k++)if(loads[k]>.05)contactEnds[k]=sample;
+   }
    if(snap||newPeak||event||(record&&stats.some(a=>a.peak>0&&a.time===time))){
      if(snap)storeAt+=(time<.065||nearNet||nearRail)?.00055:.0015;
      if(record){
        const xyz=fullFrames?scaled(p,1000):null;
        const saved=fullFrames?{time,xyz,net:scaled(h,1000),press:scaled(press,.001),stress:scaled(stress,1e-6),
-         x,y,z,vx,vy,vz,spin,wx,wy,wz:wt,gas:gas*.001,dent:dent*1000,sag:sag*1000,stressMax:stressMax*1e-6,feet:foot,tilt,X,H,lipZ,loads:[...loads]}:{time,x,y,z,wx,wy,wz:wt,sag,dent};
+         x,y,z,vx,vy,vz,spin,wx,wy,wz:wt,gas:gas*.001,dent:dent*1000,sag:sag*1000,stressMax:stressMax*1e-6,feet:foot,tilt,X,H,lipZ,loads:[...loads]}:pathSample();
        // Equal and opposite contact wrench about the ball center. Keep
        // the free couple when transferring this wrench to each joint.
        if(fullFrames&&q.intercept&&loads[0]>0){
@@ -400,13 +406,16 @@ export function simulate(input={},record=true,probeReport=null){
  for(const sample of [peakFrame,...contactPeaks]){
    if(sample&&!frames.includes(sample))frames.push(sample);
  }
+ for(const sample of contactEnds){
+   if(sample&&!frames.some(a=>a.time===sample.time))frames.push(sample);
+ }
  if(record)frames.sort((a,b)=>a.time-b.time);
- const clear=!railTouch&&latest&&z>R&&(departed||(x>.655&&vx>0));
+ const clear=z>R&&(departed||(x>.655&&vx>0));
  const endState=instant();
  const tail=clear?flight(endState,R,mass,q.cd,q.magnus,.0005,true):null;
  const range=tail?tail.range/.3048:null,path=tail?.path||[];
  if(tail)tail.apex=max(tail.apex,afterRelease);
- const result={railTouch,measure,q,dt,strikeStart,netSpot,parts,handClear:Number.isFinite(handClear)?handClear:null,entry,handExit,flight:tail,afterRelease,endState,impulseError,angularError,maxSlipWork,clearance,frames,stats,peakGas:peakGas/1000,peakDent:peakDent*1000,peakSag:peakSag*1000,peakStress:record==='path'?null:peakStress/1e6,peakPress:peakPress/1000,peakDeck:peakDeck*1000,feetPeak,range,latest,work,gripGain,used:[...used],time,minVol,impactUnder,mass,end:[x,y,z,vx,vy,vz],path};
+ const result={landed,xcg,frameM,measure,q,dt,strikeStart,netSpot,parts,handClear:Number.isFinite(handClear)?handClear:null,entry,handExit,flight:tail,afterRelease,endState,impulseError,angularError,maxSlipWork,clearance,frames,stats,peakGas:peakGas/1000,peakDent:peakDent*1000,peakSag:peakSag*1000,peakStress:record==='path'?null:peakStress/1e6,peakPress:peakPress/1000,peakDeck:peakDeck*1000,feetPeak,range,latest,work,gripGain,used:[...used],time,minVol,impactUnder,mass,end:[x,y,z,vx,vy,vz],path};
  if(fullFrames)Object.assign(result,{units,faces});
  return result;
 }

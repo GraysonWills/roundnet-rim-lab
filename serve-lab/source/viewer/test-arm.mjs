@@ -32,7 +32,16 @@ for(const key of ['R','L','DR','DL','BR','BL']){
  const mixer=new AnimationMixer(root)
  const actions=m.animations.map(t=>{const a=mixer.clipAction(t);a.play();a.paused=true;return a})
  const spin=(a,b)=>new Quaternion().setFromUnitVectors(a.normalize(),b.normalize())
- const keyTime=i=>{for(const a of actions)a.time=a.getClip().tracks[0].times[0]+i/120;mixer.update(0)}
+ // Sample the actual Float32 timestamps as the viewer does. Reconstructing
+ // them in double precision steps just past some fast reverse-cut keyframes.
+ const keyTime=i=>{
+   const lo=Math.floor(i),hi=Math.ceil(i)
+   for(const a of actions){
+     const times=a.getClip().tracks[0].times
+     a.time=times[lo]+(times[hi]-times[lo])*(i-lo)
+   }
+   mixer.update(0)
+ }
  const skin=()=>mesh.getVertexPosition(2,V()).applyMatrix4(mesh.matrixWorld)
  for(let j=0;j<frames.length;j++){
   const i=(j*17)%frames.length

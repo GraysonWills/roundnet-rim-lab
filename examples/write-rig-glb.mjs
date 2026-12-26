@@ -1,5 +1,5 @@
-// Compact standalone glTF 2.0 athlete. Blender tooling adds the court and
-// a fully deforming ball separately so the player file can be retargeted.
+// A retargetable glTF 2.0 athlete and an independent mounted set. The native
+// Blender export adds the court, deforming ball and moving weave crossings.
 import {writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 export async function writeRigGLB(T,doc,path){
@@ -85,6 +85,45 @@ export async function writeRigGLB(T,doc,path){
  gltf.bufferViews[gltf.accessors[indices].bufferView].target=34963;
  gltf.meshes.push({name:'Player',primitives:[{attributes,indices,material:0}]});
  gltf.scenes[0].nodes.push(gltf.nodes.push({name:'Player',mesh:0,skin:0})-1);
+ // Preserve CAD identities and the complete installed assembly. Collapse
+ // coincident vertices of the unindexed rail, legs and lacing only.
+ const {mergeVertices}=await import('three/addons/utils/BufferGeometryUtils.js');
+ const support=gltf.nodes.push({name:'Set '+doc.mount.id,children:[],extras:doc.mount})-1;
+ const plate=gltf.nodes.push({name:'Lip response',children:[]})-1;
+ gltf.scenes[0].nodes.push(support);
+ gltf.nodes[support].children.push(plate);
+ for(const m of [...meshes.filter(m=>!m.joint),doc.restNet]){
+   let g=new T.BufferGeometry();
+   g.setAttribute('position',new T.Float32BufferAttribute(m.vertices,3));
+   g.setAttribute('color',new T.Float32BufferAttribute(m.colors,3));
+   g.setIndex(m.indices);
+   if(m.vertices.length===3*m.indices.length)g=mergeVertices(g,1e-7);
+   g.applyMatrix4(toGL);g.computeBoundingBox();g.computeVertexNormals();
+   const {position,color,normal}=g.attributes;
+   for(let i=0;i<normal.count;i++)if(normal.getX(i)===0&&normal.getY(i)===0&&normal.getZ(i)===0)normal.setXYZ(i,0,1,0);
+   const {min,max}=g.boundingBox,rgba=new Uint8Array(4*color.count);
+   for(let i=0;i<rgba.length;i++)rgba[i]=(i%4===3)?255:Math.round(255*color.array[3*Math.floor(i/4)+i%4]);
+   const attributes={POSITION:buffer(position.array,'VEC3',3,{min:min.toArray(),max:max.toArray()}),
+     NORMAL:buffer(normal.array,'VEC3',3),COLOR_0:buffer(rgba,'VEC4',4,{normalized:true})};
+   const indices=buffer(g.index.array,'SCALAR',1);
+   for(const id of Object.values(attributes))gltf.bufferViews[gltf.accessors[id].bufferView].target=34962;
+   gltf.bufferViews[gltf.accessors[indices].bufferView].target=34963;
+   const mesh=gltf.meshes.push({name:m.name,primitives:[{attributes,indices,material:0}]})-1;
+   const group=/^(Deck|Rocker)/.test(m.name)?plate:support;
+   gltf.nodes[group].children.push(gltf.nodes.push({name:m.name,mesh})-1);
+ }
+ // GLB is Y up, so the source Y-axis tilt becomes a rotation about -Z.
+ for(const [i,animation] of gltf.animations.entries()){
+   const {samples}=clips[i],input=animation.samplers[0].input;
+   function track(node,path,size,values){
+     const output=buffer(Float32Array.from(samples.flatMap(({support})=>values(support))),'VEC'+size,size);
+     const sampler=animation.samplers.push({input,output,interpolation:'LINEAR'})-1;
+     animation.channels.push({sampler,target:{node,path}});
+   }
+   track(support,'translation',3,s=>vec(...s.position).applyMatrix4(toGL).toArray());
+   track(support,'rotation',4,s=>[0,0,-Math.sin(.5*s.tilt),Math.cos(.5*s.tilt)]);
+   track(plate,'translation',3,s=>[0,s.lipZ,0]);
+ }
  gltf.buffers=[{byteLength:cursor}];
  const raw=Buffer.from(JSON.stringify(gltf)),json=Buffer.alloc(Math.ceil(raw.length/4)*4,32);
  raw.copy(json);
@@ -102,12 +141,29 @@ async function verify(T,data,raw){
  const character=asset.scene.getObjectByProperty('isSkinnedMesh',true);
  assert(character.skeleton.bones.length===53);
  assert(asset.animations.length===data.clips.length);
+ const rig=asset.scene.getObjectByName('Set_'+data.mount.id),deck=asset.scene.getObjectByName('Deck');
+ assert(rig&&deck&&rig.userData.angle===data.mount.angle);
+ for(const m of [...data.meshes.filter(m=>!m.joint),data.restNet]){
+   const part=rig.getObjectByName(T.PropertyBinding.sanitizeNodeName(m.name));
+   assert.equal(part.geometry.index.count,m.indices.length,m.name);
+   const p=part.geometry.getAttribute('position'),ix=part.geometry.index;
+   const a=new T.Vector3(),b=new T.Vector3();
+   for(let i=0;i<ix.count;i++){
+     a.fromBufferAttribute(p,ix.getX(i));
+     b.fromArray(m.vertices,3*m.indices[i]);
+     assert(Math.hypot(a.x-b.x,a.y-b.z,a.z+b.y)<1e-6,m.name);
+   }
+ }
  const time=new T.AnimationMixer(asset.scene),back=new T.Matrix4().makeRotationX(Math.PI/2);
  for(const [i,c] of data.clips.entries()){
   const action=time.clipAction(asset.animations[i]);action.reset().play();action.setLoop(T.LoopOnce,1);action.clampWhenFinished=true;
   let err=0;
   for(const j of c.samples.keys()){
    time.setTime(j/data.fps);asset.scene.updateMatrixWorld(true);character.skeleton.update();
+   const s=c.samples[j].support;
+   assert(rig.position.clone().applyMatrix4(back).distanceTo(new T.Vector3(...s.position))<1e-6);
+   assert(Math.abs(2*Math.atan2(-rig.quaternion.z,rig.quaternion.w)-s.tilt)<1e-6);
+   assert(Math.abs(deck.parent.position.y-s.lipZ)<1e-6);
    for(const [name,targets] of Object.entries(c.targets)){
      const id=data.bones.findIndex(b=>b.name===name);
      const p=new T.Vector3(...data.bones[id].tail).applyMatrix4(new T.Matrix4().makeRotationX(-Math.PI/2));

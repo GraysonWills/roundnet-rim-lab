@@ -20,8 +20,10 @@ export const initial={
  grip:+read('grip',['0','1'],'1'),
  mode:read('mode',['touch','fly','move'],'move'),
  count:+read('count',['1','2','3'],'2'),
- variant:+read('var',['0','1','2','3'],'0')
+ variant:+read('var',['0','1','2','3'],'0'),
+ edge:params.get('example')==='lip'
 }
+if(initial.edge)Object.assign(initial,{take:0,brand:'T',hand:'R',variant:0,count:2,grip:0,stroke:0})
 const copy=document.createElement('button')
 copy.type='button'
 copy.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 15 6-6m-4-3 2-2a5 5 0 0 1 7 7l-3 3M7 10l-3 3a5 5 0 0 0 7 7l2-2"/></svg><span>Copy shot link</span>'
@@ -41,7 +43,7 @@ copy.onclick=async()=>{
 
 // Only share comparable inputs. Grip and finger variations do not carry over
 // to the separate rim, detailed hand and body solvers.
-export function connect({hand,take,ball,mode,count,stroke,grip,var:variant}){
+export function connect({hand,take,ball,mode,count,stroke,grip,var:variant,edge}){
  const serve=names[take],pair={set,ballId:ball,angle}
  const gear='./?'+new URLSearchParams(pair)
  document.getElementById('modelTab').href=gear+'#model'
@@ -49,5 +51,6 @@ export function connect({hand,take,ball,mode,count,stroke,grip,var:variant}){
  links.rim.href='studio.html?'+new URLSearchParams({...pair,serve,hand})
  const link=new URL(location.href)
  link.search=new URLSearchParams({lab:serve,...pair,hand,mode,count,stroke,grip,var:variant})
+ if(edge)link.searchParams.set('example','lip')
  history.replaceState(null,'',link)
 }

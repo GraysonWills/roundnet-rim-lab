@@ -20,7 +20,7 @@ This browser-based prototype models a clip-on, adjustable ramp for existing Prem
 
 The clamp follows a 7° inside and 31° outside wall measured from vertical. Both slopes come from photo fitting. The assumed socket leaves only 0.98 mm of wall in the model. Start with the [inside](dist/Premier-inner-tools.zip) and [outside](dist/Premier-slope-tools.zip) gauges. Use both P07 jaws and the six matching pads. The lip still has five separate settings.
 
-In the [17° right-handed cut example](ADAPTING.md), the modeled peak rose from 1.310 m to 1.799 m. The projected landing distance from center changed from 3.985 m to 3.885 m. This is one shot with a matched Premier ball. [Contact assumptions](REPLAY.md#premier-rail-revision) can change which angle performs best. The earlier Serve Lab rig and Blender scene keep their original geometry.
+In the [17° right-handed cut example](ADAPTING.md), the modeled peak rose from 1.310 m to 1.799 m. The projected landing distance from center changed from 3.985 m to 3.885 m. This is one shot with a matched Premier ball. [Contact assumptions](REPLAY.md#premier-rail-revision) can change which angle performs best. [Serve Lab](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio.html?lab=cut&mode=fly&example=lip) and the [Blender downloads](https://github.com/GraysonWills/roundnet-rim-lab/releases/tag/p07-serve-lab) now use the same P07 hardware at 17°.
 
 ## Try it
 
@@ -28,7 +28,7 @@ In the [17° right-handed cut example](ADAPTING.md), the modeled peak rose from 
 2. **Roll simulation** opens with a hand-free comparison. Gold follows the ball with the lip and dashed blue follows the original rim. Change the set, ball or lip angle. Use Match set for the original pairing. Choose Rim for a close look at grip. Expand Shot, spin & surface to change the incoming ball or Spin, forces & court rules to inspect the numbers.
 3. **Shot Studio** opens on **Rim & lip**. Try a cut, reverse cut, drop, push or Dooley roll on either set. Replay a contact or change the swing. Under this tab, choose **Hand settings** to adjust incoming spin, strike location and grip, or **Full body** to explore the toss, footwork and joint motion. The poses and tissue paths are illustrative.
 
-The second Shot Studio tab, [Serve Lab](SERVE-LAB.md), starts with a real-time cut at 1× speed. Change the hand, ball or number of active fingers. These examples use a Premier Spike reference net without the extension. Spin direction starts hidden. Choose **Guided** to slow down at contact. With reduced motion enabled, press **Play** to start.
+The second Shot Studio tab, [Serve Lab](SERVE-LAB.md), starts with a real-time cut at 1× speed. Change the hand, ball or number of active fingers. The fixed setup has one 17° P07 lip on the far side of the Premier Spike set. Choose **Watch a lip hit** to compare a cut with the same release on a bare rim. Spin direction starts hidden. Choose **Guided** to slow down at contact. With reduced motion enabled, press **Play** to start.
 
 ## Build on this project
 

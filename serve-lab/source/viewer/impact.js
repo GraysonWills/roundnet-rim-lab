@@ -104,7 +104,7 @@ export function contactScene(c,mesh,motion){
        for(let i=0;i<size;i++)xyz[i]+=(relaxed[i]-xyz[i])*delta/.006
        mesh.quaternion.multiply(q.clone().invert());mesh.deform(xyz)
        dent=last.dent*(1-delta/.006)
-     }else mesh.deform()
+     }else if(!phase.bed)mesh.deform()
    }
    hand.pose(pose,skin)
    return {loads,dent,depth,phase}

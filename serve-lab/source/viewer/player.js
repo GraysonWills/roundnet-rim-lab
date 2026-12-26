@@ -13,11 +13,12 @@ import {createArm} from './arm.js'
 import {trimHand} from './trim.js'
 import {makeMotion} from '../motion.js'
 import {contactScene,endRotation} from './impact.js'
+import {contactSkin,bedMap} from './surface.js'
 const world=([x,y,z])=>new T.Vector3(x,z,-y)
 const V=(...p)=>new T.Vector3(...p)
 const up=V(0,1,0)
 let study,toss,zoomBall
-let {stroke,grip,hand,take,brand,variant,count,mode}=initial
+let {stroke,grip,hand,take,brand,variant,count,mode,edge}=initial
 function option(key,fast=stroke,sticky=grip){
  const base=study[key],x=base.extra
  if(!x)return base
@@ -25,7 +26,7 @@ function option(key,fast=stroke,sticky=grip){
  return {id:key,c:fast?x.c:base.c,shot:out.shot,controls:out.controls}
 }
 function result(s){
- return s.net?turn(s.net.turn):s.kind==='Rim'?'Rim hit':s.kind==='Miss'?'Miss':'No exit'
+ return s.net?turn(s.net.turn):s.lipTouch?'Lip hit':s.railTouch?'Rim hit':s.kind==='Miss'?'Miss':'No exit'
 }
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
 const smooth=t=>(t=clamp(t,0,1),t*t*(3-2*t))
@@ -58,21 +59,25 @@ const models=new Map()
 async function parse(id){
  const model=await new GLTFLoader().parseAsync(await rig(id),'')
  model.scene.traverse(o=>{
-   if(o.isLight||/^Attachment/i.test(o.name)||/^Floor$/i.test(o.name))o.visible=false
+   if(o.isLight||/^Floor$/i.test(o.name))o.visible=false
    if(!o.isMesh)return
    o.castShadow=o.isSkinnedMesh
    o.frustumCulled=!o.isSkinnedMesh
  })
  const mix=new T.AnimationMixer(model.scene)
  const acts=model.animations.map(t=>{const a=mix.clipAction(t);a.paused=true;a.play();return a})
- const net=model.scene.getObjectByName('Net')
+ const set=model.scene.getObjectByName('P07')
+ const deck=set.getObjectByName('P07Lip'),net=set.getObjectByName('Net')
+ const lip=deck.getObjectByName('Deck')
+ lip.material=lip.material.clone()
+ Object.assign(lip.material,{transparent:true,opacity:.62,depthWrite:false,side:T.DoubleSide})
  net.geometry=net.geometry.clone()
  const coords=net.geometry.attributes.position
  const rest=coords.array.slice()
  const side=id.at(-1)
  trimHand(model.scene,side)
  model.scene.getObjectByName('Ball').visible=false
- return {root:model.scene,mix,acts,net,coords,rest,arm:createArm(model.scene,side)}
+ return {root:model.scene,mix,acts,set,deck,net,coords,rest,arm:createArm(model.scene,side)}
 }
 function trace(){
  const rows=shot.frames,rot=endRotation(c)
@@ -85,12 +90,14 @@ function trace(){
    }
    return rot.clone()
  })
+ const contact=shot.surface&&contactSkin(shot,rotations)
  return t=>{
    let i=1
    while(i<rows.length-1&&rows[i][0]<t)i++
    const a=rows[i-1],b=rows[i],k=clamp((t-a[0])/(b[0]-a[0]||1),0,1)
    const f=a.map((x,j)=>x+(b[j]-x)*k)
    ball.position.copy(world(f.slice(1,4)));ball.quaternion.copy(rotations[i-1]).slerp(rotations[i],k)
+   if(contact&&contact(t,ball,f))return f
    const d=clamp(f[8]/c.R,0,.26)
    // Compress along the gravity direction independently of the printed ball's rotation.
    ball.matrixAutoUpdate=!d
@@ -103,13 +110,24 @@ function trace(){
  }
 }
 function updateNet(a){
- const {net,coords,rest}=shapes
+ const {net,coords,rest,set,deck}=shapes
+ // Override the baked default stroke even on a seek back to the toss.
+ const X=a?.[9]??0,H=a?.[10]??0,tilt=a?.[11]??0,cg=shot.hardware.xcg
+ set.position.set(X-.139*tilt,H+cg*tilt,0)
+ set.rotation.set(0,0,-tilt)
+ deck.position.set(0,a?.[12]??0,0)
  if(net.morphTargetInfluences)net.morphTargetInfluences.fill(0)
- const sag=a&&a[7]>.0001?Math.max(a[7],.2032+c.R-a[3]):0
+ const sag=a&&a[7]>.0001?Math.max(a[7],.2032+c.R-a[3]+H-tilt*(a[1]-X-cg)):0
+ if(a?.bed){
+   const map=shapes.bedMap??=bedMap(rest)
+   for(let i=0;i<coords.count;i++)coords.setY(i,rest[i*3+1]+a.bed[map[i]])
+   coords.needsUpdate=true;shapes.moving=true
+   return
+ }
  if(sag||shapes.moving){
    for(let i=0;i<coords.count;i++){
      const x=rest[3*i],z=rest[3*i+2],e=clamp((.4572-Math.hypot(x,z))/.034,0,1)
-     coords.setY(i,rest[i*3+1]-(sag?sag*Math.exp(-.5*((x-a[1])**2+(z+a[2])**2)/.108**2)*e:0))
+     coords.setY(i,rest[i*3+1]-(sag?sag*Math.exp(-.5*((x+X-a[1])**2+(z+a[2])**2)/.108**2)*e:0))
    }
    coords.needsUpdate=true;shapes.moving=sag>0
  }
@@ -123,22 +141,23 @@ function comparePath(key){
  }
  each('[data-test]',b=>b.setAttribute('aria-pressed',key===b.dataset.test))
  if(!key){render();return}
- const rows=run.controls[key].path
- const points=rows.map(a=>world(a.slice(1)))
+ const rows=key==='bare'?run.bare.frames:run.controls[key].path
+ const points=rows.map(a=>world(a.slice(1,4)))
  ghost=new T.Group()
- const line=new T.Line(new T.BufferGeometry().setFromPoints(points),new T.LineDashedMaterial({color:0x5630bc,dashSize:.023,gapSize:.013,depthTest:false,transparent:true}))
+ const line=new T.Line(new T.BufferGeometry().setFromPoints(points),new T.LineDashedMaterial({color:0x5630bc,dashSize:.023,gapSize:.013,depthTest:key==='bare',transparent:true}))
  line.renderOrder=6
  line.computeLineDistances()
  const echo=new T.Mesh(new T.SphereGeometry(c.R,36,24),new T.MeshBasicMaterial({color:0x7049ca,transparent:true,opacity:.32,depthWrite:false}))
  ghost.add(line,echo)
  overlay.add(ghost)
  ghostPath=t=>{
-   echo.visible=t>=rows[0][0]
+   echo.visible=t>=(key==='bare'?shot.contacts.rim.start:rows[0][0])
    t=Math.min(t,rows.at(-1)[0])
    if(!echo.visible)return
    let i=1
    while(i<rows.length-1&&t>rows[i][0])i++
    echo.position.copy(points[i-1]).lerp(points[i],(t-rows[i-1][0])/(rows[i][0]-rows[i-1][0]))
+   if(key==='bare')echo.material.opacity=.36*smooth((echo.position.distanceTo(ball.position)-.036)/.06)
  }
  ghostPath(time-c.time)
  render()
@@ -153,7 +172,7 @@ function guide(){
    overlay.add(tube)
  }
  const pts=shot.frames.map(a=>world(a.slice(1,4)))
- path(pts,.008,0xd4551d)
+ path(pts,shot.lipTouch?.0035:.008,0xd4551d)
  if(shot.net){
    const p=world(shot.frames.reduce((a,b)=>Math.abs(a[0]-shot.entry.t)<Math.abs(b[0]-shot.entry.t)?a:b).slice(1,4))
    const F=incoming()
@@ -224,9 +243,18 @@ function position(t,resize=false){
     target.copy(center);height=Math.max(1.72,1.88/aspect)
     if(view==='rear')offset.y=.62
     // Keep a landing or an off-center miss in frame after the net close-up.
-    const u=shot.net?smooth((t-c.time-shot.exit.t)/.135):1
+    const u=shot.exit?smooth((t-c.time-shot.exit.t)/.135):1
     target.lerp(follow,u)
     height+=u*(view==='top'?.38:.52)
+ }
+ if(mode==='fly'&&view==='lip'){
+    const hit=shot.contacts.lip
+    // Frame the one installed module. Pull back to follow the departure.
+    const u=hit?smooth((t-c.time-hit.end)/.21):0
+    const landing=world(shot.land||[0,0,0])
+    target.set(.519,.201,0).lerp(landing.multiplyScalar(.5).setY(.44),u)
+    offset.set(.38,.4,-1)
+    height=Math.max(.31,.41/aspect)+u*Math.max(1.64,(shot.range+.98)/aspect)
  }
  if(mode==='move'&&!broadcast&&t>c.time){
     const ease=smooth((t-c.time)/.28)
@@ -307,12 +335,22 @@ function describe(){
  text('#releaseArrow',overhead(launch)+' ')
  text('#releaseRate',rpm(launch))
  text('#axis','Vertical spin at release')
- text('#deflection',net?turn(net.turn):shot.kind==='Rim'?'Rim hit':'Miss')
- text('#sideName',net?'Turn at the net':shot.kind==='Rim'?'Stops at first touch':'No mesh contact')
+ text('#deflection',result(shot))
+ text('#sideName',net?'Turn at the net':shot.lipTouch?'17° ramp':shot.railTouch?'Rim contact':'No clean return')
+ show('#edgeView',edge);show('#strokeControls',!edge);show('#tryEdge',!edge)
+ text('#defaults',edge?'Exit example':'Reset swing')
+ if(edge){
+   const pair=key=>run.bare[key].toFixed(2)+' → '+shot[key].toFixed(2)+' m'
+   $('#pairResults').innerHTML=row('Bare → P07','17°')+row('Peak height',pair('apex'))+row('Landing distance',pair('range'))
+   $('#showBare').setAttribute('aria-pressed','true')
+   comparePath('bare')
+ }
+ const hardware=['rim','lip'].flatMap(k=>shot.contacts[k]?[k+' '+shot.contacts[k].peak.toFixed(1)+' N']:[])
+ text('#hardwareReadout',hardware.length?'Peak load · '+hardware.join(' · '):net?'The ball clears the rim and lip.':'No hardware contact.')
  text('#why',['The palm touches first, then the fingers take over.','The arm moves 9% slower at contact.','Wrist turn and bend are reduced by 45%.','Active curl is off. The starting finger positions still apply.'][variant]+' '+(variant===3?'':(['','The index curls.','Index and middle curl.','Index, middle and ring curl.'][count]))+' Other fingers can still touch.')
  const standard=option(hand+take+brand+'20'),ref=standard.c.axes[2]
- show('#experiment',take<2);show('#contrast',take<2)
- if(take<2){
+ show('#experiment',take<2&&!edge);show('#contrast',take<2&&!edge)
+ if(take<2&&!edge){
    const caption=stroke?(take===0?'Early rising toss with a fast brush.':'Longer brush through the index finger.'):'Original swing and toss.'
    const other=option(run.id,stroke,1-grip)
    const test=other.shot.net?result(other.shot):other.shot.kind.toLowerCase()
@@ -323,7 +361,7 @@ function describe(){
    }).join('')
  }
  const release=drop?(c.axes[1]<0?'Backspin':'Topspin')+' at release · '+rpm(c.axes[1]):'Roll at release, facing the net · '+roll(c.axes[0])+' '+rpm(c.axes[0])
- const compare=run.id===standard.id?release:'Standard from above · '+overhead(ref)+' '+rpm(ref)+' · '+turn(standard.shot.net.turn)+' at the net.'
+ const compare=run.id===standard.id?release:'Standard from above · '+overhead(ref)+' '+rpm(ref)+' · '+result(standard.shot)+' at the net.'
  text('#compare',compare)
  show('#pressure',mode!=='fly');show('#ground',mode==='fly')
  if(net){
@@ -338,7 +376,7 @@ function describe(){
    text('#clock','No clean rebound')
    $('#forces').replaceChildren()
    text('#components','This shot has no clean mesh exit to compare.')
-   text('#result',shot.railTouch?'The hand motion sends the ball into the rim. Replay stops there.':'This trajectory misses the set.')
+   text('#result',shot.railTouch||shot.lipTouch?'Hardware contact changes the flight. Follow the orange path to the landing.':'This trajectory misses the set.')
  }
  const ctrl=run.controls
  const matched=mode==='fly'&&!!ctrl.all
@@ -349,7 +387,7 @@ function describe(){
    $('#matched').innerHTML=row('Selected shot',turn(net.turn))+tests.map(([id,label])=>'<button class="force" aria-pressed="false" data-test="'+id+'"><span>'+label+'</span><b>'+result(ctrl[id])+'</b></button>').join('')
    each('[data-test]',b=>b.onclick=()=>comparePath(b.getAttribute('aria-pressed')==='true'?null:b.dataset.test))
  }else $('#matched').replaceChildren()
- text('#controls',ctrl.all?'Starting at the same position and velocity 38 cm above ground, the turn is '+turn(net.turn)+' with all spin, '+result(ctrl.vertical)+' without vertical spin, '+result(ctrl.roll||ctrl.top)+' without '+(drop?'backspin':'roll')+' and '+result(ctrl.all)+' with all spin removed.':'Choose Full motion and Two for the matched spin tests.')
+ text('#controls',ctrl.all?'Starting at the same position and velocity 38 cm above ground, the turn is '+turn(net.turn)+' with all spin, '+result(ctrl.vertical)+' without vertical spin, '+result(ctrl.roll||ctrl.top)+' without '+(drop?'backspin':'roll')+' and '+result(ctrl.all)+' with all spin removed.':edge?'This comparison keeps the entire strike and spin fixed. Only the P07 assembly changes.':'Choose Full motion and Two for the matched spin tests.')
  watch=pressure()
 }
 function seek(t){
@@ -360,10 +398,10 @@ function seek(t){
  const force=loads.reduce((a,b)=>a+b,0),within=time>=c.first&&time<=c.last
  const flightTime=time-c.time
  ghostPath?.(flightTime)
- const atNet=shot.entry&&flightTime>=shot.entry.t&&flightTime<=shot.exit?.t
- const phase=time< -motion.tau-.00001?'Setup':time<c.first?'Toss':within?(loads[0]>=force/2?'Palm':'Fingers'):time<c.time+.02?'Release':atNet?'Net':time===end&&mode!=='touch'?(shot.railTouch?'Rim':'Ground'):flightTime>(shot.exit?.t??Infinity)?'Rebound':'Flight'
+ const contact=['lip','rim','net'].find(k=>shot.contacts[k]?.windows.some(([lo,hi])=>flightTime>=lo-1e-8&&flightTime<=hi+1e-8))
+ const phase=time< -motion.tau-.00001?'Setup':time<c.first?'Toss':within?(loads[0]>=force/2?'Palm':'Fingers'):time<c.time+.02?'Release':contact?contact[0].toUpperCase()+contact.slice(1):time===end&&mode!=='touch'?(shot.land?'Ground':'End'):flightTime>(shot.exit?.t??Infinity)?'Rebound':'Flight'
  text('#phase',phase);text('#frame',(time>0?'+':'')+(Math.abs(time)<.05?ms(time):Math.round(time*1000))+' ms')
- contactNote=within?'Dent '+(dent*1000).toFixed(1)+' mm · Pad '+(depth*1000).toFixed(1)+' mm':atNet?'Net sag '+Math.round(shot.sag||0)+' mm peak':''
+ contactNote=within?'Dent '+(dent*1000).toFixed(1)+' mm · Pad '+(depth*1000).toFixed(1)+' mm':contact?phase+' · '+shot.contacts[contact].peak.toFixed(1)+' N peak':''
  updateLive()
  $('#marker').setAttribute('transform','translate('+watch(time)+' 0)')
  text('#instant',Math.round(force)+' N')
@@ -384,7 +422,7 @@ function updateLive(){
  if(spinVisible&&overheadView()&&!manual&&Math.abs(currentW)>.05)
    label=overhead(currentW)+' '+rpm(currentW*30/Math.PI)+' now · gravity into screen'
  if(!label){
-   if(mode==='fly'||mode==='move'&&time>c.time+.135)label='Orange path · dashed approach'
+   if(mode==='fly'||mode==='move'&&time>c.time+.135)label=edge&&ghost?'Orange · 17° lip   /   Purple · bare':shot.net?'Orange path · dashed approach':'Orange path · 17° setup'
    else if(time< -motion.tau)label='Set up'
    else if(time<c.first)label='Toss to the '+(hand==='R'?'right':'left')
    else if(spinVisible)label=overhead(c.axes[2])+' '+rpm(c.axes[2])+' from above at release'
@@ -416,20 +454,23 @@ function visibility(){
 }
 function chooseTimes(){
  const land=c.time+shot.duration
- const at=shot.net?c.time+shot.entry.t:land,exit=shot.net?c.time+shot.exit.t:land
- const mid=(at+exit)*.5
+ const hit=shot.contacts.lip||shot.contacts.rim||shot.contacts.net
+ const at=hit?c.time+hit.start:land,exit=hit?c.time+hit.end:land
+ const mid=hit?c.time+hit.time:land
+ const title=shot.lipTouch?'Lip':shot.railTouch?'Rim':shot.net?'Net':'Miss'
  const touch=mode==='touch',fly=mode==='fly'
  const f=c.hist.find(q=>q.total>1&&q.points[0].load<q.total*.46)
  const fingers=Math.max(f?.time||0,c.last*.74)
- start=touch?-.012:fly?Math.max(c.time,at-.13):(clip.start-clip.contact)/fps
+ const first=Math.min(...Object.values(shot.contacts).filter(Boolean).map(h=>c.time+h.start),at)
+ start=touch?-.012:fly?Math.max(c.time,first-.13):(clip.start-clip.contact)/fps
  end=touch?c.time+.046:land
- jumps=touch?[start,c.first+.001,c.peakTime,fingers,c.last+.0002]:fly?[start,Math.max(start,at-.025),at,exit,end]:[-motion.tau,c.first+.0005,fingers,mid,end]
- const names=touch?['Approach','Palm','Peak','Fingers','Release']:fly?['Approach','Near',shot.net?'Net':'End',shot.net?'Exit':'—',shot.railTouch?'Rim':'Land']:['Toss','Palm','Fingers',shot.net?'Net':shot.railTouch?'Rim':'Miss',shot.railTouch?'End':'Land']
+ jumps=touch?[start,c.first+.001,c.peakTime,fingers,c.last+.0002]:fly?[start,Math.max(start,at-.025),mid,exit,end]:[-motion.tau,c.first+.0005,fingers,mid,end]
+ const names=touch?['Approach','Palm','Peak','Fingers','Release']:fly?['Approach','Near',title,'Exit','Land']:['Toss','Palm','Fingers',title,'Land']
  each('[data-jump]',(b,i)=>{
-   b.hidden=i>=3&&!shot.net&&fly||!touch&&!fly&&!shot.net&&i===4
+   b.hidden=!touch&&!hit&&(fly?i===2||i===3:i===3)
    b.textContent=names[i];b.title=names[i];b.onclick=()=>pauseAt(jumps[i])
  })
- const keys=touch?[[0,start],[1900,c.first],[8100,c.last],[10000,end]]:fly&&shot.net?[[0,start],[2200,at],[6200,exit],[10000,end]]:fly?[[0,start],[10000,end]]:[[0,start],[3300,c.first],[6100,c.last],[10000,end]]
+ const keys=touch?[[0,start],[1900,c.first],[8100,c.last],[10000,end]]:fly&&hit&&exit>at&&end>exit?[[0,start],[2200,at],[6200,exit],[10000,end]]:fly?[[0,start],[10000,end]]:[[0,start],[3300,c.first],[6100,c.last],[10000,end]]
  const map=(src,x)=>{
    let i=1
    while(i<keys.length-1&&keys[i][src]<x)i++
@@ -467,7 +508,7 @@ async function change(reason){
  host.setAttribute('aria-busy','true')
  let loaded
  try{
-   loaded=await Promise.all([models.get(id),track(id),trial(key),trial(standard)])
+   loaded=await Promise.all([models.get(id),track(id),trial(edge?'edge':key),trial(edge?'edge':standard)])
  }catch(err){
    if(ticket!==loadId)return
    throw err
@@ -487,15 +528,15 @@ async function change(reason){
  toss=createToss(shapes.root,hand,frames,clip,motion,c.R)
  handScene=contactScene(c,ball,motion)
  flight=trace();guide();visibility();describe()
- const options=mode==='touch'?{detail:'Close-up',side:'Side',rear:'Server',top:'Above'}:mode==='move'?{wide:'Follow',rear:'Rear',side:'Side',front:'Front',top:'Above'}:{top:'Overhead',net:'Rim level',side:'Side',rear:'Server'}
+ const options=mode==='touch'?{detail:'Close-up',side:'Side',rear:'Server',top:'Above'}:mode==='move'?{wide:'Follow',rear:'Rear',side:'Side',front:'Front',top:'Above'}:{top:'Above',net:'Rim',lip:'Lip',side:'Side',rear:'Rear'}
  $('.views .switch').innerHTML=Object.entries(options).map(([k,label])=>'<button data-view="'+k+'">'+label+'</button>').join('')
  each('[data-view]',b=>b.onclick=()=>setView(b.dataset.view))
- const selected={mode,hand,take,ball:brand,count,var:variant,grip,stroke}
+ const selected={mode,hand,take,ball:brand,count,var:variant,grip,stroke,edge}
  for(const k in selected)each('[data-'+k+']',b=>b.setAttribute('aria-pressed',b.dataset[k]===String(selected[k])))
  const remembered=time
  const newTime=chooseTimes()
  time=newTime
- setView(reason==='mode'||!options[view]?Object.keys(options)[0]:view)
+ setView(mode==='fly'&&shot.lipTouch?'lip':reason==='mode'||!options[view]||view==='lip'?Object.keys(options)[0]:view)
  // Keep a paused contact or flight phase visible when only the mesh changes.
  const preserve=reason==='grip'&&!fresh
  seek(preserve?remembered:newTime);fresh=!preserve
@@ -509,7 +550,17 @@ function step(k){
  pauseAt(time+k*(Math.abs(time)<.040?.00025:1/fps))
 }
 function events(){
+ $('#tryEdge').onclick=()=>{
+   edge=true;mode='fly';take=0;hand='R';brand='T';variant=0;count=2;stroke=grip=0
+   change('edge').catch(error)
+ }
+ $('#showBare').onclick=()=>{
+   comparePath(ghost?null:'bare')
+   $('#showBare').setAttribute('aria-pressed',!!ghost)
+   updateLive()
+ }
  for(const prop of ['take','hand','mode','ball','var','count','grip','stroke'])each('[data-'+prop+']',b=>b.onclick=()=>{
+   if(edge&&prop!=='mode'){edge=false;grip=stroke=1}
    const val=b.dataset[prop]
    if(prop==='hand')hand=val
    if(prop==='take')take=+val
@@ -521,7 +572,7 @@ function events(){
    if(prop==='stroke')stroke=+val
    change(prop).catch(error)
  })
- $('#defaults').onclick=()=>{variant=0;count=2;stroke=grip=1;change('reset').catch(error)}
+ $('#defaults').onclick=()=>{edge=false;variant=0;count=2;stroke=grip=1;change('reset').catch(error)}
  $('#reset').onclick=()=>setView(view)
  $('#spinToggle').onclick=()=>{
    spinVisible=!spinVisible
@@ -557,7 +608,7 @@ function guidedRate(t){
  if(t<-.008)return .084
  if(t<c.last+.005)return .011
  if(t<c.time+.10)return .11
- if(shot.entry&&Math.abs(t-c.time-shot.entry.t-.032)<.071)return .075
+ if(Object.values(shot.contacts).some(event=>event?.windows.some(([lo,hi])=>t-c.time>=lo-.03&&t-c.time<=hi+.025)))return .075
  return .48
 }
 function tick(now){

@@ -1,3 +1,4 @@
+import {checkHardware,contactRow,contactColumns} from './hardware.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import {makeMotion} from './motion.js'
@@ -7,7 +8,7 @@ import {sharp,grip} from './profiles.mjs'
 import {run,norm,settings,sub,add,mul} from './model.mjs'
 const files=fs.readdirSync('breaks').filter(f=>f.endsWith('.json')).sort()
 assert.equal(files.length,96)
-const rows=[['id','hand','serve','ball','swing','grip_before_pips','curl_selection','motion','outcome','contact_ms','palm_share_pct','last_finger','launch_forward_mps','launch_left_mps','launch_up_mps','launch_roll_rpm','launch_top_rpm','launch_vertical_rpm','entry_roll_rpm','entry_top_rpm','entry_vertical_rpm','entry_forward_mps','entry_up_mps','entry_lateral_slip_mps','lateral_mesh_impulse_Ns','exit_forward_mps','exit_left_mps','exit_up_mps','turn_left_deg','radius_m','zero_spin_deg','zero_roll_deg','zero_vertical_deg','flip_roll_deg','flip_vertical_deg']]
+const rows=[['id','hand','serve','ball','swing','grip_before_pips','curl_selection','motion','outcome','contact_ms','palm_share_pct','last_finger','launch_forward_mps','launch_left_mps','launch_up_mps','launch_roll_rpm','launch_top_rpm','launch_vertical_rpm','entry_roll_rpm','entry_top_rpm','entry_vertical_rpm','entry_forward_mps','entry_up_mps','entry_lateral_slip_mps','lateral_mesh_impulse_Ns','exit_forward_mps','exit_left_mps','exit_up_mps','turn_left_deg','radius_m','zero_spin_deg','zero_roll_deg','zero_vertical_deg','flip_roll_deg','flip_vertical_deg',...contactColumns]]
 const kinds={},baseline={},mirrors={}
 const write=(f,rows)=>fs.writeFileSync(f,rows.map(r=>r.map(v=>typeof v==='number'?+v.toFixed(6):v).join(',')).join('\n')+'\n')
 let dL=0,checked=0
@@ -27,7 +28,7 @@ for(const file of files){
   for(const [mu,{shot:s,controls:k}] of [[grip[0],low],[grip[1],high]]){
    const n=s.net
    assert.equal(!!n,s.kind==='Net')
-   assert.equal(s.railTouch,s.range===null)
+   checkHardware(s)
    assert(norm(sub(s.frames[0].slice(1,4),c.pos))<1e-7)
    assert(norm(sub(mul(s.frames[0].slice(4,7),30/Math.PI),c.spin))<1e-6)
    assert(s.frames.every((r,i)=>r.every(Number.isFinite)&&(!i||r[0]>s.frames[i-1][0])),id)
@@ -49,6 +50,7 @@ for(const file of files){
      assert.equal(Object.keys(k).length,5)
      for(const r of Object.values(k)){
        checked++
+       checkHardware(r)
        assert(r.net&&r.kind==='Net')
        assert.deepEqual(r.path[0],s.frames.find(f=>f[0]===s.handoff).slice(0,4))
        assert(r.path.every(f=>f.every(Number.isFinite)))
@@ -66,7 +68,7 @@ for(const file of files){
        }
      }
    }
-   rows.push([id,id[0],j?'Reverse cut':'Cut',ball==='P'?'Premier Spike':'Atlas',profile,mu,finish,['Full','Slower arm','Less wrist','No curl'][+id[4]],s.kind,(c.last-c.first)*1000,c.pads[0].impulse*100/c.pads.reduce((a,p)=>a+p.impulse,0),last.name,...c.u,...c.axes,...(n?.axis||[null,null,null]),s.entry?.vel[0],s.entry?.vel[2],n?.slip[1],n?.impulse[1],...(s.exit?.vel||[null,null,null]),n?.turn,s.range,k.all?.net?.turn,k.roll?.net?.turn,k.vertical?.net?.turn,k.fliproll?.net?.turn,k.flipvertical?.net?.turn])
+   rows.push([id,id[0],j?'Reverse cut':'Cut',ball==='P'?'Premier Spike':'Atlas',profile,mu,finish,['Full','Slower arm','Less wrist','No curl'][+id[4]],s.kind,(c.last-c.first)*1000,c.pads[0].impulse*100/c.pads.reduce((a,p)=>a+p.impulse,0),last.name,...c.u,...c.axes,...(n?.axis||[null,null,null]),s.entry?.vel[0],s.entry?.vel[2],n?.slip[1],n?.impulse[1],...(s.exit?.vel||[null,null,null]),n?.turn,s.range,k.all?.net?.turn,k.roll?.net?.turn,k.vertical?.net?.turn,k.fliproll?.net?.turn,k.flipvertical?.net?.turn,...contactRow(s)])
   }
  }
 }

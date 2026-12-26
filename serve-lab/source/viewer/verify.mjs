@@ -11,6 +11,14 @@ export async function verify(buf,{fps,clips,frames},onFrame) {
 const model=await new GLTFLoader().parseAsync(buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.byteLength),'')
 console.log('Animations',model.animations.map(a=>[a.name,a.duration,a.tracks.length]))
 const player=model.scene
+const hardware=player.getObjectByName('P07')
+assert(hardware,'Missing P07 reference set')
+for(const name of ['CarrierP','PremierFrame','PremierPads','PremierJaw','Dial','Lock','Net','P07Lip','Deck']){
+ const part=hardware.getObjectByName(name)
+ assert(part?.visible,'Missing P07 component '+name)
+}
+assert.equal(hardware.getObjectByName('P07Lip').getObjectByName('Deck'),hardware.getObjectByName('Deck'))
+assert.equal(hardware.getObjectByName('Net').parent,hardware)
 const mixer=new T.AnimationMixer(player)
 const actions=model.animations.map(track=>{
  const times=track.tracks[0].times
@@ -37,7 +45,9 @@ for(let n=1;n<=frames.length;n++) {
  player.updateMatrixWorld(true)
  if(onFrame)onFrame(n,player,T)
  for(const [name,o] of Object.entries(objects)) {
-  const [x,y,z]=frames[n-1][name]
+  // The old toss landmark remains an input to the stroke solver, while
+  // the baked study ball now follows the actual 17 degree recording.
+  const [x,y,z]=frames[n-1][name==='ball'?'p07Ball':name]
   const target=new T.Vector3(x,z,-y)
   const actual=o.getWorldPosition(new T.Vector3())
   const diff=target.distanceTo(actual)*1000

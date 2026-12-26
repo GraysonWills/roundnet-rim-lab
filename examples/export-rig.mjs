@@ -11,6 +11,8 @@ import {shell} from '../dist/soft-geometry.js';
 import {simulate} from '../dist/soft-physics.js';
 import {digits,handPads} from '../dist/hand-pads.js';
 import {netWeave} from '../dist/net-specs.js';
+import {mounts,frameBalance} from '../dist/mounts.js';
+import {installed} from '../hardware.js';
 const require=createRequire(import.meta.url);
 registerHooks({resolve(id,ctx,next){
  if(id!=='three'&&!id.startsWith('three/addons/'))return next(id,ctx);
@@ -20,7 +22,7 @@ const T=await import('three');
 const {makeAthlete}=await import('../athlete.js');
 const {makeHand,bindSkin}=await import('../hand-source.js');
 const {attachment,airFrame}=await import('../soft-scene.js');
-const {frame}=await import('../net-host.js');
+const {frame,wovenNet}=await import('../net-host.js');
 const [out,selection='all',hand='R',host='P',ball='T',degree='17']=process.argv.slice(2);
 if(!out||!['all','cut','reverse','drop','push','dooley'].includes(selection)||!['R','L'].includes(hand)||![host,ball].every(s=>/^[PT]$/.test(s))||![12,17,22,27,32].includes(+degree))
  throw Error('Expected output directory, all/cut/reverse/drop/push/dooley, R/L, P/T set, P/T ball, dial stop');
@@ -146,18 +148,23 @@ for(const kind of kinds){
   const f=run.frames;
   if(t<=0){
     const {pos}=rig.feed.at(t),origin=[f[0].x,f[0].y,f[0].z];
-    return {net:f[0].net,xyz:f[0].xyz.map((x,i)=>x+pos[i%3]-1000*origin[i%3])};
+    return {...f[0],xyz:f[0].xyz.map((x,i)=>x+pos[i%3]-1000*origin[i%3])};
   }
   if(t>=run.endState.time)return run.flight?airFrame(run,t):f.at(-1);
   let i=1;
   while(i<f.length-1&&f[i].time<t)i++;
   const a=f[i-1],b=f[i],mix=Math.min(1,(t-a.time)/(b.time-a.time));
   const lerp=key=>a[key].map((x,j)=>x+(b[key][j]-x)*mix);
-  return {xyz:lerp('xyz'),net:lerp('net')};
+  const scalar=k=>a[k]+(b[k]-a[k])*mix;
+  return {xyz:lerp('xyz'),net:lerp('net'),X:scalar('X'),H:scalar('H'),tilt:scalar('tilt'),lipZ:scalar('lipZ')};
  }
  for(let i=0;i<=Math.floor((end-start)*fps);i++){
   const t=start+i/fps,shot=sample(t);
-  samples.push({time:t,pose:pose(t),shell:Array.from(shot.xyz,x=>x*.001),net:Array.from(shot.net,x=>x*.001)});
+  // Match the web scene's support motion about the frame's center of mass.
+  const {X,H,tilt,lipZ}=shot;
+  const support={position:[X-.139*tilt,0,H+frameBalance(q).x*tilt],tilt,lipZ};
+  assert([X,H,tilt,lipZ].every(Number.isFinite));
+  samples.push({time:t,pose:pose(t),support,shell:Array.from(shot.xyz,x=>x*.001),net:Array.from(shot.net,x=>x*.001)});
  }
  const markers={Toss:rig.feed.start,Contact:hit,Release:run.handExit.time,Net:run.entry?.time,Rim:run.stats[2]?.start,Lip:run.stats[3]?.start};
  const events=Object.entries(markers).filter(([,t])=>Number.isFinite(t)&&t>start&&t<end).map(([name,t])=>[name,Math.round((t-start)*fps)+1]);
@@ -169,10 +176,21 @@ const q=serveInput(kinds[0],host,ball,hand,+degree);
 const set=new T.Group(),hardware={};
 for(const file of ['solids','premier','titan'])Object.assign(hardware,JSON.parse(gunzipSync(readFileSync(new URL('../dist/'+file+'.bin',import.meta.url)))));
 const attach=await attachment(set,hardware);
-attach(q,{lipZ:0},false);set.add(frame(host==='T',q));set.updateMatrixWorld(true);
-set.traverseVisible(o=>{if(o.isMesh)mesh(o,o.name||'Attachment',null)});
+attach(q,{lipZ:0},false);
+const hostFrame=frame(host==='T',q);
+set.add(hostFrame);set.updateMatrixWorld(true);
+set.traverseVisible(o=>{if(o.isMesh)mesh(o,o.name,null)});
+const mount={id:mounts[host].id,radiusMM:mounts[host].radius,angle:+degree,lock:'pin',...hostFrame.userData.netFit};
+const actual=meshes.filter(m=>!m.joint).map(m=>m.name).sort();
+const expected=[hostFrame.name,...Object.keys(hardware).filter(id=>installed(id,host,mount.lock))].sort();
+assert.deepEqual(actual,expected);
+console.log('Hardware',mount,actual);
+// The rest mesh and fixed ends come from the same weave as Shot Studio.
+const bed=wovenNet(q).mesh;
+mesh(bed,bed.name,null);
+const restNet=meshes.pop();
 const {points,runs}=netWeave(q),sphere=shell(ball);
-const doc={args,fps,bones,meshes,clips,sphere:{indices:Array.from(sphere.faces),units:Array.from(sphere.units)},points,runs};
+const doc={args,fps,bones,meshes,mount,restNet,clips,sphere:{indices:Array.from(sphere.faces),units:Array.from(sphere.units)},points,runs};
 const json=JSON.stringify(doc,(_,v)=>typeof v==='number'?Math.round(v*1e8)/1e8:v);
 const path=join(out,'serve-'+selection+'.json');
 writeFileSync(path,json);

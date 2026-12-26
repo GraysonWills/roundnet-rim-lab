@@ -2,7 +2,17 @@
 
 [Open Serve Lab](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio.html?lab=cut) to watch a right-handed cut with the Atlas ball at **1× speed**. The dashed line continues the ball’s approach. The orange line shows the rebound. This simulated example turns **46.8° left**.
 
-Both balls use the same unmodified Premier Spike reference net in the original recorded study. It retains the earlier rail profile for reproducibility. The 3D model, Roll simulation and Rim & lip use the revised tapered section. To compare a standard rim with the adjustable lip, open [Roll simulation](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/#flight).
+Both balls use a Premier Spike set with the [P07 clamp](PREMIER.md) and one 17° lip on the far side. The inner wall slopes 7° from vertical and the outer wall slopes 31°. The set carries the added mass of the jaws and the rest of the module. The five-serve [Blender scene](BLENDER.md) and the six [Serve Lab rigs](serve-lab/rigs/README.md) use this hardware.
+
+[Watch a lip hit](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio.html?lab=cut&mode=fly&example=lip). This additional example aims an original right-handed Atlas cut toward the far edge by changing two palm direction inputs. It holds the hand release, ball and net constant. The dotted purple path uses the bare set and the orange path includes P07. Toggle **Bare rim path**, press **Play** or select **Lip** on the timeline to inspect peak contact. **Exit example** restores the standard cut.
+
+| Modeled result | Bare set | P07 at 17° |
+| --- | ---: | ---: |
+| Peak height of ball bottom after rebound | 0.366 m | 0.785 m |
+| Landing radius from center | 2.553 m | 3.237 m |
+| Peak lip force | No lip | 37.4 N |
+
+Both paths touch the rim. This example illustrates an equipment change on one strike. It is separate from the 480 study trajectories. Halving the integration step from 25 to 12.5 microseconds changed the landing radii by less than 1 mm. [Paired results](dist/serve-data/edge.csv) To compare a standard rim with the adjustable lip, open [Roll simulation](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/#flight).
 
 Use **Copy shot link** to share the serve, hand, ball, study view and stroke settings. Shared shots open with the spin overlay off. The link does not store the current frame, camera orbit or comparison ghost. People who prefer reduced motion can start playback with Play.
 
@@ -15,9 +25,9 @@ Use **Copy shot link** to share the serve, hand, ball, study view and stroke set
 | [Rim & lip](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio.html) | Try the lip on Premier Spike or TITAN, adjust stance or experiment with a push. |
 | [Hand settings](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio.html?shot=cut) | Set incoming spin, strike location, inflation or temperature. |
 | [Full body](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/motion.html) | Explore body layers, joint motion, toss height and timing. |
-| [Serve Lab](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio.html?lab=cut) | Follow the ball from the hand to the ground on the reference net. |
+| [Serve Lab](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio.html?lab=cut) | Follow a P07 shot from the hand to the ground or compare the paired cut. |
 
-When you arrive from a TITAN setup, Serve Lab keeps the selected ball and uses the Premier Spike reference net. Choose Rim & lip to return to the selected equipment. Each tool has its own solver. Matching a ball, hand and serve name does not guarantee identical launch conditions.
+When you arrive from a TITAN setup, Serve Lab keeps the selected ball and uses the fixed 17° Premier Spike setup. Choose Rim & lip to return to the selected equipment. Each tool has its own solver. Matching a ball, hand and serve name does not guarantee identical launch conditions.
 
 ## Try three comparisons
 
@@ -52,7 +62,14 @@ The sharp strokes and higher grip were chosen to explore reported turns of 45° 
 
 - The precomputed trials start with a spin-free toss. An animated skeleton drives the arm, wrist and fingers. Pressure and friction against a flexible, pressurized shell determine release speed and rotation. The model does not solve for muscle forces or establish whether a player can perform the motion.
 - Flight includes gravity, drag and spin-dependent lift. At 38 cm the mesh calculation starts with a relaxed shell and preserves the ball’s center motion and spin. The solver estimates grip from pip coverage and relief. It uses base friction coefficients of 0.12 and 0.35 before the pip adjustment. Actual grip, wall thickness, inflation and net tension need measurement.
-- The wide view approximates the sag and ball dent. A rim hit ends the replay. At each grip, 40 of 96 sharp variations rebound cleanly, 10 hit the rim and 46 miss. These deliberate variations cannot estimate a player’s success rate.
+- The wide view approximates sag and ball dent. At the three lip contacts the browser also uses recorded positions from the 642-node shell and 917 cord nodes in the contact close-up. The marked surface is interpolated onto the shell. The player integrates rotation from the recorded angular rates. The transparent comparison ball illustrates the bare path.
+- The solver uses 6.2 MPa shell stiffness and 4.31 net loss scaling for this fitted study. It resolves motion of the frame and deck. The jaw connection stays rigid. This model cannot establish slip, breakage or the strength of a print.
+
+## Which shots touched P07?
+
+Across the 480 study trajectories, 270 returned from the mesh alone, 80 touched the rim without touching the lip, 2 touched the lip as well as the rim, and 128 missed. All have a calculated landing. Only the mesh-only returns have a clean turn angle. Hardware contacts display modeled peak loads and continue to the ground. A load above 0.05 N registers a contact. The stored time windows keep separate bounces distinct.
+
+The two lip contacts were the [right-handed](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio.html?lab=reverse&hand=R&ballId=T&count=1&var=1&mode=fly) and [left-handed](https://roundnet-rim-lab.lunar-bead-7988.chatgpt.site/studio.html?lab=reverse&hand=L&ballId=T&count=1&var=1&mode=fly) sharp Atlas reverse cuts with higher grip, a slower arm and only the index finger curling. The first contact was with the rim. The lip was reached later. At the higher grip, 40 of the 96 sharp variations returned cleanly, 8 struck the rim without the lip, 2 touched both and 46 missed. At original grip, the same group produced 40 clean returns, 10 rim contacts and 46 misses. These selected variations do not estimate a player’s success rate.
 
 ## Download the simulation results
 

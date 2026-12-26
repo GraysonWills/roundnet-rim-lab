@@ -30,4 +30,4 @@ function recent(files,limit){
 }
 
 export const track=recent(index.sets,6)
-export const trial=recent(index.study,10)
+export const trial=recent({...index.study,edge:index.edge},10)
